@@ -1,4 +1,3 @@
-
 const esquemasET1 = {
   // 1. PERSONA
   persona: {
@@ -21,7 +20,7 @@ const esquemasET1 = {
           { tipo: "min_size", acciones: ["ADD", "EDIT"], codigoKO: "nombre_persona_min_size_ko", desc: "cumple tamaño minimo nombre_persona", msgError: "Nombre muy corto (min 2)", valorInvalido: { "nombre_persona": "A" } },
           { tipo: "max_size", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "nombre_persona_max_size_ko", desc: "cumple tamaño maximo nombre_persona", msgError: "Nombre muy largo (max 45)", valorInvalido: { "nombre_persona": "A".repeat(46) } },
           { tipo: "format", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "nombre_persona_format_ko", desc: "cumple formato nombre con ñ y acentos", msgError: "Formato de nombre invalido", valorInvalido: { "nombre_persona": "Juan123" } },
-          { tipo: "format", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "nombre_persona_format_ko", desc: "cumple formato nombre con ñ y acentos", msgError: "Formato de nombre invalido", valorInvalido: { "nombre_persona": "Jrº" } },
+          { tipo: "format", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "nombre_persona_format_ko", desc: "cumple formato nombre con ñ y acentos", msgError: "Formato de nombre invalido", valorInvalido: { "nombre_persona": "Jrº" } }
         ],
         testExito: { acciones: ["ADD", "EDIT", "SEARCH"], desc: "es correcto nombre_persona", msgExito: "Nombre correcto", valorValido: { "nombre_persona": "Sr. Señóra. eats-alot" } }
       },
@@ -52,9 +51,8 @@ const esquemasET1 = {
           { tipo: "max_size", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "direccion_persona_max_size_ko", desc: "cumple tamaño maximo direccion_persona", msgError: "Direccion muy larga (max 200)", valorInvalido: { "direccion_persona": "D".repeat(201) } },
           { tipo: "format", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "direccion_persona_format_ko", desc: "cumple formato direccion", msgError: "Formato direccion invalido", valorInvalido: { "direccion_persona": "C/ª Mayor but this is also longer" } },
           { tipo: "format", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "direccion_persona_format_ko", desc: "cumple formato direccion", msgError: "Formato direccion invalido", valorInvalido: { "direccion_persona": "Av. de la Libertad@domain.com" } }
-
         ],
-        testExito: { acciones: ["ADD", "EDIT", "SEARCH"], desc: "es correcto direccion_persona", msgExito: "Direccion correcta", valorValido: { "direccion_persona": "Rua/ das Aflitas 12; 4A Vigo" } } // sin comas
+        testExito: { acciones: ["ADD", "EDIT", "SEARCH"], desc: "es correcto direccion_persona", msgExito: "Direccion correcta", valorValido: { "direccion_persona": "Rua/ das Aflitas 12; 4A Vigo" } }
       },
       {
         campo: "telefono_persona",
@@ -72,7 +70,7 @@ const esquemasET1 = {
           { tipo: "format", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "email_persona_format_ko", desc: "cumple formato email valido", msgError: "Formato email invalido", valorInvalido: { "email_persona": "correo.invalido.com" } },
           { tipo: "format", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "email_persona_format_ko", desc: "cumple formato email valido", msgError: "Formato email invalido", valorInvalido: { "email_persona": "correo_invalido.com" } }
         ],
-        testExito: { acciones: ["ADD", "EDIT", "SEARCH"], desc: "es correcto email_persona", msgExito: "Email correcto", valorValido: { "email_persona": "actu@domain.com" } } //normal(wtf␣is␣this?+tag@[::1] its technically valid but not practical)
+        testExito: { acciones: ["ADD", "EDIT", "SEARCH"], desc: "es correcto email_persona", msgExito: "Email correcto", valorValido: { "email_persona": "actu@domain.com" } }
       },
       {
         campo: "foto_persona",
@@ -89,13 +87,13 @@ const esquemasET1 = {
     ]
   },
 
- // 2. USUARIO
+  // 2. USUARIO
   usuario: {
     entidad: "usuario",
     campos: [
       {
         campo: "dni",
-        elemento: "input",
+        elemento: "select", // Clave Foránea -> persona
         reglas: [
           { tipo: "min_size", acciones: ["ADD", "EDIT"], codigoKO: "dni_min_size_ko", desc: "cumple tamaño minimo dni", msgError: "DNI demasiado corto (min 9)", valorInvalido: { "dni": "123" } },
           { tipo: "max_size", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "dni_max_size_ko", desc: "cumple tamaño maximo dni", msgError: "DNI demasiado largo (max 9)", valorInvalido: { "dni": "1234567890" } },
@@ -123,20 +121,18 @@ const esquemasET1 = {
           { tipo: "max_size", acciones: ["ADD", "EDIT"], codigoKO: "contrasena_max_size_ko", desc: "cumple tamaño maximo contrasena", msgError: "Contraseña muy larga (max 45)", valorInvalido: { "contrasena": "p".repeat(46) } },
           { tipo: "format", acciones: ["ADD", "EDIT"], codigoKO: "contrasena_format_ko", desc: "cumple formato contrasena sin ñ ni acentos", msgError: "Formato invalido (sin ñ ni acentos) Alfabetico", valorInvalido: { "contrasena": "contraseña" } },
           { tipo: "format", acciones: ["ADD", "EDIT"], codigoKO: "contrasena_format_ko", desc: "cumple formato contrasena sin ñ ni acentos", msgError: "Formato invalido (sin ñ ni acentos) Alfabetico", valorInvalido: { "contrasena": "co-ntra_sena" } },
-          { tipo: "format", acciones: ["ADD", "EDIT"], codigoKO: "contrasena_format_ko", desc: "cumple formato contrasena sin ñ ni acentos", msgError: "Formato invalido (sin ñ ni acentos) Alfabetico", valorInvalido: { "contrasena": "Password123" } },
-
+          { tipo: "format", acciones: ["ADD", "EDIT"], codigoKO: "contrasena_format_ko", desc: "cumple formato contrasena sin ñ ni acentos", msgError: "Formato invalido (sin ñ ni acentos) Alfabetico", valorInvalido: { "contrasena": "Password123" } }
         ],
         testExito: { acciones: ["ADD", "EDIT"], desc: "es correcto contrasena", msgExito: "Contraseña correcta", valorValido: { "contrasena": "securePass" } }
       },
       {
         campo: "id_rol",
-        elemento: "input",
+        elemento: "select", // Clave Foránea -> rol
         reglas: [
           { tipo: "min_size", acciones: ["ADD", "EDIT"], codigoKO: "id_rol_min_size_ko", desc: "cumple tamaño numerico minimo id_rol", msgError: "Minimo 1", valorInvalido: { "id_rol": -1 } },
           { tipo: "max_size", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "id_rol_max_size_ko", desc: "cumple tamaño numerico maximo id_rol", msgError: "Maximo 11", valorInvalido: { "id_rol": 999999999999 } }
         ],
-        testExito: { acciones: ["ADD", "EDIT", "SEARCH"], desc: "es correcto id_rol", msgExito: "ID rol correcto", valorValido: { "id_rol": 1 } },
-        testExito: { acciones: ["ADD", "EDIT", "SEARCH"], desc: "es correcto id_rol", msgExito: "ID rol correcto", valorValido: { "id_rol": 99999999999 } }
+        testExito: { acciones: ["ADD", "EDIT", "SEARCH"], desc: "es correcto id_rol", msgExito: "ID rol correcto", valorValido: { "id_rol": 1 } }
       }
     ]
   },
@@ -150,7 +146,7 @@ const esquemasET1 = {
         elemento: "input",
         reglas: [
           { tipo: "min_size", acciones: ["ADD", "EDIT"], codigoKO: "id_rol_min_size_ko", desc: "cumple tamaño numerico minimo id_rol", msgError: "Minimo 1", valorInvalido: { "id_rol": -1 } },
-          { tipo: "max_size", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO:    "id_rol_max_size_ko", desc: "cumple tamaño numerico maximo id_rol", msgError: "Maximo 11", valorInvalido: { "id_rol": 999999999999 } }
+          { tipo: "max_size", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "id_rol_max_size_ko", desc: "cumple tamaño numerico maximo id_rol", msgError: "Maximo 11", valorInvalido: { "id_rol": 999999999999 } }
         ],
         testExito: { acciones: ["ADD", "EDIT", "SEARCH"], desc: "es correcto id_rol", msgExito: "ID rol correcto", valorValido: { "id_rol": 5 } }
       },
@@ -255,7 +251,7 @@ const esquemasET1 = {
     campos: [
       {
         campo: "id_funcionalidad",
-        elemento: "input",
+        elemento: "select", // Clave Foránea -> funcionalidad
         reglas: [
           { tipo: "min_size", acciones: ["ADD", "EDIT"], codigoKO: "id_funcionalidad_min_size_ko", desc: "cumple tamaño numerico minimo id_funcionalidad", msgError: "Minimo 1", valorInvalido: { "id_funcionalidad": -1 } },
           { tipo: "max_size", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "id_funcionalidad_max_size_ko", desc: "cumple tamaño numerico maximo id_funcionalidad", msgError: "Maximo 11", valorInvalido: { "id_funcionalidad": 999999999999 } }
@@ -264,7 +260,7 @@ const esquemasET1 = {
       },
       {
         campo: "id_accion",
-        elemento: "input",
+        elemento: "select", // Clave Foránea -> accion
         reglas: [
           { tipo: "min_size", acciones: ["ADD", "EDIT"], codigoKO: "id_accion_min_size_ko", desc: "cumple tamaño numerico minimo id_accion", msgError: "Minimo 1", valorInvalido: { "id_accion": -1 } },
           { tipo: "max_size", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "id_accion_max_size_ko", desc: "cumple tamaño numerico maximo id_accion", msgError: "Maximo 11", valorInvalido: { "id_accion": 999999999999 } }
@@ -280,7 +276,7 @@ const esquemasET1 = {
     campos: [
       {
         campo: "id_rol",
-        elemento: "input",
+        elemento: "select", // Clave Foránea -> rol
         reglas: [
           { tipo: "min_size", acciones: ["ADD", "EDIT"], codigoKO: "id_rol_min_size_ko", desc: "cumple tamaño numerico minimo id_rol", msgError: "Minimo 1", valorInvalido: { "id_rol": -1 } },
           { tipo: "max_size", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "id_rol_max_size_ko", desc: "cumple tamaño numerico maximo id_rol", msgError: "Maximo 11", valorInvalido: { "id_rol": 999999999999 } }
@@ -289,7 +285,7 @@ const esquemasET1 = {
       },
       {
         campo: "id_funcionalidad",
-        elemento: "input",
+        elemento: "select", // Clave Foránea -> funcionalidad
         reglas: [
           { tipo: "min_size", acciones: ["ADD", "EDIT"], codigoKO: "id_funcionalidad_min_size_ko", desc: "cumple tamaño numerico minimo id_funcionalidad", msgError: "Minimo 1", valorInvalido: { "id_funcionalidad": -1 } },
           { tipo: "max_size", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "id_funcionalidad_max_size_ko", desc: "cumple tamaño numerico maximo id_funcionalidad", msgError: "Maximo 11", valorInvalido: { "id_funcionalidad": 999999999999 } }
@@ -298,7 +294,7 @@ const esquemasET1 = {
       },
       {
         campo: "id_accion",
-        elemento: "input",
+        elemento: "select", // Clave Foránea -> accion
         reglas: [
           { tipo: "min_size", acciones: ["ADD", "EDIT"], codigoKO: "id_accion_min_size_ko", desc: "cumple tamaño numerico minimo id_accion", msgError: "Minimo 1", valorInvalido: { "id_accion": -1 } },
           { tipo: "max_size", acciones: ["ADD", "EDIT", "SEARCH"], codigoKO: "id_accion_max_size_ko", desc: "cumple tamaño numerico maximo id_accion", msgError: "Maximo 11", valorInvalido: { "id_accion": 999999999999 } }
