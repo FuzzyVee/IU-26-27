@@ -220,7 +220,8 @@ class entity_dom_fields extends dom_fields {
                 border: 1px solid var(--line);
                 border-radius: 10px;
                 color: var(--text);
-                background: var(--panel-bg);
+                background: rgba(22, 27, 34, .84);
+                backdrop-filter: blur(8px);
                 text-align: left;
                 font: inherit;
                 font-weight: 650;
@@ -232,7 +233,8 @@ class entity_dom_fields extends dom_fields {
                 padding: 12px;
                 border: 1px solid var(--line);
                 border-radius: 12px;
-                background: var(--panel-bg);
+                background: rgba(22, 27, 34, .84);
+                backdrop-filter: blur(8px);
             }
             .IU_nav { display: flex; flex-wrap: wrap; gap: 9px; }
             .nav-link {
@@ -699,7 +701,8 @@ body {
 
 .nav-link {
   display: inline-block;
-  background: var(--card-bg);
+  background: rgba(22, 27, 34, .78);
+  backdrop-filter: blur(6px);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
   border-radius: 20px;
@@ -1433,13 +1436,13 @@ footer {
             </button>
             <aside id="div-menu">
                 <nav class="IU_nav" aria-label="Gestión de entidades">
-                    <button type="button" class="nav-link text_menu_persona" onclick="seleccionarEntidad('persona')">Gestionar persona</button>
-                    <button type="button" class="nav-link text_menu_usuario" onclick="seleccionarEntidad('usuario')">Gestionar usuario</button>
-                    <button type="button" class="nav-link text_menu_rol" onclick="seleccionarEntidad('rol')">Gestionar rol</button>
-                    <button type="button" class="nav-link text_menu_accion" onclick="seleccionarEntidad('accion')">Gestionar acción</button>
-                    <button type="button" class="nav-link text_menu_funcionalidad" onclick="seleccionarEntidad('funcionalidad')">Gestionar funcionalidad</button>
-                    <button type="button" class="nav-link text_menu_funcionalidad_accion" onclick="seleccionarEntidad('funcionalidad_accion')">Gestionar funcionalidad-acción</button>
-                    <button type="button" class="nav-link text_menu_rolaccionfuncionalidad" onclick="seleccionarEntidad('rolaccionfuncionalidad')">Gestionar rol-acción-funcionalidad</button>
+                    <button type="button" class="nav-link text_menu_persona" onclick="seleccionarEntidad('persona')">Persona</button>
+                    <button type="button" class="nav-link text_menu_usuario" onclick="seleccionarEntidad('usuario')">Usuario</button>
+                    <button type="button" class="nav-link text_menu_rol" onclick="seleccionarEntidad('rol')">Rol</button>
+                    <button type="button" class="nav-link text_menu_accion" onclick="seleccionarEntidad('accion')">Acción</button>
+                    <button type="button" class="nav-link text_menu_funcionalidad" onclick="seleccionarEntidad('funcionalidad')">Funcionalidad</button>
+                    <button type="button" class="nav-link text_menu_funcionalidad_accion" onclick="seleccionarEntidad('funcionalidad_accion')">Funcionalidad-acción</button>
+                    <button type="button" class="nav-link text_menu_rolaccionfuncionalidad" onclick="seleccionarEntidad('rolaccionfuncionalidad')">Rol-acción-funcionalidad</button>
                 </nav>
             </aside>
 

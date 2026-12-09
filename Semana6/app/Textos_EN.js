@@ -56,13 +56,13 @@ var textos_EN = {
     */
 
     // textos menu
-	'text_menu_persona': 'Person Management',
-    'text_menu_usuario': 'User Management',
-    'text_menu_rol': 'Role Management',
-    'text_menu_accion': 'Action Management',
-    'text_menu_funcionalidad': 'Functionality Management',
-    'text_menu_funcionalidad_accion': 'Functionality-Action Management',
-    'text_menu_rolaccionfuncionalidad': 'Role-Action-Functionality Management',
+	'text_menu_persona': 'Person',
+    'text_menu_usuario': 'User',
+    'text_menu_rol': 'Role',
+    'text_menu_accion': 'Action',
+    'text_menu_funcionalidad': 'Functionality',
+    'text_menu_funcionalidad_accion': 'Functionality-Action',
+    'text_menu_rolaccionfuncionalidad': 'Role-Action-Functionality',
 
     // textos entidad persona
 	'text_titulo_page_persona' : 'Personal Data Management',

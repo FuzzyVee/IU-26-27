@@ -47,7 +47,7 @@ class EntityHelper {
         if (document.getElementById('custom-helper-styles')) return;
 
         const style = document.createElement('style');
-        style.id = 'custom-helper-styles'; //Styles I couldnt manague to get going -v-
+        style.id = 'custom-helper-styles'; // tyles I couldnt manague to get going -v-
         style.textContent = `
             #seleccioncolumnas {
                 background: #1c2330;
