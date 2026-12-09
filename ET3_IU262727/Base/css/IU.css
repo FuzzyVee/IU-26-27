@@ -1,0 +1,82 @@
+/*
+ * IU.css — layout base de la interfaz.
+ * Los colores y la apariencia están centralizados en EstiloDinamico.css.
+ * Aquí solo se definen posiciones y medidas estructurales.
+ */
+.bordeado {
+    border-width: 1px;
+    border-style: solid;
+}
+
+#header_page {
+    font-size: 1.6rem;
+    text-align: center;
+}
+
+#tablaresultadostest tbody tr th {
+    width: 10%;
+    overflow-wrap: break-word;
+}
+
+.div_IU_form {
+    width: 100%;
+    height: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+.contenidoForm {
+    position: absolute;
+    z-index: 1001;
+    border-radius: 8px;
+    width: 80%;
+    height: 78.5%;
+    margin-top: 6%;
+    margin-left: 7%;
+    overflow-y: auto;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+}
+
+.formulario {
+    position: relative;
+    top: 20px;
+    left: 20px;
+}
+
+.class_titulo_form {
+    position: relative;
+    height: 100px;
+    width: 100%;
+}
+
+#class_contenido_titulo_form {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-weight: bold;
+}
+
+#error_action_modal {
+    position: fixed;
+    z-index: 9999;
+    display: none;
+    border-radius: 10px;
+    padding: 10px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+#modal_action_overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    z-index: 9998;
+}

@@ -56,13 +56,13 @@ var textos_ES = {
     */
 
     // textos menu
-	'text_menu_persona': 'Gestionar persona',
-    'text_menu_usuario': 'Gestionar usuario',
-    'text_menu_rol': 'Gestionar rol',
-    'text_menu_accion': 'Gestionar acción',
-    'text_menu_funcionalidad': 'Gestionar funcionalidad',
-    'text_menu_funcionalidad_accion': 'Gestionar funcionalidad-acción',
-    'text_menu_rolaccionfuncionalidad': 'Gestionar rol-acción-funcionalidad',
+	'text_menu_persona': 'Persona',
+    'text_menu_usuario': 'Usuario',
+    'text_menu_rol': 'Rol',
+    'text_menu_accion': 'Acción',
+    'text_menu_funcionalidad': 'Funcionalidad',
+    'text_menu_funcionalidad_accion': 'Funcionalidad-acción',
+    'text_menu_rolaccionfuncionalidad': 'Rol-acción-funcionalidad',
 
     // textos entidad persona
 	'text_titulo_page_persona' : 'Gestión de Datos Personales',
