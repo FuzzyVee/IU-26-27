@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Interfaz ET3 IU</title>
+
+    <!-- Estilos: toda la apariencia vive en Base/css/ -->
+    <link rel="stylesheet" type="text/css" href="./Base/css/IU.css" media="screen">
+    <link rel="stylesheet" type="text/css" href="./Base/css/EstiloDinamico.css" media="screen">
+
+    <!-- Base yhelpers compartidos -->
+    <script src="./locale/idioma.js"></script>
+    <script src="./Core/ExternalAccess_class.js"></script>
+    <script src="./Core/Dom_table_Class.js"></script>
+    <script src="./Core/Dom_Class.js"></script>
+    <script src="./Core/Dom_form_Class.js"></script>
+    <script src="./Base/AbstractEntidad_Class.js"></script>
+    <script src="./Core/Validations_Class.js"></script>
+    <script src="./Core/Dom_fields_Class.js"></script>
+    <script src="./Core/Data_Test_Class.js"></script>
+    <script src="./app/EntityHelper.js"></script>
+    <script src="./app/SearchHelper.js"></script>
+    <script src="./app/Entity_Test_Data_Class.js"></script>
+    <script src="./app/Entity_Dom_fields_Class.js"></script>
+    <script src="./app/Entity_Validations_Class.js"></script>
+    <script src="./app/Textos_ES.js"></script>
+    <script src="./app/Textos_EN.js"></script>
+
+    <!-- Fondo reactivo -->
+    <script src="./app/EstiloDinamico.js"></script>
+
+    <!-- Semana 5: base genérica reutilizable (no reescribir lo que extiende) -->
+    <script src="./app/General_Entity_Class.js"></script>
+    <script src="./app/NuevaClase.js"></script>
+
+    <!-- Clase que define las relaciones entre entidades -->
+    <script src="./app/Relacion_Class.js"></script>
+
+    <!-- Índice generado desde app/ y cargador dinámico de entidades -->
+    <script src="./app/indice_entidades.js"></script>
+    <script src="./app/RegistroEntidades.js"></script>
+    <script src="./app/Gestor_class.js"></script>
+
+    <!-- jQuery para el acceso al backend -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+
+<body>
+    <!-- Definiciones SVG del shader de letras (posición/estilo en Base/css) -->
+    <svg id="shader-defs" width="0" height="0" aria-hidden="true">
+        <defs>
+            <filter id="letras-shader-glow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="1.2" result="blur" />
+                <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                </feMerge>
+            </filter>
+        </defs>
+    </svg>
+
+
+    <header id="header_page" class="bordeado">
+        <h1 class="text_titulo_app titulo_shader"></h1>
+        <div class="language-switch">
+            <button type="button" title="Español" aria-label="Español" onclick="setLang('ES');">
+                <img src="./iconos/Spain.png" alt="">
+            </button>
+            <button type="button" title="English" aria-label="English" onclick="setLang('EN');">
+                <img src="./iconos/United-Kingdom.png" alt="">
+            </button>
+        </div>
+    </header>
+
+    <nav class="bordeado">
+        <button type="button" class="menu-toggle-button text_titulo_menu" onclick="menu_work();">
+            Opciones de menú
+        </button>
+    </nav>
+
+    <!-- Botones de entidades: se construyen desde RegistroEntidades -->
+    <aside id="div-menu">
+        <div id="botones_entidades"></div>
+    </aside>
+
+    <main id="IU_manage_entity">
+        <section id="IU_manage_head">
+            <div id="title_page" class="bordeado">
+                <span id="text_title_page">titulo de pagina de entidad XXXX</span>
+            </div>
+            <div id="add_search_columns">
+                <button type="button" id="botonADD" class="toolbar-button" title="Añadir" onclick="entidad.createForm_ADD();">
+                    <img src="./iconos/ADD.png" alt="Añadir">
+                </button>
+                <button type="button" id="botonSEARCH" class="toolbar-button" title="Buscar" onclick="entidad.createForm_SEARCH();">
+                    <img src="./iconos/SEARCH.png" alt="Buscar">
+                </button>
+                <button type="button" id="botonTEST" class="toolbar-button" title="Ejecutar tests" onclick="test = new entity_Test_Data(entidad.constructor);">
+                    <img src="./iconos/TEST.png" alt="Ejecutar tests">
+                </button>
+                <label id="label_seleccioncolumnas" class="label_seleccioncolumnas">Columnas</label>
+                <select id="seleccioncolumnas" multiple></select>
+            </div>
+        </section>
+        <section id="IU_manage_table"></section>
+    </main>
+
+    <!-- Formulario modal: título + diálogo; acciones separadas dentro del diálogo -->
+    <section id="Div_IU_form" class="div_IU_form bordeado">
+        <div class="class_titulo_form">
+            <span id="class_contenido_titulo_form"></span>
+        </div>
+        <div id="contenedor_IU_form" class="form-dialog"></div>
+    </section>
+
+    <div id="modal_action_overlay"></div>
+    <div id="error_action_modal">
+        <span id="error_action_msg"></span>
+        <button onclick="entidad.dom.cerrarModalError()">X</button>
+    </div>
+    <div id="IU_Test_result_nofile"></div>
+
+    <script>
+        'use strict';
+
+        // Ocultar paneles hasta que se elija una entidad (estados en CSS)
+        document.getElementById('div-menu').style.display = 'none';
+        document.getElementById('Div_IU_form').style.display = 'none';
+        document.getElementById('IU_manage_entity').style.display = 'none';
+
+        function menu_work() {
+            var menu = document.getElementById('div-menu');
+            menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+        }
+
+        /** Instancia una entidad y muestra su título en la página. */
+        function seleccionarEntidad(nombreEntidad) {
+            window.entidad = Gestor_class(nombreEntidad);
+            var titulo = document.getElementById('text_title_page');
+            if (titulo) {
+                titulo.textContent = 'titulo de pagina de entidad ' + nombreEntidad;
+            }
+            menu_work();
+        }
+
+        /** Pinta un botón por cada entidad registrada automáticamente. */
+        function construirBotones() {
+            RegistroEntidades.construirBotones('botones_entidades');
+        }
+
+        setLang();
+        // Carga TODAS las clases desde app/ (índice generado) y pinta sus botones.
+        RegistroEntidades.cargarDesdeIndice().then(function () {
+            construirBotones();
+        });
+    </script>
+</body>
+</html>
