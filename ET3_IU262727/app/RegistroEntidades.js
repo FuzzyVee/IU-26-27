@@ -77,9 +77,9 @@
     }
 
     /**
-     * Carga dinámicamente el script de una clase si aún no está cargado.
-     * Convención: app/<nombre>/<nombre>_Class.js, o un archivo explícito.
-     * @returns {Promise<boolean>} true si la clase quedó disponible.
+     * Carga un script en el documento y espera a su carga.
+     * @param {string} src Ruta del script.
+     * @returns {Promise<boolean>} true si se cargó correctamente.
      */
     function cargarScript(src) {
         if (typeof document === 'undefined') return Promise.resolve(false);
@@ -92,6 +92,13 @@
         });
     }
 
+    /**
+     * Carga dinámicamente el script de una clase si aún no está cargado.
+     * Convención: app/<nombre>/<nombre>_Class.js, o un archivo explícito.
+     * @param {string} nombre Nombre de la entidad.
+     * @param {string} [archivo] Ruta explícita del script.
+     * @returns {Promise<boolean>} true si la clase quedó disponible.
+     */
     function cargarClase(nombre, archivo) {
         if (obtener(nombre)) return Promise.resolve(true);
         if (typeof document === 'undefined') return Promise.resolve(false);
@@ -244,6 +251,27 @@
         if (typeof window.setLang === 'function') window.setLang();
     }
 
+    /**
+     * Abre la documentación generada en `Documentation/index.html`.
+     * También se invoca al pulsar F1.
+     * @returns {Window|null} Ventana abierta, o null si no hay navegador.
+     */
+    function abrirDocumentacion() {
+        var navegador = (typeof window !== 'undefined') ? window : null;
+        if (!navegador || typeof navegador.open !== 'function') return null;
+        return navegador.open('./Documentation/index.html', '_blank');
+    }
+
+    // F1 abre la documentación generada (evita la ayuda por defecto del navegador).
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'F1') {
+                event.preventDefault();
+                abrirDocumentacion();
+            }
+        });
+    }
+
     var api = {
         registrar: registrar,
         registrarEstructura: registrarEstructura,
@@ -252,7 +280,8 @@
         cargarClase: cargarClase,
         cargarTests: cargarTests,
         cargarDesdeIndice: cargarDesdeIndice,
-        construirBotones: construirBotones
+        construirBotones: construirBotones,
+        abrirDocumentacion: abrirDocumentacion
     };
 
     entorno.RegistroEntidades = api;

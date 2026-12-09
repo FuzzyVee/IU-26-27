@@ -1,5 +1,9 @@
+/**
+ * Construcción de tablas HTML a partir de arrays de objetos.
+ */
 class dom_table {
 
+	/** Inicializa la clase de tablas del DOM. */
 	constructor(){
 
 	}
@@ -9,6 +13,7 @@ class dom_table {
 	 * recibe un parametro tag para saber si utilizar un th o un td en el tr
 	 * @param {object} datosfila
 	 * @param {string} tag 
+	 * @returns {HTMLTableRowElement} Fila construida.
 	 */
 	construyefila(datosfila, tag){
 
@@ -42,7 +47,6 @@ class dom_table {
 		document.getElementById(idcomponente).append(mitabla);
 		
 		var micabeceratabla = document.createElement('thead');
-		//micabeceratabla.id = 'micabeceratabla';
 		mitabla.append(micabeceratabla);
 		
 		var micuerpotabla = document.createElement('tbody');
@@ -53,6 +57,13 @@ class dom_table {
 		 * recibe un parametro tag para saber si utilizar un th o un td en el tr
 		 * @param {object} datosfila
 		 * @param {string} tag 
+		 */
+		/**
+		 * Construye una fila <tr> con celdas th/td a partir de un objeto de datos.
+		 * @param {Object} datosfila Valores de la fila.
+		 * @param {string} tag 'th' o 'td'.
+		 * @param {Object} marked Celdas a resaltar.
+		 * @returns {HTMLTableRowElement} Fila construida.
 		 */
 		const filadatos = (datosfila,tag, marked) => {
 
@@ -88,6 +99,11 @@ class dom_table {
 			
 		};
 
+		/**
+		 * Vuelca los datos en la cabecera y el cuerpo de la tabla.
+		 * @param {Array<Object>} datos Filas a mostrar.
+		 * @returns {void}
+		 */
 		const misdatos = (datos) => {
 		
 			// incluyo fila cabecera

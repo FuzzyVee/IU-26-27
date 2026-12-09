@@ -14,41 +14,124 @@
  * Follows `entidad_estructura.js`: información en `fields` (html/db/rules) +
  * columnas; toda la gestión se hereda de `General_Entity_Class`.
  */
+
+const estructura_area = {
+    "entity": "area",
+    "attributes": {
+        "id_area": {
+            "html": {
+                "tag": "input",
+                "label": "ID Área",
+                "type": "text"
+            },
+            "db": {
+                "is_pk": true,
+                "is_autoincrement": true,
+                "type": [
+                    "int"
+                ],
+                "is_null": {
+                    "ADD": true,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    }
+                }
+            }
+        },
+        "nombre_area": {
+            "html": {
+                "tag": "input",
+                "label": "Nombre Área",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            60
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            60
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            60
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "columnasamostrar": [
+        "id_area",
+        "nombre_area"
+    ],
+    "mostrarespecial": []
+};
+/**
+ * Entidad `area`.
+ *
+ * Solo declara su estructura; formularios, validaciones, tabla, relaciones y
+ * acciones se heredan de `General_Entity_Class` + `EntityHelper`.
+ * @class
+ * @extends General_Entity_Class
+ */
+
 class area extends General_Entity_Class {
     /**
      * @param {string} [esTest='no'] Pasar `'test'` para saltar el `SEARCH` inicial.
      */
     constructor(esTest = 'no') {
-        super(
-            'area',                         // nombreentidad / controlador / tabla
-            [
-                {
-                    name: 'id_area',         // atributo id_area
-                    label: 'ID Área',
-                    type: 'text',            // html.tag=input, html.type=text
-                    isPK: true,              // db.is_pk
-                    isAutoincrement: true,   // db.is_autoincrement
-                    rules: {                 // rules.validations por acción
-                        ADD: { max_size: 11, format: '^[0-9]+$' },
-                        EDIT: { min_size: 1, max_size: 11, format: '^[0-9]+$' },
-                        SEARCH: { max_size: 11, format: '^[0-9]+$' }
-                    }
-                },
-                {
-                    name: 'nombre_area',     // atributo nombre_area
-                    label: 'Nombre Área',
-                    type: 'text',            // html.tag=input, html.type=text
-                    rules: {                 // db type string; SQL varchar(60); NOT NULL
-                        ADD: { min_size: 1, max_size: 60 }, // backend exige no-null; longitud real varchar(60)
-                        EDIT: { min_size: 1, max_size: 60 }, // backend `notnull` + esquema real
-                        SEARCH: { max_size: 60 }
-                    }
-                }
-            ],                               // fields
-            ['id_area', 'nombre_area'],      // columnasamostrar
-            [],                              // mostrarespecial
-            esTest                           // constructor esTest
-        );
+        super(estructura_area, esTest);
     }
 }
 

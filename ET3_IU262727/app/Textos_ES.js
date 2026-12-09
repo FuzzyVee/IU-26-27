@@ -1,3 +1,8 @@
+/**
+ * Diccionario de textos en español.
+ * Cada clave es el código usado como clase HTML o como código de error.
+ * @type {Object<string, string>}
+ */
 var textos_ES = {
 	// textos titulos generales
 	'text_titulo_app': 'Interfaz ET3 IU',

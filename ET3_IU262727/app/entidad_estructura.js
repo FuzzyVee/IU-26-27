@@ -1,3 +1,14 @@
+
+/**
+ * Plantilla oficial de definición de una entidad.
+ *
+ * Cada entidad concreta declara `estructura_<nombre>` con esta forma:
+ * `entity` y `attributes`, donde cada atributo describe su representación
+ * HTML, su información de base de datos y sus reglas de validación por acción.
+ * `General_Entity_Class.fromEstructura` la adapta al motor de la interfaz.
+ * @type {Object}
+ */
+
 const estructura_nombreentidad = {
 
         entity: 'nombredeentidad', 

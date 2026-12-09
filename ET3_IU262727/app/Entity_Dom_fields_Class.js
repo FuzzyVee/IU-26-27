@@ -1,8 +1,22 @@
+/**
+ * Extensión de las utilidades de campos con soporte de ventana de resultados.
+ * @class
+ * @extends dom_fields
+ */
 class entity_dom_fields extends dom_fields {
+    /** Inicializa la clase. */
     constructor() {
         super();
     }
 
+    /**
+     * Muestra datos en el contenedor indicado y, si son resultados de tests,
+     * los lleva además a su ventana emergente.
+     * @param {string} idcomponente Id del contenedor.
+     * @param {Object} test_result Datos a mostrar.
+     * @param {Object|null} [marked=null] Celdas a resaltar.
+     * @returns {void}
+     */
     showData(idcomponente, test_result, marked = null) {
         super.showData(idcomponente, test_result, marked);
         if (idcomponente === 'IU_Test_result_nofile') {
@@ -10,6 +24,12 @@ class entity_dom_fields extends dom_fields {
         }
     }
 
+    /**
+     * Abre una ventana emergente con los resultados de los tests.
+     * @param {HTMLElement} [resultsContainer] Contenedor con los resultados.
+     * @returns {void}
+     * @throws {Error} Si el navegador bloquea la ventana emergente.
+     */
     mostrarVentanaResultadosTests(resultsContainer = document.getElementById('IU_Test_result_nofile')) {
         if (!resultsContainer) {
             throw new Error('No se encontró el contenedor de resultados de tests.');

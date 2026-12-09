@@ -40,6 +40,10 @@
         return Math.random() * (max - min) + min;
     }
 
+    /**
+     * Crea (si no existe) el contenedor del fondo animado.
+     * @returns {HTMLElement} Contenedor del fondo.
+     */
     function ensurePortal() {
         var portal = document.getElementById(PORTAL_ID);
         if (!portal) {
@@ -50,6 +54,7 @@
         return portal;
     }
 
+    /** Ajusta el canvas al tamaño de la ventana y reconstruye la retícula. */
     function resize() {
         width = window.innerWidth;
         height = window.innerHeight;
@@ -62,6 +67,7 @@
         buildGrid();
     }
 
+    /** Genera los puntos de la retícula según el tamaño actual. */
     function buildGrid() {
         dots = [];
         for (var y = CONFIG.spacing / 2; y < height + CONFIG.spacing; y += CONFIG.spacing) {
@@ -88,6 +94,10 @@
         return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
     }
 
+    /**
+     * Ilumina los puntos cercanos al recorrido del ratón.
+     * @param {number} now Marca de tiempo del frame.
+     */
     function illuminate(now) {
         if (!mouse.active) return;
         var ax = lastMouse ? lastMouse.x : mouse.x;
@@ -109,6 +119,10 @@
         lastMouse = { x: bx, y: by };
     }
 
+    /**
+     * Dibuja un frame de la animación y programa el siguiente.
+     * @param {number} now Marca de tiempo del frame.
+     */
     function frame(now) {
         if (!ctx) return;
         var dt = lastFrame ? Math.min(now - lastFrame, 50) : 16;
@@ -150,6 +164,10 @@
         rafId = window.requestAnimationFrame(frame);
     }
 
+    /**
+     * Actualiza la posición del ratón.
+     * @param {MouseEvent|PointerEvent} event Evento de movimiento.
+     */
     function onMove(event) {
         mouse.x = event.clientX;
         mouse.y = event.clientY;
@@ -157,6 +175,7 @@
         needsIlluminate = true;
     }
 
+    /** Inicializa el canvas, los eventos y la animación del fondo. */
     function init() {
         if (document.getElementById('estilo-dinamico-init')) return;
 

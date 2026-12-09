@@ -1,118 +1,515 @@
 
 /**
- * Entidad 'persona' (Semana 5 / ET3).
+ * Entidad 'persona'.
  * Solo declara su esquema; hereda todo de General_Entity_Class.
  * Añade validaciones personalizadas `personalize_*` (activadas por flag `personalized`):
  * DNI (mod 23), fecha real, teléfono, email.
  */
-class persona extends General_Entity_Class {
-    /**
-     * Initializes the person entity, its fields, and shared UI helper.
-     * @param {string} [esTest='no'] Pass 'test' to skip the initial backend search.
-     */
-    constructor(esTest = 'no') {
 
-        const fechaNacimientoFormat = '^(?:0[1-9]|[12]\\d|3[01])/(?:0[1-9]|1[0-2])/(?:19|20)\\d{2}$';
-        const nombreFotoFormat = '^[a-zA-Z0-9_-]{0,150}\\.(jpg|jpeg)$';
-
-        const nombreentidad = 'persona';
-        const fields = [
-            {
-                name: 'dni',
-                label: 'DNI',
-                type: 'select',
-                isPK: true,
-                isFK: true,
-                referenceEntity: 'usuario',
-                referenceKey: 'dni',
-                rules: {
-                    ADD: { min_size: 9, max_size: 9, format: '^[0-9]{8}[A-Za-z]$', personalized: 'personalize_dni' },
-                    EDIT: { min_size: 9, max_size: 9, format: '^[0-9]{8}[A-Za-z]$', personalized: 'personalize_dni' },
-                    SEARCH: { max_size: 9, format: '^[0-9]{0,8}[A-Za-z]?$', personalized: 'personalize_dni' },
+const estructura_persona = {
+    "entity": "persona",
+    "attributes": {
+        "dni": {
+            "html": {
+                "tag": "select",
+                "label": "DNI"
+            },
+            "db": {
+                "is_pk": true,
+                "is_fk": true,
+                "reference_entity": "usuario",
+                "reference_key": "dni",
+                "type": [
+                    "int"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
                 }
             },
-            {
-                name: 'nombre_persona',
-                label: 'Nombre',
-                type: 'text',
-                rules: {
-                    ADD: { min_size: 2, max_size: 45, format: '^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$' },
-                    EDIT: { min_size: 2, max_size: 45, format: '^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$' },
-                    SEARCH: { max_size: 45, format: '^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$' }
-                }
-            },
-            {
-                name: 'apellidos_persona',
-                label: 'Apellidos',
-                type: 'text',
-                rules: {
-                    ADD: { min_size: 3, max_size: 100, format: '^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$' },
-                    EDIT: { min_size: 3, max_size: 100, format: '^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$' },
-                    SEARCH: { max_size: 100, format: '^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$' }
-                }
-            },
-            {
-                name: 'fechaNacimiento_persona',
-                label: 'Fecha Nacimiento',
-                type: 'text',
-                datePicker: true,
-                rules: {
-                    ADD: { max_size: 10, format: fechaNacimientoFormat, personalized: 'personalize_fechaNacimiento_persona' },
-                    EDIT: { max_size: 10, format: fechaNacimientoFormat, personalized: 'personalize_fechaNacimiento_persona' },
-                    SEARCH: { max_size: 10, format: fechaNacimientoFormat, personalized: 'personalize_fechaNacimiento_persona' }
-                }
-            },
-            {
-                name: 'direccion_persona',
-                label: 'Direccion',
-                type: 'textarea',
-                rules: {
-                    ADD: { min_size: 10, max_size: 200, format: '^[a-zA-Z0-9ñÑáéíóúÁÉÍÓÚ\\s./;-]+$' },
-                    EDIT: { min_size: 10, max_size: 200, format: '^[a-zA-Z0-9ñÑáéíóúÁÉÍÓÚ\\s./;-]+$' },
-                    SEARCH: { max_size: 200, format: '^[a-zA-Z0-9ñÑáéíóúÁÉÍÓÚ\\s./;-]+$' }
-                }
-            },
-            {
-                name: 'telefono_persona',
-                label: 'Telefono',
-                type: 'text',
-                rules: {
-                    ADD: { min_size: 9, max_size: 9, format: '^[0-9]{9}$', personalized: 'personalize_telefono_persona' },
-                    EDIT: { min_size: 9, max_size: 9, format: '^[0-9]{9}$', personalized: 'personalize_telefono_persona' },
-                    SEARCH: { max_size: 9, format: '^[0-9]*$' },
-                }
-            },
-            {
-                name: 'email_persona',
-                label: 'Email',
-                type: 'text',
-                rules: {
-                    ADD: { min_size: 3, max_size: 45, format: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$', personalized: 'personalize_email_persona' },
-                    EDIT: { min_size: 3, max_size: 45, format: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$', personalized: 'personalize_email_persona' },
-                    SEARCH: { max_size: 45, format: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$' }
-                }
-            },
-            {
-                name: 'foto_persona',
-                label: 'Foto',
-                type: 'text',
-                rules: {
-                    SEARCH: { max_size: 45, format: nombreFotoFormat }
-                }
-            },
-            {
-                name: 'nuevo_foto_persona',
-                label: 'Nueva Foto',
-                type: 'file',
-                rules: {
-                    ADD: { exist_file: true, max_size_file: 2097152, type_file: ['image/jpeg', 'image/jpg'], format_name_file: nombreFotoFormat },
-                    EDIT: { max_size_file: 2097152, type_file: ['image/jpeg', 'image/jpg'], format_name_file: nombreFotoFormat }
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            9
+                        ],
+                        "max_size": [
+                            9
+                        ],
+                        "exp_reg": [
+                            "^[0-9]{8}[A-Za-z]$"
+                        ],
+                        "personalized": [
+                            "personalize_dni"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            9
+                        ],
+                        "max_size": [
+                            9
+                        ],
+                        "exp_reg": [
+                            "^[0-9]{8}[A-Za-z]$"
+                        ],
+                        "personalized": [
+                            "personalize_dni"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            9
+                        ],
+                        "exp_reg": [
+                            "^[0-9]{0,8}[A-Za-z]?$"
+                        ],
+                        "personalized": [
+                            "personalize_dni"
+                        ]
+                    }
                 }
             }
-        ];
+        },
+        "nombre_persona": {
+            "html": {
+                "tag": "input",
+                "label": "Nombre",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            2
+                        ],
+                        "max_size": [
+                            45
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            2
+                        ],
+                        "max_size": [
+                            45
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            45
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$"
+                        ]
+                    }
+                }
+            }
+        },
+        "apellidos_persona": {
+            "html": {
+                "tag": "input",
+                "label": "Apellidos",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            3
+                        ],
+                        "max_size": [
+                            100
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            3
+                        ],
+                        "max_size": [
+                            100
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            100
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$"
+                        ]
+                    }
+                }
+            }
+        },
+        "fechaNacimiento_persona": {
+            "html": {
+                "tag": "input",
+                "label": "Fecha Nacimiento",
+                "type": "date"
+            },
+            "db": {
+                "type": [
+                    "date"
+                ],
+                "is_null": {
+                    "ADD": true,
+                    "EDIT": true,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "max_size": [
+                            10
+                        ],
+                        "exp_reg": [
+                            "^(?:0[1-9]|[12]\\d|3[01])/(?:0[1-9]|1[0-2])/(?:19|20)\\d{2}$"
+                        ],
+                        "personalized": [
+                            "personalize_fechaNacimiento_persona"
+                        ]
+                    },
+                    "EDIT": {
+                        "max_size": [
+                            10
+                        ],
+                        "exp_reg": [
+                            "^(?:0[1-9]|[12]\\d|3[01])/(?:0[1-9]|1[0-2])/(?:19|20)\\d{2}$"
+                        ],
+                        "personalized": [
+                            "personalize_fechaNacimiento_persona"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            10
+                        ],
+                        "exp_reg": [
+                            "^(?:0[1-9]|[12]\\d|3[01])/(?:0[1-9]|1[0-2])/(?:19|20)\\d{2}$"
+                        ],
+                        "personalized": [
+                            "personalize_fechaNacimiento_persona"
+                        ]
+                    }
+                }
+            }
+        },
+        "direccion_persona": {
+            "html": {
+                "tag": "textarea",
+                "label": "Direccion"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            10
+                        ],
+                        "max_size": [
+                            200
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-Z0-9ñÑáéíóúÁÉÍÓÚ\\s./;-]+$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            10
+                        ],
+                        "max_size": [
+                            200
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-Z0-9ñÑáéíóúÁÉÍÓÚ\\s./;-]+$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            200
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-Z0-9ñÑáéíóúÁÉÍÓÚ\\s./;-]+$"
+                        ]
+                    }
+                }
+            }
+        },
+        "telefono_persona": {
+            "html": {
+                "tag": "input",
+                "label": "Telefono",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            9
+                        ],
+                        "max_size": [
+                            9
+                        ],
+                        "exp_reg": [
+                            "^[0-9]{9}$"
+                        ],
+                        "personalized": [
+                            "personalize_telefono_persona"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            9
+                        ],
+                        "max_size": [
+                            9
+                        ],
+                        "exp_reg": [
+                            "^[0-9]{9}$"
+                        ],
+                        "personalized": [
+                            "personalize_telefono_persona"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            9
+                        ],
+                        "exp_reg": [
+                            "^[0-9]*$"
+                        ]
+                    }
+                }
+            }
+        },
+        "email_persona": {
+            "html": {
+                "tag": "input",
+                "label": "Email",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            3
+                        ],
+                        "max_size": [
+                            45
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+                        ],
+                        "personalized": [
+                            "personalize_email_persona"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            3
+                        ],
+                        "max_size": [
+                            45
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+                        ],
+                        "personalized": [
+                            "personalize_email_persona"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            45
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+                        ]
+                    }
+                }
+            }
+        },
+        "foto_persona": {
+            "html": {
+                "tag": "input",
+                "label": "Foto",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": true,
+                    "EDIT": true,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "SEARCH": {
+                        "max_size": [
+                            45
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-Z0-9_-]{0,150}\\.(jpg|jpeg)$"
+                        ]
+                    }
+                }
+            }
+        },
+        "nuevo_foto_persona": {
+            "html": {
+                "tag": "input",
+                "label": "Nueva Foto",
+                "type": "file"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": true,
+                    "EDIT": true,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "exist_file": [
+                            true
+                        ],
+                        "max_size_file": [
+                            {
+                                "max_size_file": 2097152
+                            }
+                        ],
+                        "type_file": [
+                            {
+                                "type_file": [
+                                    "image/jpeg",
+                                    "image/jpg"
+                                ]
+                            }
+                        ],
+                        "format_name_file": [
+                            {
+                                "format_name_file": "^[a-zA-Z0-9_-]{0,150}\\.(jpg|jpeg)$"
+                            }
+                        ]
+                    },
+                    "EDIT": {
+                        "max_size_file": [
+                            {
+                                "max_size_file": 2097152
+                            }
+                        ],
+                        "type_file": [
+                            {
+                                "type_file": [
+                                    "image/jpeg",
+                                    "image/jpg"
+                                ]
+                            }
+                        ],
+                        "format_name_file": [
+                            {
+                                "format_name_file": "^[a-zA-Z0-9_-]{0,150}\\.(jpg|jpeg)$"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "columnasamostrar": [
+        "dni",
+        "nombre_persona",
+        "foto_persona"
+    ],
+    "mostrarespecial": [
+        "foto_persona"
+    ]
+};
+/**
+ * Entidad `persona`.
+ *
+ * Solo declara su estructura; formularios, validaciones, tabla, relaciones y
+ * acciones se heredan de `General_Entity_Class` + `EntityHelper`.
+ * @class
+ * @extends General_Entity_Class
+ */
 
-        // Semana 5: super(nombre, fields, columnasamostrar, mostrarespecial, esTest).
-        super(nombreentidad, fields, ['dni', 'nombre_persona', 'foto_persona'], ['foto_persona'], esTest);
+class persona extends General_Entity_Class {
+    /**
+     * @param {string} [esTest='no'] Pasar `'test'` para saltar el `SEARCH` inicial.
+     */
+    constructor(esTest = 'no') {
+        super(estructura_persona, esTest);
     }
 }
 
@@ -150,7 +547,8 @@ persona.prototype.personalize_dni = function() {
     const valor = input.value.trim().toUpperCase();
 
     if (!/^[0-9]{8}[A-Z]$/.test(valor)) {
-        return 'dni_format_ko'; // Very important return, otherwise It always returns same error code.
+        // Un formato inválido no debe llegar al cálculo de la letra.
+        return 'dni_format_ko';
     }
 
     const letras = "TRWAGMYFPDXBNJZSQVHLCKE";

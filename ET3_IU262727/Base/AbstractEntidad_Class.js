@@ -1,3 +1,11 @@
+/**
+ * Clase base abstracta de las entidades de la interfaz.
+ *
+ * Reúne los métodos comunes de gestión (Add, Edit, Delete, Search y creación
+ * de la tabla de datos) que comparten todas las entidades. Las clases
+ * concretas heredan de ella (directamente o mediante General_Entity_Class) y
+ * aportan su esquema y sus validaciones específicas.
+ */
 class AbstractEntidad{
 
     /**
@@ -39,9 +47,6 @@ class AbstractEntidad{
 	        }
 	        else{
 
-	        	// mostrar mensaje error accion
-	        	// alert('error : '+respuesta['code']);
-
 				// Usando modal
 				this.dom.abrirModalError(respuesta['code']);
 	        }
@@ -73,9 +78,6 @@ class AbstractEntidad{
                 this.dom.show_element('IU_manage_entity');
 				//crear la tabla de datos de la entidad del back
             	this.crearTablaDatos(this.datos, this.mostrarespecial);
-				//rellenar el select de columnas a mostrar
-				//this.crearSeleccionablecolumnas(this.columnasamostrar, this.atributos);
-				//this.mostrarocultarcolumnas();
             }
             else{
 				document.getElementById("IU_manage_table").style.display = 'block';
@@ -115,9 +117,6 @@ class AbstractEntidad{
 	        }
 	        else{
 
-	        	// mostrar mensaje error accion
-	        	// alert('error : '+respuesta['code']);
-
 				// Usando modal
 				this.dom.abrirModalError(respuesta['code']);
 	        }
@@ -153,9 +152,6 @@ class AbstractEntidad{
 
 	        }
 	        else{
-
-	        	// mostrar mensaje error accion
-	        	// alert('error : '+respuesta['code']);
 
 				// Usando modal
 				this.dom.abrirModalError(respuesta['code']);

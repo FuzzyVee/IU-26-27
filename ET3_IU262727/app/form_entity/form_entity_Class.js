@@ -66,16 +66,14 @@ const estructura_form_entity = {
     }
 };
 
-class form_entity extends General_Entity_Class {
-    /**
-     * @param {string} [esTest='no'] Pasar `'test'` para saltar el `SEARCH` inicial.
-     */
-    constructor(esTest = 'no') {
-        super(estructura_form_entity, esTest);
-    }
-}
-
-// Registro automático en el menú dinámico (RegistroEntidades).
+// Registro automático desde la estructura: RegistroEntidades crea la clase.
 var entornoRegistro = (typeof window !== 'undefined') ? window : globalThis;
-if (entornoRegistro.RegistroEntidades) entornoRegistro.RegistroEntidades.registrar('form_entity', form_entity);
-else entornoRegistro.form_entity = form_entity;
+if (entornoRegistro.RegistroEntidades) {
+    entornoRegistro.RegistroEntidades.registrarEstructura(estructura_form_entity);
+} else if (entornoRegistro.General_Entity_Class) {
+    entornoRegistro.form_entity = class extends entornoRegistro.General_Entity_Class {
+        constructor(esTest = 'no') {
+            super(estructura_form_entity, esTest);
+        }
+    };
+}

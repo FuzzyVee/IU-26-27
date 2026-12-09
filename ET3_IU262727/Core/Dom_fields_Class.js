@@ -1,5 +1,13 @@
+/**
+ * Utilidades sobre campos de formulario HTML.
+ *
+ * Crea inputs, selecciona ficheros y rellena valores de elementos del DOM.
+ * @class
+ * @extends dom_form
+ */
 class dom_fields extends dom_form{
 
+    /** Inicializa la clase de campos de formulario. */
     constructor(){
 		super();
     }

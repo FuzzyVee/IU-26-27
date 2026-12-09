@@ -78,7 +78,7 @@ class EntityHelper {
         });
         this.entidad.dom.abrirModalError = (errorMsg) => this.abrirModalError(errorMsg);
         this.entidad.dom.mostrarocultarcolumnas = (columnasamostrar, atributos) =>
-            this.mostrarocultarcolumnas(columnasamostrar, atributos); // Son 10:26, CLOCKS TICKING WISH ME LUCK
+            this.mostrarocultarcolumnas(columnasamostrar, atributos);
     }
 
     /**
@@ -704,8 +704,7 @@ class EntityHelper {
         const roles = this.filterRelationRows(allRoles, searchFilters, 'id_rol');
         const records = this.entidad.datos || [];
         const pairs = [];
-        // Create every possible functionality/action combination for role assignment.
-        // Yes, this Cartesian-product bit is as abstract as it sounds and can be bettered
+        // Todas las combinaciones funcionalidad/acción para la asignación por rol.
         functionalities.forEach((functionality) => {
             actions.forEach((action) => {
                 pairs.push({ functionality, action });
@@ -1077,7 +1076,7 @@ class EntityHelper {
                 continue;
             }
 
-            // Nothing usable was found; an empty string is safer than "[object Object]". wich was what I was getting.
+            // Sin valor usable: mejor cadena vacía que "[object Object]".
             clean[key] = '';
         }
 
@@ -1408,7 +1407,7 @@ class EntityHelper {
         checkbox.type = 'checkbox';
         checkbox.checked = checked;
         checkbox.setAttribute('aria-label', label);
-        checkbox.addEventListener('change', async () => { // THESE ASYNC TOOK ME FIVE HOURS TO FIGURE OUT... fair enough I procastinated still ;~;
+        checkbox.addEventListener('change', async () => {
             const desiredValue = checkbox.checked;
             checkbox.disabled = true;
             status.textContent = this.getRelationLabel('saving', 'Guardando...');
@@ -1786,7 +1785,7 @@ class EntityHelper {
             throw new Error('Este navegador no permite simular archivos para los tests.');
         }
 
-        // A file input cannot be assigned a filename directly, so use DataTransfer (sí, tiene su vuelta ^^).
+        // Un input file no admite asignar un nombre directamente: se usa DataTransfer.
         const extension = String(fileName).split('.').pop().toLowerCase();
         // The tests only need a predictable MIME type; the file contents are dummy data.
         const mimeType = ['jpg', 'jpeg'].includes(extension) ? 'image/jpeg' : 'application/octet-stream';

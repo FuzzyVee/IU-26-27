@@ -1,12 +1,17 @@
 /**
- * NuevaClase.js — botón "+" (como el de las tablas) que muestra, estilo API,
- * el código de una nueva clase para esta entidad.
- * Incluye carga de la clase EN TIEMPO REAL (no requiere WebAssembly).
+ * @file Panel de creación de clases nuevas en tiempo real (botón "+ Nueva clase").
  */
 
+/**
+ * Editor CodeMirror activo, si existe.
+ * @type {Object|null}
+ */
 let nuevaClaseEditor = null;
 
-/** Abre el panel del editor para crear una nueva clase. */
+/**
+ * Abre el panel del editor para crear una nueva clase.
+ * @returns {string} Código inicial generado para la entidad actual.
+ */
 function mostrarApiNuevaClase() {
     const entidad = window.entidad;
     const sugerido = (entidad && entidad.nombreentidad ? entidad.nombreentidad + '_nueva' : 'mi_entidad');
@@ -78,21 +83,38 @@ function mostrarApiNuevaClase() {
     return codigo;
 }
 
+/**
+ * Recupera el código del editor (CodeMirror o textarea).
+ * @returns {string} Código actual.
+ */
 function obtenerCodigoNuevaClase() {
     const textarea = document.getElementById('nueva_clase_codigo');
     return nuevaClaseEditor ? nuevaClaseEditor.getValue() : (textarea ? textarea.value : '');
 }
 
+/**
+ * Extrae el nombre de la clase declarada en el código.
+ * @param {string} codigo Código JavaScript.
+ * @returns {string|null} Nombre de la clase, o null si no se encuentra.
+ */
 function obtenerNombreClase(codigo) {
     const coincidencia = codigo.match(/^\s*class\s+([A-Za-z_$][\w$]*)\b/m);
     return coincidencia ? coincidencia[1] : null;
 }
 
+/**
+ * Oculta el panel de creación de clases.
+ * @returns {void}
+ */
 function cerrarNuevaClase() {
     const m = document.getElementById('nueva_clase_modal');
     if (m) m.style.display = 'none';
 }
 
+/**
+ * Descarga el código actual como un fichero <nombre>_Class.js.
+ * @returns {void}
+ */
 function descargarNuevaClase() {
     const codigo = obtenerCodigoNuevaClase();
     const nombre = obtenerNombreClase(codigo);
@@ -119,6 +141,13 @@ function descargarNuevaClase() {
  * (`new Function` + `RegistroEntidades.registrar`). Por eso se hace en JS puro.
  * (Si una validación propia fuera costosa, una función WASM podría llamarse
  * desde el método `personalize_*`, pero la clase sigue siendo JS.)
+ */
+/**
+ * Carga la clase en tiempo real y la registra en el menú dinámico.
+ *
+ * No hace falta WebAssembly: una clase JS se evalúa con `new Function` y se
+ * registra en `RegistroEntidades`.
+ * @returns {Function|null} Clase registrada, o null si hay un error.
  */
 function cargarClaseRealtime() {
     const codigo = obtenerCodigoNuevaClase();

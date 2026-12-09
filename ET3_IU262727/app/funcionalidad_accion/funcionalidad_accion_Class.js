@@ -1,29 +1,143 @@
 /**
- * Entidad 'funcionalidad_accion' (Semana 5 / ET3).
- * Solo declara su esquema; hereda TODO de General_Entity_Class (AbstractEntidad + EntityHelper):
+ * Entidad 'funcionalidad_accion'.
+ * Solo declara su esquema; hereda todo de General_Entity_Class (AbstractEntidad + EntityHelper):
  * validaciones por campo/acción (incl. `personalized` por flag), submit, formularios, tabla.
  * No hace falta reescribir lo que extiende.
  */
-class funcionalidad_accion extends General_Entity_Class {
-    /** @param {string} [esTest='no'] Pasar 'test' para saltar el SEARCH inicial. */
-    constructor(esTest = 'no') {
-        // Regla común para las claves foráneas numéricas.
-        const idRule = {
-            ADD: { min_size: 1, max_size: 11, format: '^[0-9]+$' },
-            EDIT: { min_size: 1, max_size: 11, format: '^[0-9]+$' },
-            SEARCH: { max_size: 11, format: '^[0-9]+$' }
-        };
 
-        super(
-            'funcionalidad_accion',          // nombreentidad
-            [
-                { name: 'id_funcionalidad', label: 'ID Funcionalidad', type: 'select', isFK: true, referenceEntity: 'funcionalidad', optionLabel: 'nombre_funcionalidad', options: [], rules: idRule },
-                { name: 'id_accion', label: 'ID Accion', type: 'select', isFK: true, referenceEntity: 'accion', optionLabel: 'nombre_accion', options: [], rules: idRule }
-            ],             // fields (estructura base entidad_estructura.js; flag 'personalized' activa validación propia)
-            ['id_funcionalidad', 'id_accion'],     // columnasamostrar
-            [],                         // mostrarespecial
-            esTest                      // 'test' para saltar el SEARCH inicial
-        );
+const estructura_funcionalidad_accion = {
+    "entity": "funcionalidad_accion",
+    "attributes": {
+        "id_funcionalidad": {
+            "html": {
+                "tag": "select",
+                "label": "ID Funcionalidad",
+                "options": []
+            },
+            "db": {
+                "is_fk": true,
+                "reference_entity": "funcionalidad",
+                "option_label": "nombre_funcionalidad",
+                "type": [
+                    "int"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    }
+                }
+            }
+        },
+        "id_accion": {
+            "html": {
+                "tag": "select",
+                "label": "ID Accion",
+                "options": []
+            },
+            "db": {
+                "is_fk": true,
+                "reference_entity": "accion",
+                "option_label": "nombre_accion",
+                "type": [
+                    "int"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "columnasamostrar": [
+        "id_funcionalidad",
+        "id_accion"
+    ],
+    "mostrarespecial": []
+};
+/**
+ * Entidad `funcionalidad_accion`.
+ *
+ * Solo declara su estructura; formularios, validaciones, tabla, relaciones y
+ * acciones se heredan de `General_Entity_Class` + `EntityHelper`.
+ * @class
+ * @extends General_Entity_Class
+ */
+
+class funcionalidad_accion extends General_Entity_Class {
+    /**
+     * @param {string} [esTest='no'] Pasar `'test'` para saltar el `SEARCH` inicial.
+     */
+    constructor(esTest = 'no') {
+        super(estructura_funcionalidad_accion, esTest);
     }
 }
 

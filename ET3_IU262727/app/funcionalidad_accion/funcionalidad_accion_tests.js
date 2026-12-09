@@ -1,3 +1,7 @@
+/**
+ * Definiciones de los tests de la entidad funcionalidad_accion: campo, tipo de test, acción y resultado esperado.
+ * @type {Array<Array>}
+ */
 let funcionalidad_accion_def_tests = Array(
    Array("funcionalidad_accion", "id_funcionalidad", "select", 1, "cumple tamaño numerico minimo id_funcionalidad en ADD", "min_size", "ADD", "id_funcionalidad_min_size_ko", "Minimo 1"),
    Array("funcionalidad_accion", "id_funcionalidad", "select", 2, "cumple tamaño numerico minimo id_funcionalidad en EDIT", "min_size", "EDIT", "id_funcionalidad_min_size_ko", "Minimo 1"),
@@ -17,6 +21,10 @@ let funcionalidad_accion_def_tests = Array(
    Array("funcionalidad_accion", "id_accion", "select", 16, "es correcto id_accion en SEARCH", "valid", "SEARCH", true, "ID accion correcto")
 );
 
+/**
+ * Batería de pruebas de funcionalidad_accion: valores de entrada y resultado esperado por caso.
+ * @type {Array<Array>}
+ */
 let funcionalidad_accion_pruebas = Array(
    Array("funcionalidad_accion", "id_funcionalidad", 1, 1, "ADD", {"id_funcionalidad":-1}, "id_funcionalidad_min_size_ko"),
    Array("funcionalidad_accion", "id_funcionalidad", 2, 2, "EDIT", {"id_funcionalidad":-1}, "id_funcionalidad_min_size_ko"),
