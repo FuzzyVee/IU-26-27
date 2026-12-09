@@ -11,41 +11,124 @@
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
+
+const estructura_programa_area = {
+    "entity": "programa_area",
+    "attributes": {
+        "id_programa": {
+            "html": {
+                "tag": "select",
+                "label": "Programa"
+            },
+            "db": {
+                "is_pk": true,
+                "is_fk": true,
+                "reference_entity": "programa",
+                "reference_key": "id_programa",
+                "option_label": "nombre_programa",
+                "type": [
+                    "int"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            11
+                        ]
+                    }
+                }
+            }
+        },
+        "id_area": {
+            "html": {
+                "tag": "select",
+                "label": "Área"
+            },
+            "db": {
+                "is_pk": true,
+                "is_fk": true,
+                "reference_entity": "area",
+                "reference_key": "id_area",
+                "option_label": "nombre_area",
+                "type": [
+                    "int"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            11
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "columnasamostrar": [
+        "id_programa",
+        "id_area"
+    ],
+    "mostrarespecial": []
+};
+/**
+ * Entidad `programa_area`.
+ *
+ * Solo declara su estructura; formularios, validaciones, tabla, relaciones y
+ * acciones se heredan de `General_Entity_Class` + `EntityHelper`.
+ * @class
+ * @extends General_Entity_Class
+ */
+
 class programa_area extends General_Entity_Class {
     /**
      * @param {string} [esTest='no'] Pasar `'test'` para saltar el `SEARCH` inicial.
      */
     constructor(esTest = 'no') {
-        super(
-            'programa_area',
-            [
-            {
-                name: 'id_programa',
-                label: 'Programa',
-                type: 'select',
-                isPK: true,
-                isFK: true,
-                referenceEntity: 'programa',
-                referenceKey: 'id_programa',
-                optionLabel: 'nombre_programa',
-                rules: { ADD: { min_size: 1, max_size: 11 }, EDIT: { min_size: 1, max_size: 11 }, SEARCH: { max_size: 11 } }
-            },
-            {
-                name: 'id_area',
-                label: 'Área',
-                type: 'select',
-                isPK: true,
-                isFK: true,
-                referenceEntity: 'area',
-                referenceKey: 'id_area',
-                optionLabel: 'nombre_area',
-                rules: { ADD: { min_size: 1, max_size: 11 }, EDIT: { min_size: 1, max_size: 11 }, SEARCH: { max_size: 11 } }
-            }
-            ],
-            ['id_programa', 'id_area'],
-            [],
-            esTest
-        );
+        super(estructura_programa_area, esTest);
     }
 }
 

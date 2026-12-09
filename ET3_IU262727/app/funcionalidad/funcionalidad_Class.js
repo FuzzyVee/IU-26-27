@@ -1,23 +1,189 @@
 /**
- * Entidad 'funcionalidad' (Semana 5 / ET3).
- * Solo declara su esquema; hereda TODO de General_Entity_Class (AbstractEntidad + EntityHelper):
+ * Entidad 'funcionalidad'.
+ * Solo declara su esquema; hereda todo de General_Entity_Class (AbstractEntidad + EntityHelper):
  * validaciones por campo/acción (incl. `personalized` por flag), submit, formularios, tabla.
  * No hace falta reescribir lo que extiende.
  */
+
+const estructura_funcionalidad = {
+    "entity": "funcionalidad",
+    "attributes": {
+        "id_funcionalidad": {
+            "html": {
+                "tag": "input",
+                "label": "ID Funcionalidad",
+                "type": "text"
+            },
+            "db": {
+                "is_pk": true,
+                "type": [
+                    "int"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    }
+                }
+            }
+        },
+        "nombre_funcionalidad": {
+            "html": {
+                "tag": "input",
+                "label": "Nombre Funcionalidad",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            5
+                        ],
+                        "max_size": [
+                            48
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ]+$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            5
+                        ],
+                        "max_size": [
+                            48
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ]+$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            48
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ]+$"
+                        ]
+                    }
+                }
+            }
+        },
+        "descrip_funcionalidad": {
+            "html": {
+                "tag": "textarea",
+                "label": "Descripcion Funcionalidad"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            5
+                        ],
+                        "max_size": [
+                            200
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.,;:\\?!\\-]+$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            5
+                        ],
+                        "max_size": [
+                            200
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.,;:\\?!\\-]+$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            200
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.,;:\\?!\\-]+$"
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "columnasamostrar": [
+        "id_funcionalidad",
+        "nombre_funcionalidad",
+        "descrip_funcionalidad"
+    ],
+    "mostrarespecial": []
+};
+/**
+ * Entidad `funcionalidad`.
+ *
+ * Solo declara su estructura; formularios, validaciones, tabla, relaciones y
+ * acciones se heredan de `General_Entity_Class` + `EntityHelper`.
+ * @class
+ * @extends General_Entity_Class
+ */
+
 class funcionalidad extends General_Entity_Class {
-    /** @param {string} [esTest='no'] Pasar 'test' para saltar el SEARCH inicial. */
+    /**
+     * @param {string} [esTest='no'] Pasar `'test'` para saltar el `SEARCH` inicial.
+     */
     constructor(esTest = 'no') {
-        super(
-            'funcionalidad',          // nombreentidad
-[
-            { name: 'id_funcionalidad', label: 'ID Funcionalidad', type: 'text', isPK: true, rules: { ADD: { min_size: 1, max_size: 11, format: '^[0-9]+$' }, EDIT: { min_size: 1, max_size: 11, format: '^[0-9]+$' }, SEARCH: { max_size: 11, format: '^[0-9]+$' } } },
-            { name: 'nombre_funcionalidad', label: 'Nombre Funcionalidad', type: 'text', rules: { ADD: { min_size: 5, max_size: 48, format: '^[a-zA-ZñÑáéíóúÁÉÍÓÚ]+$' }, EDIT: { min_size: 5, max_size: 48, format: '^[a-zA-ZñÑáéíóúÁÉÍÓÚ]+$' }, SEARCH: { max_size: 48, format: '^[a-zA-ZñÑáéíóúÁÉÍÓÚ]+$' } } },
-            { name: 'descrip_funcionalidad', label: 'Descripcion Funcionalidad', type: 'textarea', rules: { ADD: { min_size: 5, max_size: 200, format: '^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.,;:\\?!\\-]+$' }, EDIT: { min_size: 5, max_size: 200, format: '^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.,;:\\?!\\-]+$' }, SEARCH: { max_size: 200, format: '^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.,;:\\?!\\-]+$' } } }
-        ],             // fields (estructura base entidad_estructura.js; flag 'personalized' activa validación propia)
-            ['id_funcionalidad', 'nombre_funcionalidad', 'descrip_funcionalidad'],     // columnasamostrar
-            [],                         // mostrarespecial
-            esTest                      // 'test' para saltar el SEARCH inicial
-        );
+        super(estructura_funcionalidad, esTest);
     }
 }
 

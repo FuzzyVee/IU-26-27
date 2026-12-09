@@ -1,5 +1,14 @@
+/**
+ * Utilidades sobre formularios HTML.
+ *
+ * Coloca validaciones y botones en un formulario, rellena valores desde una
+ * fila de datos y gestiona campos de solo lectura.
+ * @class
+ * @extends dom
+ */
 class dom_form extends dom{
 
+    /** Inicializa la clase de formularios. */
     constructor(){
 		super();
     }
@@ -42,7 +51,6 @@ class dom_form extends dom{
 
 		let divboton = document.createElement('div');
 		divboton.id = 'div_boton';
-		//divboton.stype.display = 'block';
 		document.getElementById('form_iu').append(divboton);
 		let boton = document.createElement('button');
 		boton.id = 'submit_button';

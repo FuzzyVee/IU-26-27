@@ -1,3 +1,7 @@
+/**
+ * Definiciones de los tests de la entidad persona: campo, tipo de test, acción y resultado esperado.
+ * @type {Array<Array>}
+ */
 let persona_def_tests = Array(
    Array("persona", "dni", "input", 1, "cumple tamaño minimo dni en ADD", "min_size", "ADD", "dni_min_size_ko", "DNI demasiado corto (min 9)"),
    Array("persona", "dni", "input", 2, "cumple tamaño minimo dni en EDIT", "min_size", "EDIT", "dni_min_size_ko", "DNI demasiado corto (min 9)"),
@@ -99,6 +103,10 @@ let persona_def_tests = Array(
    Array("persona", "nuevo_foto_persona", "file", 98, "es correcto nuevo_foto_persona en EDIT", "valid", "EDIT", true, "Foto correcta")
 );
 
+/**
+ * Batería de pruebas de persona: valores de entrada y resultado esperado por caso.
+ * @type {Array<Array>}
+ */
 let persona_pruebas = Array(
    Array("persona", "dni", 1, 1, "ADD", {"dni":"1234"}, "dni_min_size_ko"),
    Array("persona", "dni", 2, 2, "EDIT", {"dni":"1234"}, "dni_min_size_ko"),

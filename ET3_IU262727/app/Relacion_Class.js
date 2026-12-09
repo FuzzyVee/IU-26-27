@@ -14,6 +14,16 @@
  */
 
 class Relacion {
+    /**
+     * @param {Object} [cfg] Configuración de la relación.
+     * @param {string} [cfg.nombre] Nombre único de la relación.
+     * @param {string} [cfg.origen] Entidad origen.
+     * @param {string} [cfg.origenCampo] Campo clave foránea en el origen.
+     * @param {string} [cfg.destino] Entidad destino.
+     * @param {string} [cfg.destinoClave] Clave primaria en el destino.
+     * @param {string} [cfg.etiqueta] Campo visible del destino.
+     * @param {string} [cfg.tipo] Tipo de relación.
+     */
     constructor(cfg) {
         cfg = cfg || {};
         this.nombre = cfg.nombre || ((cfg.origen || '') + '_' + (cfg.origenCampo || '') + '_' + (cfg.destino || ''));

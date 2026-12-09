@@ -1,9 +1,23 @@
+/**
+ * Acceso HTTP al backend JRIARQ.
+ *
+ * Envía peticiones POST con `FormData` (controlador + acción) al `index.php`
+ * del backend y devuelve la respuesta JSON.
+ */
 class ExternalAccess{
 
 	constructor(){
 
 	}
 
+    /**
+     * Realiza una petición al backend.
+     * @param {string} formulario Id del formulario a enviar, o '' para enviar solo datos.
+     * @param {string} controlador Nombre de la entidad/controlador del backend.
+     * @param {string} action Acción a ejecutar (ADD, EDIT, DELETE, SEARCH, ...).
+     * @param {Object|null} [datosextra=null] Campos adicionales de la petición.
+     * @returns {Promise<Object>} Respuesta JSON del backend.
+     */
     peticionBackGeneral(formulario, controlador, action, datosextra=null){
 
         var datos;

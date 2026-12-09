@@ -1,3 +1,7 @@
+/**
+ * Definiciones de los tests de la entidad funcionalidad: campo, tipo de test, acción y resultado esperado.
+ * @type {Array<Array>}
+ */
 let funcionalidad_def_tests = Array(
    Array("funcionalidad", "id_funcionalidad", "input", 1, "cumple tamaño numerico minimo id_funcionalidad en ADD", "min_size", "ADD", "id_funcionalidad_min_size_ko", "Minimo 1"),
    Array("funcionalidad", "id_funcionalidad", "input", 2, "cumple tamaño numerico minimo id_funcionalidad en EDIT", "min_size", "EDIT", "id_funcionalidad_min_size_ko", "Minimo 1"),
@@ -31,6 +35,10 @@ let funcionalidad_def_tests = Array(
    Array("funcionalidad", "descrip_funcionalidad", "input", 30, "es correcto descrip_funcionalidad en SEARCH", "valid", "SEARCH", true, "Descripcion correcta")
 );
 
+/**
+ * Batería de pruebas de funcionalidad: valores de entrada y resultado esperado por caso.
+ * @type {Array<Array>}
+ */
 let funcionalidad_pruebas = Array(
    Array("funcionalidad", "id_funcionalidad", 1, 1, "ADD", {"id_funcionalidad":-1}, "id_funcionalidad_min_size_ko"),
    Array("funcionalidad", "id_funcionalidad", 2, 2, "EDIT", {"id_funcionalidad":-1}, "id_funcionalidad_min_size_ko"),

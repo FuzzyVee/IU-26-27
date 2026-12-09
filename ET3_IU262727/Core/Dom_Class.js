@@ -1,5 +1,12 @@
+/**
+ * Utilidades de manipulación del DOM de la interfaz.
+ *
+ * Encadena la jerarquía dom_table -> dom_form -> dom_fields y añade helpers
+ * para mostrar/ocultar elementos, mensajes de error y selects de columnas.
+ */
 class dom extends dom_table {
 
+	/** Inicializa la cadena de herencia de utilidades DOM. */
 	constructor(){
 		super()
 	}
@@ -100,10 +107,8 @@ class dom extends dom_table {
 	abrirModalError(errorMsg) {
         document.getElementById('error_action_modal').style.display = 'block';
         document.getElementById('modal_action_overlay').style.display = 'block';
-		//mientras no tenemos multiidioma, el mensaje de error es el codigo de error, en el futuro se traducira
-		//document.getElementById('error_action_msg').innerHTML = errorMsg;
-		//cuando ya tengamos el multiidioma, se pondra la clase del mensaje de error para que se traduzca
-        document.getElementById('error_action_msg').classList.add = errorMsg;
+		// El mensaje se muestra con su clase para que setLang lo traduzca.
+        document.getElementById('error_action_msg').className = errorMsg;
         setLang();
     }
 

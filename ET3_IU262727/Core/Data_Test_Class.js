@@ -1,9 +1,17 @@
+/**
+ * Motor de ejecución de la batería de pruebas de una entidad.
+ *
+ * Lee las definiciones (`<entidad>_def_tests`) y las pruebas
+ * (`<entidad>_pruebas`) cargadas desde `_tests.js`, construye cada caso en un
+ * formulario temporal, ejecuta la validación correspondiente y muestra los
+ * resultados en una tabla.
+ */
 class Data_Test {
     
     /**
-     * 
-     * @param {declaracion de la entidad} entidad
-     * @return {void}
+     * Crea la entidad en modo test y ejecuta su batería de pruebas.
+     * @param {Function} entidad Clase de la entidad a probar.
+     * @returns {void}
      */
     constructor(entidad){
 
@@ -13,10 +21,6 @@ class Data_Test {
         // se crea la entidad indicada en modo test
         this.entidad = new entidad('test');
         this.dom = new dom_fields();
-
-        //this.dom.fillHtmlContent(this.entidad.nombreentidad, 'titulo_nombre_entidad_test');
-        // se crea el formulario oculto
-        //document.getElementById('form').innerHTML = this.entidad.manual_form_creation();
 
 
         // se almacena la variable de definicion de test, pruebas no file y pruebas file

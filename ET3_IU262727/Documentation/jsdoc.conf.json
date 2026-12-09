@@ -1,0 +1,15 @@
+{
+    "source": {
+        "include": ["app", "Core", "Base", "locale", "generar_indice.js"],
+        "includePattern": ".+\\.js$"
+    },
+    "opts": {
+        "recurse": true,
+        "encoding": "utf8"
+    },
+    "templates": {
+        "default": {
+            "includeDate": false
+        }
+    }
+}

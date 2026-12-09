@@ -12,99 +12,626 @@
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
+
+const estructura_Montse_ubicacion = {
+    "entity": "Montse_ubicacion",
+    "attributes": {
+        "id_site": {
+            "html": {
+                "tag": "input",
+                "label": "ID Ubicación",
+                "type": "text"
+            },
+            "db": {
+                "is_pk": true,
+                "is_autoincrement": true,
+                "type": [
+                    "int"
+                ],
+                "is_null": {
+                    "ADD": true,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    }
+                }
+            }
+        },
+        "site_latitud": {
+            "html": {
+                "tag": "input",
+                "label": "Latitud",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            15
+                        ],
+                        "exp_reg": [
+                            "^-?[0-9]+([.,][0-9]+)?$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            15
+                        ],
+                        "exp_reg": [
+                            "^-?[0-9]+([.,][0-9]+)?$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            15
+                        ],
+                        "exp_reg": [
+                            "^-?[0-9]+([.,][0-9]+)?$"
+                        ]
+                    }
+                }
+            }
+        },
+        "site_longitud": {
+            "html": {
+                "tag": "input",
+                "label": "Longitud",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            15
+                        ],
+                        "exp_reg": [
+                            "^-?[0-9]+([.,][0-9]+)?$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            15
+                        ],
+                        "exp_reg": [
+                            "^-?[0-9]+([.,][0-9]+)?$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            15
+                        ],
+                        "exp_reg": [
+                            "^-?[0-9]+([.,][0-9]+)?$"
+                        ]
+                    }
+                }
+            }
+        },
+        "site_altitude": {
+            "html": {
+                "tag": "input",
+                "label": "Altitud",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            10
+                        ],
+                        "exp_reg": [
+                            "^-?[0-9]+([.,][0-9]+)?$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            10
+                        ],
+                        "exp_reg": [
+                            "^-?[0-9]+([.,][0-9]+)?$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            10
+                        ],
+                        "exp_reg": [
+                            "^-?[0-9]+([.,][0-9]+)?$"
+                        ]
+                    }
+                }
+            }
+        },
+        "site_locality": {
+            "html": {
+                "tag": "input",
+                "label": "Localidad",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            60
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            60
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            60
+                        ]
+                    }
+                }
+            }
+        },
+        "site_north_photo": {
+            "html": {
+                "tag": "input",
+                "label": "Foto norte",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": true,
+                    "EDIT": true,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "SEARCH": {
+                        "max_size": [
+                            150
+                        ]
+                    }
+                }
+            }
+        },
+        "nuevo_site_north_photo": {
+            "html": {
+                "tag": "input",
+                "label": "Nueva foto norte",
+                "type": "file"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": true,
+                    "EDIT": true,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "max_size_file": [
+                            {
+                                "max_size_file": 500000
+                            }
+                        ],
+                        "type_file": [
+                            {
+                                "type_file": [
+                                    "image/jpeg"
+                                ]
+                            }
+                        ],
+                        "format_name_file": [
+                            {
+                                "format_name_file": "^[A-Za-z0-9._-]{1,150}\\.(jpg)$"
+                            }
+                        ]
+                    },
+                    "EDIT": {
+                        "max_size_file": [
+                            {
+                                "max_size_file": 500000
+                            }
+                        ],
+                        "type_file": [
+                            {
+                                "type_file": [
+                                    "image/jpeg"
+                                ]
+                            }
+                        ],
+                        "format_name_file": [
+                            {
+                                "format_name_file": "^[A-Za-z0-9._-]{1,150}\\.(jpg)$"
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        "site_south_photo": {
+            "html": {
+                "tag": "input",
+                "label": "Foto sur",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": true,
+                    "EDIT": true,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "SEARCH": {
+                        "max_size": [
+                            150
+                        ]
+                    }
+                }
+            }
+        },
+        "nuevo_site_south_photo": {
+            "html": {
+                "tag": "input",
+                "label": "Nueva foto sur",
+                "type": "file"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": true,
+                    "EDIT": true,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "max_size_file": [
+                            {
+                                "max_size_file": 500000
+                            }
+                        ],
+                        "type_file": [
+                            {
+                                "type_file": [
+                                    "image/jpeg"
+                                ]
+                            }
+                        ],
+                        "format_name_file": [
+                            {
+                                "format_name_file": "^[A-Za-z0-9._-]{1,150}\\.(jpg)$"
+                            }
+                        ]
+                    },
+                    "EDIT": {
+                        "max_size_file": [
+                            {
+                                "max_size_file": 500000
+                            }
+                        ],
+                        "type_file": [
+                            {
+                                "type_file": [
+                                    "image/jpeg"
+                                ]
+                            }
+                        ],
+                        "format_name_file": [
+                            {
+                                "format_name_file": "^[A-Za-z0-9._-]{1,150}\\.(jpg)$"
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        "site_east_photo": {
+            "html": {
+                "tag": "input",
+                "label": "Foto este",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": true,
+                    "EDIT": true,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "SEARCH": {
+                        "max_size": [
+                            150
+                        ]
+                    }
+                }
+            }
+        },
+        "nuevo_site_east_photo": {
+            "html": {
+                "tag": "input",
+                "label": "Nueva foto este",
+                "type": "file"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": true,
+                    "EDIT": true,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "max_size_file": [
+                            {
+                                "max_size_file": 500000
+                            }
+                        ],
+                        "type_file": [
+                            {
+                                "type_file": [
+                                    "image/jpeg"
+                                ]
+                            }
+                        ],
+                        "format_name_file": [
+                            {
+                                "format_name_file": "^[A-Za-z0-9._-]{1,150}\\.(jpg)$"
+                            }
+                        ]
+                    },
+                    "EDIT": {
+                        "max_size_file": [
+                            {
+                                "max_size_file": 500000
+                            }
+                        ],
+                        "type_file": [
+                            {
+                                "type_file": [
+                                    "image/jpeg"
+                                ]
+                            }
+                        ],
+                        "format_name_file": [
+                            {
+                                "format_name_file": "^[A-Za-z0-9._-]{1,150}\\.(jpg)$"
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        "site_west_photo": {
+            "html": {
+                "tag": "input",
+                "label": "Foto oeste",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": true,
+                    "EDIT": true,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "SEARCH": {
+                        "max_size": [
+                            150
+                        ]
+                    }
+                }
+            }
+        },
+        "nuevo_site_west_photo": {
+            "html": {
+                "tag": "input",
+                "label": "Nueva foto oeste",
+                "type": "file"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": true,
+                    "EDIT": true,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "max_size_file": [
+                            {
+                                "max_size_file": 500000
+                            }
+                        ],
+                        "type_file": [
+                            {
+                                "type_file": [
+                                    "image/jpeg"
+                                ]
+                            }
+                        ],
+                        "format_name_file": [
+                            {
+                                "format_name_file": "^[A-Za-z0-9._-]{1,150}\\.(jpg)$"
+                            }
+                        ]
+                    },
+                    "EDIT": {
+                        "max_size_file": [
+                            {
+                                "max_size_file": 500000
+                            }
+                        ],
+                        "type_file": [
+                            {
+                                "type_file": [
+                                    "image/jpeg"
+                                ]
+                            }
+                        ],
+                        "format_name_file": [
+                            {
+                                "format_name_file": "^[A-Za-z0-9._-]{1,150}\\.(jpg)$"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "columnasamostrar": [
+        "id_site",
+        "site_locality",
+        "site_north_photo",
+        "site_south_photo",
+        "site_east_photo",
+        "site_west_photo"
+    ],
+    "mostrarespecial": [
+        "site_north_photo",
+        "site_south_photo",
+        "site_east_photo",
+        "site_west_photo"
+    ]
+};
+/**
+ * Entidad `Montse_ubicacion`.
+ *
+ * Solo declara su estructura; formularios, validaciones, tabla, relaciones y
+ * acciones se heredan de `General_Entity_Class` + `EntityHelper`.
+ * @class
+ * @extends General_Entity_Class
+ */
+
 class Montse_ubicacion extends General_Entity_Class {
     /**
      * @param {string} [esTest='no'] Pasar `'test'` para saltar el `SEARCH` inicial.
      */
     constructor(esTest = 'no') {
-        super(
-            'Montse_ubicacion',
-            [
-            {
-                name: 'id_site',
-                label: 'ID Ubicación',
-                type: 'text',
-                isPK: true,
-                isAutoincrement: true,
-                rules: { ADD: { max_size: 11, format: '^[0-9]+$' }, EDIT: { min_size: 1, max_size: 11, format: '^[0-9]+$' }, SEARCH: { max_size: 11, format: '^[0-9]+$' } }
-            },
-            {
-                name: 'site_latitud',
-                label: 'Latitud',
-                type: 'text',
-                rules: { ADD: { min_size: 1, max_size: 15, format: '^-?[0-9]+([.,][0-9]+)?$' }, EDIT: { min_size: 1, max_size: 15, format: '^-?[0-9]+([.,][0-9]+)?$' }, SEARCH: { max_size: 15, format: '^-?[0-9]+([.,][0-9]+)?$' } }
-            },
-            {
-                name: 'site_longitud',
-                label: 'Longitud',
-                type: 'text',
-                rules: { ADD: { min_size: 1, max_size: 15, format: '^-?[0-9]+([.,][0-9]+)?$' }, EDIT: { min_size: 1, max_size: 15, format: '^-?[0-9]+([.,][0-9]+)?$' }, SEARCH: { max_size: 15, format: '^-?[0-9]+([.,][0-9]+)?$' } }
-            },
-            {
-                name: 'site_altitude',
-                label: 'Altitud',
-                type: 'text',
-                rules: { ADD: { min_size: 1, max_size: 10, format: '^-?[0-9]+([.,][0-9]+)?$' }, EDIT: { min_size: 1, max_size: 10, format: '^-?[0-9]+([.,][0-9]+)?$' }, SEARCH: { max_size: 10, format: '^-?[0-9]+([.,][0-9]+)?$' } }
-            },
-            {
-                name: 'site_locality',
-                label: 'Localidad',
-                type: 'text',
-                rules: { ADD: { min_size: 1, max_size: 60 }, EDIT: { min_size: 1, max_size: 60 }, SEARCH: { max_size: 60 } }
-            },
-            {
-                name: 'site_north_photo',
-                label: 'Foto norte',
-                type: 'text',
-                rules: { SEARCH: { max_size: 150 } }
-            },
-            {
-                name: 'nuevo_site_north_photo',
-                label: 'Nueva foto norte',
-                type: 'file',
-                rules: { ADD: { max_size_file: 500000, type_file: ['image/jpeg'], format_name_file: '^[A-Za-z0-9._-]{1,150}\\.(jpg)$' }, EDIT: { max_size_file: 500000, type_file: ['image/jpeg'], format_name_file: '^[A-Za-z0-9._-]{1,150}\\.(jpg)$' } }
-            },
-            {
-                name: 'site_south_photo',
-                label: 'Foto sur',
-                type: 'text',
-                rules: { SEARCH: { max_size: 150 } }
-            },
-            {
-                name: 'nuevo_site_south_photo',
-                label: 'Nueva foto sur',
-                type: 'file',
-                rules: { ADD: { max_size_file: 500000, type_file: ['image/jpeg'], format_name_file: '^[A-Za-z0-9._-]{1,150}\\.(jpg)$' }, EDIT: { max_size_file: 500000, type_file: ['image/jpeg'], format_name_file: '^[A-Za-z0-9._-]{1,150}\\.(jpg)$' } }
-            },
-            {
-                name: 'site_east_photo',
-                label: 'Foto este',
-                type: 'text',
-                rules: { SEARCH: { max_size: 150 } }
-            },
-            {
-                name: 'nuevo_site_east_photo',
-                label: 'Nueva foto este',
-                type: 'file',
-                rules: { ADD: { max_size_file: 500000, type_file: ['image/jpeg'], format_name_file: '^[A-Za-z0-9._-]{1,150}\\.(jpg)$' }, EDIT: { max_size_file: 500000, type_file: ['image/jpeg'], format_name_file: '^[A-Za-z0-9._-]{1,150}\\.(jpg)$' } }
-            },
-            {
-                name: 'site_west_photo',
-                label: 'Foto oeste',
-                type: 'text',
-                rules: { SEARCH: { max_size: 150 } }
-            },
-            {
-                name: 'nuevo_site_west_photo',
-                label: 'Nueva foto oeste',
-                type: 'file',
-                rules: { ADD: { max_size_file: 500000, type_file: ['image/jpeg'], format_name_file: '^[A-Za-z0-9._-]{1,150}\\.(jpg)$' }, EDIT: { max_size_file: 500000, type_file: ['image/jpeg'], format_name_file: '^[A-Za-z0-9._-]{1,150}\\.(jpg)$' } }
-            }
-            ],
-            ['id_site', 'site_locality', 'site_north_photo', 'site_south_photo', 'site_east_photo', 'site_west_photo'],
-            ['site_north_photo', 'site_south_photo', 'site_east_photo', 'site_west_photo'],
-            esTest
-        );
+        super(estructura_Montse_ubicacion, esTest);
     }
 }
 

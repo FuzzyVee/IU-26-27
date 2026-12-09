@@ -1,65 +1,250 @@
 /**
- * Entidad 'usuario' (Semana 5 / ET3).
+ * Entidad 'usuario'.
  * Solo declara su esquema; hereda todo de General_Entity_Class.
  * Añade `validarLetraDNI` (DNI/NIE mod 23), activada por `personalized: 'validarLetraDNI'`.
  * `id_rol` es clave foránea a `rol` (`referenceEntity`, `optionLabel: 'rol_name'`).
  */
-class usuario extends General_Entity_Class {
-    /**
-     * Initializes the user entity, its fields, and shared UI helper.
-     * @param {string} [esTest='no'] Pass 'test' to skip the initial backend search.
-     */
-    constructor(esTest = 'no') {
-        const fields = [
-            {
-                name: 'dni',
-                label: 'DNI',
-                type: 'text',
-                isPK: true,
-                rules: {
-                    ADD: { min_size: 9, max_size: 9, format: '^([0-9]{8}[A-Za-z]|[XYZxyz][0-9]{7}[A-Za-z])$', personalized: 'validarLetraDNI' },
-                    EDIT: { min_size: 9, max_size: 9, format: '^([0-9]{8}[A-Za-z]|[XYZxyz][0-9]{7}[A-Za-z])$', personalized: 'validarLetraDNI' },
-                    SEARCH: { max_size: 9, format: '^[0-9]{0,8}[A-Za-z]?$', personalized: 'validarLetraDNI' }
-                },
+
+const estructura_usuario = {
+    "entity": "usuario",
+    "attributes": {
+        "dni": {
+            "html": {
+                "tag": "input",
+                "label": "DNI",
+                "type": "text"
             },
-            {
-                name: 'usuario',
-                label: 'Usuario',
-                type: 'text',
-                rules: {
-                    ADD: { min_size: 3, max_size: 45, format: '^[a-zA-Z0-9]+$' },
-                    EDIT: { min_size: 3, max_size: 45, format: '^[a-zA-Z0-9]+$' },
-                    SEARCH: { max_size: 45, format: '^[a-zA-Z0-9]*$' }
+            "db": {
+                "is_pk": true,
+                "type": [
+                    "int"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
                 }
             },
-            {
-                name: 'id_rol',
-                label: 'Rol Asignado',
-                type: 'select',
-                isFK: true,
-                referenceEntity: 'rol',
-                optionLabel: 'rol_name',
-                options: [],
-                rules: {
-                    ADD: { min_size: 1, max_size: 11, format: '^[0-9]+$' },
-                    EDIT: { min_size: 1, max_size: 11, format: '^[0-9]+$' },
-                    SEARCH: { max_size: 11 }
-                }
-            },
-            {
-                name: 'contrasena',
-                label: 'Contrasena',
-                type: 'password',
-                rules: {
-                    ADD: { min_size: 8, max_size: 45, format: '^[a-zA-Z0-9]+$' },
-                    EDIT: { min_size: 8, max_size: 45, format: '^[a-zA-Z0-9]+$' },
-                    SEARCH: { max_size: 45, format: '^[a-zA-Z0-9]*$' }
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            9
+                        ],
+                        "max_size": [
+                            9
+                        ],
+                        "exp_reg": [
+                            "^([0-9]{8}[A-Za-z]|[XYZxyz][0-9]{7}[A-Za-z])$"
+                        ],
+                        "personalized": [
+                            "validarLetraDNI"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            9
+                        ],
+                        "max_size": [
+                            9
+                        ],
+                        "exp_reg": [
+                            "^([0-9]{8}[A-Za-z]|[XYZxyz][0-9]{7}[A-Za-z])$"
+                        ],
+                        "personalized": [
+                            "validarLetraDNI"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            9
+                        ],
+                        "exp_reg": [
+                            "^[0-9]{0,8}[A-Za-z]?$"
+                        ],
+                        "personalized": [
+                            "validarLetraDNI"
+                        ]
+                    }
                 }
             }
-        ];
+        },
+        "usuario": {
+            "html": {
+                "tag": "input",
+                "label": "Usuario",
+                "type": "text"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            3
+                        ],
+                        "max_size": [
+                            45
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-Z0-9]+$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            3
+                        ],
+                        "max_size": [
+                            45
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-Z0-9]+$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            45
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-Z0-9]*$"
+                        ]
+                    }
+                }
+            }
+        },
+        "id_rol": {
+            "html": {
+                "tag": "select",
+                "label": "Rol Asignado",
+                "options": []
+            },
+            "db": {
+                "is_fk": true,
+                "reference_entity": "rol",
+                "option_label": "rol_name",
+                "type": [
+                    "int"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ],
+                        "exp_reg": [
+                            "^[0-9]+$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            11
+                        ]
+                    }
+                }
+            }
+        },
+        "contrasena": {
+            "html": {
+                "tag": "input",
+                "label": "Contrasena",
+                "type": "password"
+            },
+            "db": {
+                "type": [
+                    "string"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            8
+                        ],
+                        "max_size": [
+                            45
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-Z0-9]+$"
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            8
+                        ],
+                        "max_size": [
+                            45
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-Z0-9]+$"
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            45
+                        ],
+                        "exp_reg": [
+                            "^[a-zA-Z0-9]*$"
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "columnasamostrar": [
+        "dni",
+        "usuario",
+        "id_rol"
+    ],
+    "mostrarespecial": []
+};
+/**
+ * Entidad `usuario`.
+ *
+ * Solo declara su estructura; formularios, validaciones, tabla, relaciones y
+ * acciones se heredan de `General_Entity_Class` + `EntityHelper`.
+ * @class
+ * @extends General_Entity_Class
+ */
 
-        // Semana 5: super(nombre, fields, columnasamostrar, mostrarespecial, esTest).
-        super('usuario', fields, ['dni', 'usuario', 'id_rol'], [], esTest);
+class usuario extends General_Entity_Class {
+    /**
+     * @param {string} [esTest='no'] Pasar `'test'` para saltar el `SEARCH` inicial.
+     */
+    constructor(esTest = 'no') {
+        super(estructura_usuario, esTest);
     }
 }
 

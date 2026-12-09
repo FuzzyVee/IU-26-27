@@ -1,3 +1,7 @@
+/**
+ * Definiciones de los tests de la entidad rolaccionfuncionalidad: campo, tipo de test, acción y resultado esperado.
+ * @type {Array<Array>}
+ */
 let rolaccionfuncionalidad_def_tests = Array(
    Array("rolaccionfuncionalidad", "id_rol", "select", 1, "cumple tamaño numerico minimo id_rol en ADD", "min_size", "ADD", "id_rol_min_size_ko", "Minimo 1"),
    Array("rolaccionfuncionalidad", "id_rol", "select", 2, "cumple tamaño numerico minimo id_rol en EDIT", "min_size", "EDIT", "id_rol_min_size_ko", "Minimo 1"),
@@ -25,6 +29,10 @@ let rolaccionfuncionalidad_def_tests = Array(
    Array("rolaccionfuncionalidad", "id_accion", "select", 24, "es correcto id_accion en SEARCH", "valid", "SEARCH", true, "ID accion correcto")
 );
 
+/**
+ * Batería de pruebas de rolaccionfuncionalidad: valores de entrada y resultado esperado por caso.
+ * @type {Array<Array>}
+ */
 let rolaccionfuncionalidad_pruebas = Array(
    Array("rolaccionfuncionalidad", "id_rol", 1, 1, "ADD", {"id_rol":-1}, "id_rol_min_size_ko"),
    Array("rolaccionfuncionalidad", "id_rol", 2, 2, "EDIT", {"id_rol":-1}, "id_rol_min_size_ko"),

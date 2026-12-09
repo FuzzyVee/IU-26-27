@@ -1,3 +1,7 @@
+/**
+ * Definiciones de los tests de la entidad rol: campo, tipo de test, acción y resultado esperado.
+ * @type {Array<Array>}
+ */
 let rol_def_tests = Array(
    Array("rol", "id_rol", "input", 1, "cumple tamaño numerico minimo id_rol en ADD", "min_size", "ADD", "id_rol_min_size_ko", "Minimo 1"),
    Array("rol", "id_rol", "input", 2, "cumple tamaño numerico minimo id_rol en EDIT", "min_size", "EDIT", "id_rol_min_size_ko", "Minimo 1"),
@@ -29,6 +33,10 @@ let rol_def_tests = Array(
    Array("rol", "rol_description", "input", 28, "es correcto rol_description en SEARCH", "valid", "SEARCH", true, "Descripcion correcta")
 );
 
+/**
+ * Batería de pruebas de rol: valores de entrada y resultado esperado por caso.
+ * @type {Array<Array>}
+ */
 let rol_pruebas = Array(
    Array("rol", "id_rol", 1, 1, "ADD", {"id_rol":-1}, "id_rol_min_size_ko"),
    Array("rol", "id_rol", 2, 2, "EDIT", {"id_rol":-1}, "id_rol_min_size_ko"),

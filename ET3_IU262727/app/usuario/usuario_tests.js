@@ -1,3 +1,7 @@
+/**
+ * Definiciones de los tests de la entidad usuario: campo, tipo de test, acción y resultado esperado.
+ * @type {Array<Array>}
+ */
 let usuario_def_tests = Array(
    Array("usuario", "dni", "select", 1, "cumple tamaño minimo dni en ADD", "min_size", "ADD", "dni_min_size_ko", "DNI demasiado corto (min 9)"),
    Array("usuario", "dni", "select", 2, "cumple tamaño minimo dni en EDIT", "min_size", "EDIT", "dni_min_size_ko", "DNI demasiado corto (min 9)"),
@@ -47,6 +51,10 @@ let usuario_def_tests = Array(
    Array("usuario", "id_rol", "select", 46, "es correcto id_rol en SEARCH", "valid", "SEARCH", true, "ID rol correcto")
 );
 
+/**
+ * Batería de pruebas de usuario: valores de entrada y resultado esperado por caso.
+ * @type {Array<Array>}
+ */
 let usuario_pruebas = Array(
    Array("usuario", "dni", 1, 1, "ADD", {"dni":"123"}, "dni_min_size_ko"),
    Array("usuario", "dni", 2, 2, "EDIT", {"dni":"123"}, "dni_min_size_ko"),

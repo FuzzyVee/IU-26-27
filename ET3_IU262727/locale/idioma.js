@@ -86,7 +86,11 @@ function setLang(lang=''){
 	}
 }
 
-/**Función para cambiar el idioma*/
+/**
+ * Cambia el idioma, guarda la cookie y recarga la página.
+ * @param {string} lang Código de idioma (ES, EN).
+ * @returns {void}
+ */
 function cambiarLang(lang) {
 
     setCookie('lang',lang,365);
@@ -94,7 +98,13 @@ function cambiarLang(lang) {
 
 }
 
-/*Función para establecer el valor de la cookie*/
+/**
+ * Establece una cookie.
+ * @param {string} name Nombre de la cookie.
+ * @param {string} value Valor.
+ * @param {number} days Días de vigencia.
+ * @returns {void}
+ */
 function setCookie(name, value, days) {
 
     var expires = "";
@@ -110,7 +120,11 @@ function setCookie(name, value, days) {
         expires + "; path=/; SameSite=Lax" + secure;
 }
 
-/*Función para obtener el valor de la cookie*/
+/**
+ * Lee una cookie por nombre.
+ * @param {string} name Nombre de la cookie.
+ * @returns {string} Valor de la cookie, o '' si no existe.
+ */
 function getCookie(name) {
 
     var nameEQ = name + "=";

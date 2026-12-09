@@ -1,11 +1,22 @@
-/* app/SearchHelper.js */
+/**
+ * @file Utilidades de búsqueda y autocompletado sobre selects.
+ */
 
-// Helper para normalizar texto (elimina acentos y pasa a minúsculas)
+/**
+ * Normaliza texto: minúsculas, sin acentos y sin espacios sobrantes.
+ * @param {string} str Texto a normalizar.
+ * @returns {string} Texto normalizado.
+ */
 function normalizeStr(str) {
     return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
 
-// Coincidencia flexible (subcadena o múltiples palabras)
+/**
+ * Comprueba si un texto coincide con la consulta por subcadena o por palabras.
+ * @param {string} targetText Texto donde buscar.
+ * @param {string} queryStr Texto buscado.
+ * @returns {boolean} true si hay coincidencia (o la consulta está vacía).
+ */
 function flexibleMatch(targetText, queryStr) {
     const normTarget = normalizeStr(targetText);
     const normQuery = normalizeStr(queryStr);
@@ -17,7 +28,11 @@ function flexibleMatch(targetText, queryStr) {
 }
 
 /**
- * Transforma un <select> de la ET2 en un campo de autocompletado único con sugerencias dinámicas.
+ * Sustituye un <select> por un campo de autocompletado con sugerencias
+ * dinámicas, manteniendo el select original oculto para las validaciones.
+ * @param {string} selectId Id del select a transformar.
+ * @param {string} [placeholderText='Escribe DNI o Nombre...'] Texto de ayuda.
+ * @returns {void}
  */
 function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nombre...") {
    
@@ -44,7 +59,7 @@ function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nom
     // Si ya fue procesado, no duplicar
     if (document.getElementById(`ac_wrapper_${selectId}`)) return;
 
-    // Ocultar el select original para no alterar los tests de la ET2
+    // Ocultar el select original para no alterar las validaciones de la entidad
     select.style.display = 'none';
 
     // Crear el contenedor envolvente del autocompletado
@@ -122,7 +137,7 @@ function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nom
                 select.value = opt.value;     // Valor real (DNI/ID) asignado al select oculto
                 listContainer.hidden = true;
     
-                // Disparar validación nativa de la ET2
+                // Disparar la validación nativa de la entidad
                 select.dispatchEvent(new Event('change', { bubbles: true }));
             });
             listContainer.appendChild(item);
@@ -135,7 +150,7 @@ function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nom
         input.value = opt.text;
         select.value = opt.value;
         listContainer.hidden = true;
-        // Disparar evento change en el select para validaciones de la ET2
+        // Disparar evento change en el select para las validaciones de la entidad
         select.dispatchEvent(new Event('change', { bubbles: true }));
     };
 

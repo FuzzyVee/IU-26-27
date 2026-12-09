@@ -11,41 +11,124 @@
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
+
+const estructura_programa_etiqueta = {
+    "entity": "programa_etiqueta",
+    "attributes": {
+        "id_programa": {
+            "html": {
+                "tag": "select",
+                "label": "Programa"
+            },
+            "db": {
+                "is_pk": true,
+                "is_fk": true,
+                "reference_entity": "programa",
+                "reference_key": "id_programa",
+                "option_label": "nombre_programa",
+                "type": [
+                    "int"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            11
+                        ]
+                    }
+                }
+            }
+        },
+        "id_etiqueta": {
+            "html": {
+                "tag": "select",
+                "label": "Etiqueta"
+            },
+            "db": {
+                "is_pk": true,
+                "is_fk": true,
+                "reference_entity": "etiqueta",
+                "reference_key": "id_etiqueta",
+                "option_label": "nombre_etiqueta",
+                "type": [
+                    "int"
+                ],
+                "is_null": {
+                    "ADD": false,
+                    "EDIT": false,
+                    "SEARCH": true
+                }
+            },
+            "rules": {
+                "validations": {
+                    "ADD": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ]
+                    },
+                    "EDIT": {
+                        "min_size": [
+                            1
+                        ],
+                        "max_size": [
+                            11
+                        ]
+                    },
+                    "SEARCH": {
+                        "max_size": [
+                            11
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "columnasamostrar": [
+        "id_programa",
+        "id_etiqueta"
+    ],
+    "mostrarespecial": []
+};
+/**
+ * Entidad `programa_etiqueta`.
+ *
+ * Solo declara su estructura; formularios, validaciones, tabla, relaciones y
+ * acciones se heredan de `General_Entity_Class` + `EntityHelper`.
+ * @class
+ * @extends General_Entity_Class
+ */
+
 class programa_etiqueta extends General_Entity_Class {
     /**
      * @param {string} [esTest='no'] Pasar `'test'` para saltar el `SEARCH` inicial.
      */
     constructor(esTest = 'no') {
-        super(
-            'programa_etiqueta',
-            [
-            {
-                name: 'id_programa',
-                label: 'Programa',
-                type: 'select',
-                isPK: true,
-                isFK: true,
-                referenceEntity: 'programa',
-                referenceKey: 'id_programa',
-                optionLabel: 'nombre_programa',
-                rules: { ADD: { min_size: 1, max_size: 11 }, EDIT: { min_size: 1, max_size: 11 }, SEARCH: { max_size: 11 } }
-            },
-            {
-                name: 'id_etiqueta',
-                label: 'Etiqueta',
-                type: 'select',
-                isPK: true,
-                isFK: true,
-                referenceEntity: 'etiqueta',
-                referenceKey: 'id_etiqueta',
-                optionLabel: 'nombre_etiqueta',
-                rules: { ADD: { min_size: 1, max_size: 11 }, EDIT: { min_size: 1, max_size: 11 }, SEARCH: { max_size: 11 } }
-            }
-            ],
-            ['id_programa', 'id_etiqueta'],
-            [],
-            esTest
-        );
+        super(estructura_programa_etiqueta, esTest);
     }
 }
 

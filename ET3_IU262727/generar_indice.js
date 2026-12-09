@@ -17,6 +17,12 @@ const path = require('path');
 
 const APP = path.join(__dirname, 'app');
 
+/**
+ * Recorre `app/` y recoge las clases de entidad y los ficheros de tests.
+ * @param {string} directorio Directorio a recorrer.
+ * @param {Object<string, string>} tests Mapa donde se acumulan los ficheros de tests.
+ * @returns {Array<{nombre: string, archivo: string}>} Clases encontradas.
+ */
 function buscar(directorio, tests) {
     let encontrados = [];
     for (const entrada of fs.readdirSync(directorio, { withFileTypes: true })) {
@@ -28,11 +34,13 @@ function buscar(directorio, tests) {
             tests[nombreTest] = './app/' + path.relative(APP, ruta).split(path.sep).join('/');
         } else if (entrada.name.endsWith('_Class.js') && !entrada.name.startsWith('Entity_')) {
             const nombre = entrada.name.slice(0, -'_Class.js'.length);
-            // Solo entidades concretas: extender AbstractEntidad o General_Entity_Class,
-            // pero NO incluir la propia base General_Entity_Class ni otros helpers.
+            // Entidades concretas: o extienden la base, o se registran desde una
+            // estructura oficial con RegistroEntidades.registrarEstructura.
             const contenido = fs.readFileSync(ruta, 'utf8');
             if (entrada.name === 'General_Entity_Class.js') continue;
-            if (!/\bextends\s+(AbstractEntidad|General_Entity_Class)\b/.test(contenido)) continue;
+            const declaraClase = /\bextends\s+(AbstractEntidad|General_Entity_Class)\b/.test(contenido);
+            const registraEstructura = /RegistroEntidades\.registrarEstructura\s*\(/.test(contenido);
+            if (!declaraClase && !registraEstructura) continue;
             if (/^[A-Za-z_$][\w$]*$/.test(nombre)) {
                 encontrados.push({
                     nombre: nombre,

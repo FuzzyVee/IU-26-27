@@ -1,3 +1,7 @@
+/**
+ * Definiciones de los tests de la entidad accion: campo, tipo de test, acción y resultado esperado.
+ * @type {Array<Array>}
+ */
 let accion_def_tests = Array(
    Array("accion", "id_accion", "input", 1, "cumple tamaño numerico minimo id_accion en ADD", "min_size", "ADD", "id_accion_min_size_ko", "Minimo 1"),
    Array("accion", "id_accion", "input", 2, "cumple tamaño numerico minimo id_accion en EDIT", "min_size", "EDIT", "id_accion_min_size_ko", "Minimo 1"),
@@ -29,6 +33,10 @@ let accion_def_tests = Array(
    Array("accion", "descrip_accion", "input", 28, "es correcto descrip_accion en SEARCH", "valid", "SEARCH", true, "Descripcion correcta")
 );
 
+/**
+ * Batería de pruebas de accion: valores de entrada y resultado esperado por caso.
+ * @type {Array<Array>}
+ */
 let accion_pruebas = Array(
    Array("accion", "id_accion", 1, 1, "ADD", {"id_accion":-1}, "id_accion_min_size_ko"),
    Array("accion", "id_accion", 2, 2, "EDIT", {"id_accion":-1}, "id_accion_min_size_ko"),

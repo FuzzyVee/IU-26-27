@@ -1,12 +1,23 @@
 /**
- * clase para poder refactorizar los metodos que se considere adecuados manteniendo la definición de los mismos y para inclusión de nuevos métodos
+ * Lanzador de la batería de tests de una entidad desde la interfaz.
+ *
+ * Refactoriza los métodos de Data_Test manteniendo su definición y añade la
+ * presentación de resultados en la ventana emergente.
+ * @class
+ * @extends Data_Test
  */
-
 class entity_Test_Data extends Data_Test{
+    /**
+     * @param {Function} entidad Clase de la entidad a probar.
+     */
     constructor(entidad){
         super(entidad);
     }
 
+    /**
+     * Ejecuta los tests y muestra sus resultados en la ventana emergente.
+     * @returns {boolean} true cuando los resultados se han presentado.
+     */
     data_test_class() {
         const result = super.data_test_class();
         try {

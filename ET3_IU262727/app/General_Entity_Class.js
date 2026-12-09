@@ -1,5 +1,5 @@
 /**
- * General_Entity_Class.js — IDEA DE LA SEMANA 5 preservada.
+ * General_Entity_Class.js — motor común de entidades.
  *
  * Clase base que contiene TODA la lógica común; una nueva entidad NO necesita
  * reescribir lo que ya extiende. Solo se pasa el esquema:
@@ -35,9 +35,18 @@ class General_Entity_Class extends AbstractEntidad {
             fields = adaptada.fields;
             columnasamostrar = adaptada.columnasamostrar;
             mostrarespecial = adaptada.mostrarespecial;
+            // La definición oficial se conserva accesible en la entidad.
+            this.estructura = estructura;
+            this.attributes = estructura.attributes || {};
         }
 
         this.nombreentidad = nombreentidad;
+        this.entity = nombreentidad;
+        // Todas las entidades exponen la vista `attributes` del formato oficial,
+        // aunque internamente el motor trabaje con el array `fields`.
+        if (!this.attributes) {
+            this.attributes = General_Entity_Class.toAttributes(fields);
+        }
         this.fields = fields;
         this.columnasamostrar = (columnasamostrar && columnasamostrar.length > 0)
             ? columnasamostrar
@@ -205,6 +214,111 @@ class General_Entity_Class extends AbstractEntidad {
         return mapped;
     }
 
+    /**
+     * Vista inversa: construye un objeto `attributes` del formato oficial a
+     * partir del esquema interno `fields`. Permite que cualquier entidad
+     * (también las del formato antiguo) exponga `entidad.attributes`.
+     * @param {Array<Object>} fields Campos internos de la entidad.
+     * @returns {Object} Atributos con la forma html/db/rules de entidad_estructura.js.
+     */
+    static toAttributes(fields) {
+        const attributes = {};
+
+        (fields || []).forEach((field) => {
+            const esEntrada = field.type !== 'select' && field.type !== 'textarea';
+            const html = {
+                tag: field.type === 'select'
+                    ? 'select'
+                    : (field.type === 'textarea' ? 'textarea' : 'input')
+            };
+            if (field.label) html.label = field.label;
+            if (esEntrada) html.type = field.datePicker ? 'date' : (field.type || 'text');
+            if (Array.isArray(field.options)) html.options = field.options.slice();
+            if (field.rows) html.rows = field.rows;
+            if (field.cols) html.columns = field.cols;
+            if (field.multiple) html.multiple = true;
+            if (field.visibleSize) html.component_visible_size = field.visibleSize;
+            if (field.defaultValue !== undefined) html.default_value = field.defaultValue;
+
+            const db = {};
+            if (field.isPK) db.is_pk = true;
+            if (field.isAutoincrement) db.is_autoincrement = true;
+            if (field.isFK) db.is_fk = true;
+            if (field.referenceEntity) db.reference_entity = field.referenceEntity;
+            if (field.referenceKey) db.reference_key = field.referenceKey;
+            if (field.optionLabel) db.option_label = field.optionLabel;
+            db.type = [field.datePicker ? 'date' : (
+                field.isPK || field.isAutoincrement || /^id_/i.test(field.name) ? 'int' : 'string'
+            )];
+            db.is_null = {};
+            ['ADD', 'EDIT', 'SEARCH'].forEach((accion) => {
+                const reglas = field.rules && field.rules[accion];
+                db.is_null[accion] = !(reglas && typeof reglas.min_size === 'number' &&
+                    reglas.min_size >= 1);
+            });
+
+            attributes[field.name] = {
+                html: html,
+                db: db,
+                rules: { validations: General_Entity_Class.toValidations(field) }
+            };
+        });
+
+        return attributes;
+    }
+
+    /**
+     * Empaqueta una entidad completa en el formato oficial `estructura_<entidad>`.
+     * @param {Object} entidad Instancia con nombreentidad, fields, columnas y especiales.
+     * @returns {Object} Estructura lista para `super(estructura, esTest)`.
+     */
+    static toEstructura(entidad) {
+        return {
+            entity: entidad.nombreentidad,
+            attributes: General_Entity_Class.toAttributes(entidad.fields),
+            columnasamostrar: (entidad.columnasamostrar || []).slice(),
+            mostrarespecial: (entidad.mostrarespecial || []).slice()
+        };
+    }
+
+    /**
+     * Traduce las reglas internas de un campo al bloque oficial
+     * `rules.validations.<ACCION>` (cada regla es [parámetro, códigoError]).
+     * @param {Object} field Campo interno.
+     * @returns {Object} Validaciones por acción.
+     */
+    static toValidations(field) {
+        const validations = {};
+        const errores = (field.rules && field.rules.ruleErrors) || {};
+        const par = (valor, clave) =>
+            errores[clave] ? [valor, errores[clave]] : [valor];
+
+        ['ADD', 'EDIT', 'SEARCH'].forEach((accion) => {
+            const reglas = field.rules && field.rules[accion];
+            if (!reglas) return;
+            const salida = {};
+            if (reglas.min_size !== undefined) salida.min_size = par(reglas.min_size, 'min_size');
+            if (reglas.max_size !== undefined) salida.max_size = par(reglas.max_size, 'max_size');
+            if (reglas.format !== undefined) salida.exp_reg = par(reglas.format, 'format');
+            if (reglas.exist_file !== undefined) salida.exist_file = par(reglas.exist_file, 'exist_file');
+            if (reglas.max_size_file !== undefined) {
+                salida.max_size_file = par({ max_size_file: reglas.max_size_file }, 'max_size_file');
+            }
+            if (reglas.type_file !== undefined) {
+                salida.type_file = par({ type_file: reglas.type_file }, 'type_file');
+            }
+            if (reglas.format_name_file !== undefined) {
+                salida.format_name_file = par({ format_name_file: reglas.format_name_file }, 'format_name_file');
+            }
+            if (reglas.personalized !== undefined) {
+                salida.personalized = par(reglas.personalized, 'personalized');
+            }
+            if (Object.keys(salida).length > 0) validations[accion] = salida;
+        });
+
+        return validations;
+    }
+
     /** Genera (sin guardar) un esqueleto de clase para una entidad nueva. */
     generarCodigoNuevaClase(nombreNueva = 'mi_entidad', fieldsEjemplo = null) {
         const fields = fieldsEjemplo || this.fields || [];
@@ -221,20 +335,32 @@ class General_Entity_Class extends AbstractEntidad {
                   rules: { ADD: { min_size: 2, max_size: 45 }, EDIT: { min_size: 2, max_size: 45 }, SEARCH: { max_size: 45 } } }
             ];
 
-        const jsonFields = JSON.stringify(fields, null, 4).replace(/^/gm, '    ');
+        const estructura = {
+            entity: nombreNueva,
+            attributes: General_Entity_Class.toAttributes(fields),
+            columnasamostrar: fields.map((field) => field.name),
+            mostrarespecial: fields
+                .filter((field) => field.type === 'file')
+                .map((field) => field.name.replace(/^nuevo_/, ''))
+                .filter((almacenado) => fields.some((field) => field.name === almacenado))
+        };
+        const nombreEstructura = `estructura_${nombreNueva}`;
+        const jsonEstructura = JSON.stringify(estructura, null, 4);
 
-        return `class ${nombreNueva} extends General_Entity_Class {
+        return `/**
+ * ${nombreNueva} — entidad generada para el backend.
+ *
+ * Definición en el formato oficial de entidad_estructura.js. El motor
+ * (General_Entity_Class + EntityHelper) la adapta automáticamente.
+ */
+const ${nombreEstructura} = ${jsonEstructura};
+
+class ${nombreNueva} extends General_Entity_Class {
     /**
      * @param {string} [esTest='no'] Pasar 'test' para saltar el SEARCH inicial.
      */
     constructor(esTest = 'no') {
-        super(
-            '${nombreNueva}',          // nombreentidad
-            ${jsonFields},             // fields (html/db/rules; flag 'personalized' activa validación propia)
-            ['id_${nombreNueva}'],     // columnasamostrar
-            [],                         // mostrarespecial
-            esTest                      // 'test' para saltar SEARCH inicial
-        );
+        super(${nombreEstructura}, esTest);
 
         // Relaciones (clave foránea) vía la clase Relacion:
         // Relaciones.registrar({
@@ -244,7 +370,8 @@ class General_Entity_Class extends AbstractEntidad {
     }
 }
 
-/* Ejemplo de validación personalizada (activada por la flag \`personalized\`):
+/* Ejemplo de validación personalizada (se activa en la estructura con
+   personalized: [true, '<campo>_personalized_ko']):
 ${nombreNueva}.prototype.personalize_<campo> = function () {
     const input = document.getElementById('<campo>');
     if (!input || !input.value) return true;
