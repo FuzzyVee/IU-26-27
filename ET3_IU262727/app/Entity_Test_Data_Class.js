@@ -5,6 +5,7 @@
  * presentación de resultados en la ventana emergente.
  * @class
  * @extends Data_Test
+ * @ignore
  */
 class entity_Test_Data extends Data_Test{
     /**

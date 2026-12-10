@@ -25,6 +25,8 @@ class Relacion {
      * @param {string} [cfg.tipo] Tipo de relación.
      */
     constructor(cfg) {
+        // Los valores por defecto permiten registrar una relación con solo
+        // origen, campo y destino.
         cfg = cfg || {};
         this.nombre = cfg.nombre || ((cfg.origen || '') + '_' + (cfg.origenCampo || '') + '_' + (cfg.destino || ''));
         this.origen = cfg.origen || null;
@@ -38,6 +40,7 @@ class Relacion {
     /** Resuelve la etiqueta visible de `valorClave` buscando en `registrosDestino`. */
     resolverEtiqueta(valorClave, registrosDestino) {
         if (valorClave === null || valorClave === undefined || valorClave === '') return valorClave;
+        // Sin registros (o sin coincidencia) se devuelve la clave tal cual.
         if (!Array.isArray(registrosDestino) || registrosDestino.length === 0) return valorClave;
 
         const clave = this.destinoClave;
@@ -63,6 +66,7 @@ class Relacion {
         const claves = Object.keys(fila);
         const nombrePatron = /nombre|name|label|titulo|título|descrip|descripcion|descripción|rol|usuario|accion|funcionalidad/i;
         const esId = k => /^id[_-]/i.test(k) || /_id$/i.test(k) || k.toLowerCase() === claveExcluir.toLowerCase();
+        // Se prefiere un campo que suene a nombre antes que la propia clave.
         const preferida = claves.find(k => k !== claveExcluir && !esId(k) && nombrePatron.test(k) && typeof fila[k] !== 'object');
         if (preferida) return preferida;
         const noId = claves.find(k => k !== claveExcluir && !esId(k) && typeof fila[k] !== 'object');
@@ -70,8 +74,12 @@ class Relacion {
     }
 }
 
-/** Registro global de relaciones. */
+/**
+ * Registro global de relaciones entre entidades.
+ * @namespace Relaciones
+ */
 var Relaciones = (function () {
+    // Registro global compartido por todas las entidades.
     var registros = {};
     return {
         registrar: function (cfg) {
@@ -79,12 +87,16 @@ var Relaciones = (function () {
             registros[rel.nombre] = rel;
             return rel;
         },
-        obtener: function (nombre) { return registros[nombre] || null; },
         para: function (origen, campo) {
             return Object.values(registros).find(r => r.origen === origen && r.origenCampo === campo) || null;
         },
-        listar: function () { return Object.values(registros); },
-        /** Construye (sin registrar) una Relacion a partir de un campo de entidad. */
+        /**
+         * Construye (sin registrar) una Relacion a partir de un campo de entidad.
+         * @memberof Relaciones
+         * @param {string} entidadNombre Nombre de la entidad origen.
+         * @param {Object} field Campo con isFK y metadatos de la relación.
+         * @returns {Relacion|null} Relación construida o null.
+         */
         desdeCampo: function (entidadNombre, field) {
             if (!field || !field.isFK) return null;
             return new Relacion({
@@ -94,10 +106,6 @@ var Relaciones = (function () {
                 destinoClave: field.referenceKey || field.name,
                 etiqueta: field.optionLabel || null
             });
-        },
-        resolverEtiqueta: function (origen, campo, valor, registrosDestino) {
-            const rel = this.para(origen, campo) || this.desdeCampo(origen, { name: campo, isFK: true, referenceEntity: campo.replace(/^id_/, ''), referenceKey: campo });
-            return rel ? rel.resolverEtiqueta(valor, registrosDestino) : valor;
         }
     };
 })();

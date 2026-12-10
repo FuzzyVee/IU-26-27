@@ -2,6 +2,7 @@
  * Extensión de las utilidades de campos con soporte de ventana de resultados.
  * @class
  * @extends dom_fields
+ * @ignore
  */
 class entity_dom_fields extends dom_fields {
     /** Inicializa la clase. */

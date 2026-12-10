@@ -1,17 +1,9 @@
 /**
- * `programa` — clase ET3 declarativa para el backend JRIARQ.
- *
- * Origen en `JRIARQ-main/JRIARQ-main/JRIBack`:
- *   app/programa/programa_CONTROLLER.php
- *   app/programa/programa_SERVICE.php
- *   app/programa/programa_MODEL.php
- *
- * Programas de intervención/evaluación con imagen y fichero asociados.
+ * `programa` — Programas de intervención/evaluación con imagen y fichero asociados.
  *
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_programa = {
     "entity": "programa",
     "attributes": {

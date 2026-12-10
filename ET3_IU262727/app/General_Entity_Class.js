@@ -1,32 +1,35 @@
 /**
  * General_Entity_Class.js — motor común de entidades.
  *
- * Clase base que contiene TODA la lógica común; una nueva entidad NO necesita
- * reescribir lo que ya extiende. Solo se pasa el esquema:
+ * Es la base de todas las entidades de la interfaz. Cada clase concreta solo
+ * declara su estructura (formato de entidad_estructura.js) y aquí se conecta
+ * todo lo demás: validaciones por campo y acción, envío de formularios,
+ * formularios ADD/EDIT/SEARCH/DELETE/SHOWCURRENT, tabla de datos, relaciones…
+ *
+ * La forma recomendada de definir una entidad es:
+ *
+ *   const estructura_miEntidad = { entity: 'miEntidad', attributes: { ... } };
  *
  *   class miEntidad extends General_Entity_Class {
  *       constructor(esTest = 'no') {
- *           super('miEntidad', [
- *               { name: 'id_mi', label: 'ID', type: 'text', isPK: true,
- *                 rules: { ADD: {...}, EDIT: {...}, SEARCH: {...} } },
- *               // ...más campos; añade `personalized` en las reglas y define
- *               //   prototype.personalize_<campo> / método para validar.
- *           ], ['id_mi'], [], esTest);
+ *           super(estructura_miEntidad, esTest);
  *       }
  *   }
  *
- * Genera validaciones por campo y por acción, handlers de submit, formularios
- * (ADD/EDIT/SEARCH/DELETE/SHOWCURRENT), tabla de datos, etc. vía EntityHelper.
- * Cumple la estructura base de entidad_estructura.js (entity + attributes).
+ * También se acepta el formato antiguo (nombre, fields, columnas, especiales,
+ * esTest) para no romper las clases que aún no se han migrado.
+ *
+ * El trabajo pesado lo hace EntityHelper, que se crea en el constructor.
  */
 class General_Entity_Class extends AbstractEntidad {
     constructor(nombreentidad, fields = [], columnasamostrar = [], mostrarespecial = [], esTest = 'no') {
         super();
 
-        // Formato oficial de entidad_estructura.js:
-        //   super(estructura_area, esTest)
-        // Se adapta al esquema interno de `fields` y se mantiene el formato
-        // antiguo (nombre, fields, columnas, especiales, esTest) por compatibilidad.
+        // Hay dos formas de construir una entidad:
+        //  - super(estructura_area, esTest): el formato oficial de entidad_estructura.js.
+        //  - super('area', fields, columnas, especiales, esTest): el formato antiguo.
+        // Si llega la estructura oficial, la traducimos a `fields`, que es lo que
+        // entienden EntityHelper y las clases Dom.
         if (nombreentidad && typeof nombreentidad === 'object') {
             const estructura = nombreentidad;
             if (typeof fields === 'string') esTest = fields;
@@ -86,12 +89,17 @@ class General_Entity_Class extends AbstractEntidad {
             ? estructura.mostrarespecial.slice()
             : [];
 
+        // Cada atributo del formato oficial tiene tres bloques:
+        //   html -> cómo se dibuja el control
+        //   db   -> qué representa en la base de datos
+        //   rules.validations -> qué se comprueba en cada acción
         nombresAtributos.forEach((nombreAtributo) => {
             const atributo = attributes[nombreAtributo] || {};
             const html = atributo.html || {};
             const db = atributo.db || {};
             const validaciones = (atributo.rules && atributo.rules.validations) || {};
 
+            // El tag HTML decide el tipo de control; los input conservan su type.
             const tag = String(html.tag || 'input').toLowerCase();
             let type = 'text';
             if (tag === 'select') type = 'select';
@@ -105,6 +113,8 @@ class General_Entity_Class extends AbstractEntidad {
             // El calendario propio trabaja sobre un input de texto.
             if (esFecha && type !== 'file') type = 'text';
 
+            // Las extensiones is_fk/reference_entity permiten declarar relaciones
+            // desde la estructura; si faltan, EntityHelper las deduce del nombre.
             const referenceEntity = db.reference_entity || atributo.reference_entity || null;
             const field = {
                 name: nombreAtributo,
@@ -172,6 +182,8 @@ class General_Entity_Class extends AbstractEntidad {
         const mapped = {};
         const ruleErrors = {};
 
+        // En el formato oficial cada regla es [valor, códigoDeError?]. Aquí
+        // separamos el valor (para validar) del código (para mostrar el mensaje).
         const tomarPar = (clave, destino) => {
             const valor = reglas[clave];
             if (!Array.isArray(valor) || valor.length === 0) return;
@@ -319,12 +331,6 @@ class General_Entity_Class extends AbstractEntidad {
         return validations;
     }
 
-    /** Genera (sin guardar) un esqueleto de clase para una entidad nueva. */
-    generarCodigoNuevaClase(nombreNueva = 'mi_entidad', fieldsEjemplo = null) {
-        const fields = fieldsEjemplo || this.fields || [];
-        return General_Entity_Class.generarCodigoNuevaClase(this.nombreentidad, nombreNueva, fields);
-    }
-
     static generarCodigoNuevaClase(entidadActual, nombreNueva = 'mi_entidad', fieldsEjemplo = null) {
         const fields = (fieldsEjemplo && fieldsEjemplo.length)
             ? fieldsEjemplo
@@ -335,6 +341,8 @@ class General_Entity_Class extends AbstractEntidad {
                   rules: { ADD: { min_size: 2, max_size: 45 }, EDIT: { min_size: 2, max_size: 45 }, SEARCH: { max_size: 45 } } }
             ];
 
+        // El código generado se puede pegar en app/: declara la estructura y la
+        // clase, y se registra sola en el menú dinámico.
         const estructura = {
             entity: nombreNueva,
             attributes: General_Entity_Class.toAttributes(fields),

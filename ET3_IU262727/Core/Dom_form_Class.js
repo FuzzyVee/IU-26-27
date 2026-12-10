@@ -5,6 +5,7 @@
  * fila de datos y gestiona campos de solo lectura.
  * @class
  * @extends dom
+ * @ignore
  */
 class dom_form extends dom{
 
@@ -27,6 +28,7 @@ class dom_form extends dom{
         	let campos = document.forms[idform].elements;
         	//recorrer todos los campos
         	for (let i=0;i<campos.length;i++) {
+			// onblur para campos de texto; onchange para selects y ficheros.
 			if ((document.getElementById(campos[i].id).tagName == 'INPUT') && 
 				(document.getElementById(campos[i].id).type !== 'file')){
 		                evento = 'onblur';
@@ -40,26 +42,6 @@ class dom_form extends dom{
 				document.getElementById(campos[i].id).setAttribute (evento,'entidad.'+accion+'_'+campos[i].id+'_validation'+'();');
 			}		        
 		}
-	}
-
-	/**
-	 * Construye un boton de submit con el icono correspondiente 
-	 * 
-	 * @param {String} accion accion a realizar
-	 */
-	colocarboton(accion){
-
-		let divboton = document.createElement('div');
-		divboton.id = 'div_boton';
-		document.getElementById('form_iu').append(divboton);
-		let boton = document.createElement('button');
-		boton.id = 'submit_button';
-		boton.type = 'submit';
-		let img = document.createElement('img');
-		img.src = './iconos/'+accion+'.png';
-		boton.append(img);
-		document.getElementById('div_boton').append(boton);
-
 	}
 
 	/**
@@ -106,15 +88,4 @@ class dom_form extends dom{
 			document.getElementById(campos[i].id).setAttribute('readonly',true);
 		}
 	}
-
-	/**
-	 * 
-	 * @param {bool} return value of action_submit_validation if is correct OR
-	 * @param {object} retun value of action_submit_validation if is not correct
-	 * @returns {bool} return true if value is true and return false if value is object
-	 */
-	validarsubmit(value){
-		if (typeof value === 'object') {return false} else {return true};
-	}
-
 }

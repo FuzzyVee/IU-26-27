@@ -1,17 +1,9 @@
 /**
- * `field_entity` — clase ET3 declarativa para el backend JRIARQ.
- *
- * Origen en `JRIARQ-main/JRIARQ-main/JRIBack`:
- *   app/field_entity/field_entity_CONTROLLER.php
- *   app/field_entity/field_entity_SERVICE.php
- *   app/field_entity/field_entity_MODEL.php
- *
- * Metadatos de campos de formulario: cada campo pertenece a un formulario (form_entity).
+ * `field_entity` — Campos de un formulario de entidad, con su tipo y longitud.
  *
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_field_entity = {
     "entity": "field_entity",
     "attributes": {

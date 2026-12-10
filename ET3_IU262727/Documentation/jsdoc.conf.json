@@ -1,11 +1,32 @@
 {
     "source": {
-        "include": ["app", "Core", "Base", "locale", "generar_indice.js"],
-        "includePattern": ".+\\.js$"
+        "include": ["app", "Core", "Base", "locale"],
+        "includePattern": ".+\\.js$",
+        "excludePattern": "_tests\\.js$",
+        "exclude": [
+            "app/alumnograduacion",
+            "app/analysis_preparation",
+            "app/area",
+            "app/articulo",
+            "app/characteristic",
+            "app/etiqueta",
+            "app/field_entity",
+            "app/form_entity",
+            "app/Montse_aportacion",
+            "app/Montse_proceso",
+            "app/Montse_ubicacion",
+            "app/Montse_usuario",
+            "app/programa",
+            "app/programa_area",
+            "app/programa_etiqueta",
+            "app/project",
+            "app/ubicacion"
+        ]
     },
     "opts": {
         "recurse": true,
-        "encoding": "utf8"
+        "encoding": "utf8",
+        "readme": "Documentation/HOME.md"
     },
     "templates": {
         "default": {

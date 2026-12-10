@@ -4,6 +4,7 @@
  * Crea inputs, selecciona ficheros y rellena valores de elementos del DOM.
  * @class
  * @extends dom_form
+ * @ignore
  */
 class dom_fields extends dom_form{
 
@@ -60,7 +61,6 @@ class dom_fields extends dom_form{
 	/**
 	 * 
 	 * crea un elemento input proporcionandole su nombre y su tipo
-	 * @name createInput
 	 * @param {string} nombre nombre el elemento input, se usa tambien como id 
 	 * @param {string} tipo del input
 	 * @returns elemento input creado
@@ -76,7 +76,6 @@ class dom_fields extends dom_form{
 
 	/**
 	 * rellena el valor de un objeto simple del DOM
-	 * @name fillElementValue
 	 * @param {object} elemento se le pasa el objeto del DOM 
 	 * @param {string} valor valor a colocar en el objeto DOM
 	 */
@@ -87,7 +86,6 @@ class dom_fields extends dom_form{
 
 	/**
 	 * Rellena el valor de un objeto file para ponerselo a un elemento DOM input file
-	 * @name fillElementFile
 	 * @param {*} elemento elemento input file DOM
 	 * @param {*} valores del fichero que se incluye en el elemento.
 	 */
@@ -112,6 +110,7 @@ class dom_fields extends dom_form{
 				maxsize = definicion.max_size_file;
 			}
 
+			// Se simula el fichero con DataTransfer: un input file no acepta un nombre directamente.
 			var file = new File([new ArrayBuffer(maxsize)], nombrefichero ,{type:tipomime, webkitRelativePath:"C:\\fakepath\\"+nombrefichero});
 					
 			// Create a data transfer object. Similar to what you get from a `drop` event as `event.dataTransfer`

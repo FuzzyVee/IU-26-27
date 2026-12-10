@@ -3,6 +3,7 @@
  * Solo declara su esquema; hereda todo de General_Entity_Class.
  * Añade `validarLetraDNI` (DNI/NIE mod 23), activada por `personalized: 'validarLetraDNI'`.
  * `id_rol` es clave foránea a `rol` (`referenceEntity`, `optionLabel: 'rol_name'`).
+ * @memberof usuario
  */
 
 const estructura_usuario = {

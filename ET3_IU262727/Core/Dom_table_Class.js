@@ -1,5 +1,6 @@
 /**
  * Construcción de tablas HTML a partir de arrays de objetos.
+ * @ignore
  */
 class dom_table {
 
@@ -9,33 +10,13 @@ class dom_table {
 	}
 
 	/**
-	 * Recibe datos en un objeto con clave asociativa lo recorre para construir las columnas de la fila
-	 * recibe un parametro tag para saber si utilizar un th o un td en el tr
-	 * @param {object} datosfila
-	 * @param {string} tag 
-	 * @returns {HTMLTableRowElement} Fila construida.
-	 */
-	construyefila(datosfila, tag){
-
-		var trelement = document.createElement('tr');
-		
-		for (var i=0;i<datosfila.length;i++){
-			var colelement = document.createElement(tag);
-			colelement.style.border = '1px solid black';
-			colelement.innerText = datosfila[i];
-			trelement.append(colelement);
-		}
-
-		return trelement;
-	}
-
-	/**
 	 * 
 	 * @param {string} idcomponente id where the table is placed
 	 * @param {object} test_result iterable object with object with associatives keys and data
 	 * @param {object} marked [to implement] iterable object with information for changing the aspect of a column 
 	 */
 
+	// La cabecera se construye con las claves de la primera fila y el cuerpo con todas.
 	showData(idcomponente, test_result, marked=null){
 		
 		switch_display_mode(idcomponente,'block','on');
@@ -76,6 +57,7 @@ class dom_table {
 				var colelement = document.createElement(tag);
 				colelement.name = 'columna_'+clave;
 				colelement.classList.add('tabla-'+tag+'-'+clave);
+				// td admite HTML (botones de acción); th solo muestra el nombre de la columna.
 				if (tag == 'td'){
 					colelement.innerHTML = datosfila[clave];
 				}

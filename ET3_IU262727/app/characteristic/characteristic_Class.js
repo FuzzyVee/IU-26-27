@@ -1,18 +1,9 @@
 /**
- * `characteristic` — clase ET3 declarativa para el backend JRIARQ.
+ * `characteristic` — Características de los programas y su documentación adjunta.
  *
- * Origen en `JRIARQ-main/JRIARQ-main/JRIBack`:
- *   app/characteristic/characteristic_CONTROLLER.php
- *   app/characteristic/characteristic_SERVICE.php
- *   app/characteristic/characteristic_MODEL.php
- *
- * Características de los programas y su documentación adjunta.
- *
- * NOTA: El backend declara el campo de destino como 'characteristic' en $this->files, pero la API expone 'file_characteristic' en listaAtributos.
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_characteristic = {
     "entity": "characteristic",
     "attributes": {

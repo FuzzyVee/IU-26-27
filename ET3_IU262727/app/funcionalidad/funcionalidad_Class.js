@@ -3,6 +3,7 @@
  * Solo declara su esquema; hereda todo de General_Entity_Class (AbstractEntidad + EntityHelper):
  * validaciones por campo/acción (incl. `personalized` por flag), submit, formularios, tabla.
  * No hace falta reescribir lo que extiende.
+ * @memberof funcionalidad
  */
 
 const estructura_funcionalidad = {

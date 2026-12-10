@@ -1,17 +1,9 @@
 /**
- * `project` — clase ET3 declarativa para el backend JRIARQ.
- *
- * Origen en `JRIARQ-main/JRIARQ-main/JRIBack`:
- *   app/project/project_CONTROLLER.php
- *   app/project/project_SERVICE.php
- *   app/project/project_MODEL.php
- *
- * Proyectos con fechas, responsable y documento adjunto.
+ * `project` — Proyectos con fechas, responsable y documento adjunto.
  *
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_project = {
     "entity": "project",
     "attributes": {

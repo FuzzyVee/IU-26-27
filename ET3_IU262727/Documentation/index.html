@@ -42,193 +42,92 @@
 
 
 
+    <section>
+        <article><h1>Documentación de la interfaz</h1>
+<p>Esta página resume el papel de las piezas principales del código. El resto se puede
+consultar en las clases y en la sección Global.</p>
+<h2>General_Entity_Class</h2>
+<p>Es la base común de todas las entidades de la interfaz. Una entidad concreta solo
+declara su estructura y hereda de aquí todo el funcionamiento.</p>
+<ul>
+<li>Acepta el formato oficial de <code>entidad_estructura.js</code> (<code>estructura_&lt;entidad&gt;</code> con
+<code>entity</code> y <code>attributes</code>) y también el formato antiguo basado en <code>fields</code>.</li>
+<li><code>fromEstructura()</code> traduce <code>attributes</code> al esquema interno: <code>html</code> (control),
+<code>db</code> (PK, autoincremento, FK, tipo) y <code>rules.validations</code> (reglas por acción).</li>
+<li>Conserva la definición original en <code>entidad.attributes</code> y la versión interna en
+<code>entidad.fields</code>.</li>
+<li>Conecta <code>EntityHelper</code>, que es quien aporta formularios, validaciones y acciones.</li>
+</ul>
+<h2>EntityHelper</h2>
+<p>Es el motor que trabaja por debajo de cada entidad.</p>
+<ul>
+<li>Crea <code>dom</code>, <code>validations</code> y <code>access_functions</code>, y enlaza sus métodos en la entidad.</li>
+<li>Genera dinámicamente <code>&lt;ACCION&gt;_&lt;campo&gt;_validation</code> y
+<code>&lt;ACCION&gt;_submit_&lt;entidad&gt;</code>.</li>
+<li>Construye los formularios ADD, EDIT, SEARCH, DELETE y SHOWCURRENT, la tabla de
+datos y las matrices de relación.</li>
+<li>Resuelve claves foráneas, normaliza datos anidados del backend, formatea fechas y
+gestiona la subida de ficheros.</li>
+<li><code>Entity_Dom_fields</code> extiende las utilidades DOM y <code>Entity_Test_Data</code> lanza la
+batería de tests de una entidad.</li>
+</ul>
+<h2>EstiloDinamico</h2>
+<p>Dibuja el fondo animado de puntos sobre un canvas.</p>
+<ul>
+<li>Cada punto guarda una energía que crece al acercarse el ratón y decae con el
+tiempo, dejando una estela luminosa.</li>
+<li>Usa un único <code>requestAnimationFrame</code> y tiene en cuenta la densidad de píxeles
+(pantallas retina).</li>
+<li>Se reconstruye al cambiar el tamaño de la ventana y expone <code>pause()</code> / <code>resume()</code>.</li>
+</ul>
+<h2>RegistroEntidades</h2>
+<p>Es el registro global de clases de entidad y el cargador del menú.</p>
+<ul>
+<li>Lee <code>app/indice_entidades.js</code> (generado por <code>generar_indice.js</code>) y carga los
+<code>_Class.js</code>, además de sus <code>_tests.js</code>.</li>
+<li>Construye los botones del menú: las 7 entidades principales se ven siempre y el
+resto queda tras <strong>Mostrar más</strong>.</li>
+<li><code>registrarEstructura()</code> crea una clase al vuelo a partir de una estructura
+oficial, sin escribir la clase a mano.</li>
+<li><strong>F1</strong> abre esta documentación.</li>
+</ul>
+<h2>Relacion_Class</h2>
+<p>Define las relaciones entre entidades (claves foráneas).</p>
+<ul>
+<li>Una <code>Relacion</code> describe origen, campo origen, destino, clave destino y etiqueta
+visible.</li>
+<li>El registro global <code>Relaciones</code> comparte esas relaciones entre todas las
+entidades: <code>para()</code> busca una relación concreta y <code>desdeCampo()</code> la deduce a
+partir de un campo FK.</li>
+<li>Se usa para mostrar nombres legibles en las tablas en lugar de identificadores
+crudos.</li>
+</ul>
+<h2>NuevaClase</h2>
+<p>Panel de creación de clases en caliente (botón <strong>+ Nueva clase</strong> del menú).</p>
+<ul>
+<li>Genera el código inicial a partir de la estructura de la entidad actual.</li>
+<li>Usa CodeMirror como editor, con autocompletado, sangría automática y resaltado.</li>
+<li>Permite descargar el <code>.js</code> o cargarlo en tiempo real: <code>new Function</code> evalúa el código y
+<code>RegistroEntidades</code> registra la clase resultante.</li>
+<li>No necesita WebAssembly: una clase JS debe crearse en JS para poder extender
+<code>General_Entity_Class</code> y registrarse en el menú.</li>
+</ul>
+<h2>SearchHelper</h2>
+<p>Utilidades de autocompletado y <strong>búsqueda difusa (fuzzy search)</strong> sobre los <code>&lt;select&gt;</code>.</p>
+<ul>
+<li><code>normalizeStr()</code> pasa el texto a minúsculas, elimina acentos y quita espacios sobrantes.</li>
+<li><code>flexibleMatch()</code> compara la consulta con el texto normalizado: la acepta como
+subcadena o exige que aparezcan todas las palabras de la consulta (en cualquier
+orden). Eso es lo que da el comportamiento difuso.</li>
+<li><code>attachSelectAutocomplete()</code> sustituye el select por un campo de texto con
+sugerencias, mantiene el select oculto como fuente de verdad para las validaciones y
+sincroniza el valor entre ambos.</li>
+<li>Soporta navegación con flechas, Enter para elegir, Escape para cerrar y cierre al
+hacer clic fuera.</li>
+</ul></article>
+    </section>
 
 
-
-
-
-
-
-
-<section>
-
-<header>
-    
-        <h2>app/NuevaClase.js</h2>
-        
-    
-</header>
-
-<article>
-    <div class="container-overview">
-    
-        
-            <div class="description">Panel de creación de clases nuevas en tiempo real (botón "+ Nueva clase").</div>
-        
-
-        
-
-
-<dl class="details">
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-    <dt class="tag-source">Source:</dt>
-    <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_NuevaClase.js.html">app/NuevaClase.js</a>, <a href="app_NuevaClase.js.html#line1">line 1</a>
-    </li></ul></dd>
-    
-
-    
-
-    
-
-    
-</dl>
-
-
-        
-    
-    </div>
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-</article>
-
-</section>
-
-
-
-
-
-
-
-<section>
-
-<header>
-    
-        <h2>app/SearchHelper.js</h2>
-        
-    
-</header>
-
-<article>
-    <div class="container-overview">
-    
-        
-            <div class="description">Utilidades de búsqueda y autocompletado sobre selects.</div>
-        
-
-        
-
-
-<dl class="details">
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-    <dt class="tag-source">Source:</dt>
-    <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_SearchHelper.js.html">app/SearchHelper.js</a>, <a href="app_SearchHelper.js.html#line1">line 1</a>
-    </li></ul></dd>
-    
-
-    
-
-    
-
-    
-</dl>
-
-
-        
-    
-    </div>
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-</article>
-
-</section>
 
 
 
@@ -236,8 +135,7 @@
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AbstractEntidad.html">AbstractEntidad</a></li><li><a href="Data_Test.html">Data_Test</a></li><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="ExternalAccess.html">ExternalAccess</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Montse_aportacion.html">Montse_aportacion</a></li><li><a href="Montse_proceso.html">Montse_proceso</a></li><li><a href="Montse_ubicacion.html">Montse_ubicacion</a></li><li><a href="Montse_usuario.html">Montse_usuario</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="Validations.html">Validations</a></li><li><a href="accion.html">accion</a></li><li><a href="alumnograduacion.html">alumnograduacion</a></li><li><a href="analysis_preparation.html">analysis_preparation</a></li><li><a href="area.html">area</a></li><li><a href="articulo.html">articulo</a></li><li><a href="characteristic.html">characteristic</a></li><li><a href="dom.html">dom</a></li><li><a href="dom_fields.html">dom_fields</a></li><li><a href="dom_form.html">dom_form</a></li><li><a href="dom_table.html">dom_table</a></li><li><a href="entity_Test_Data.html">entity_Test_Data</a></li><li><a href="entity_dom_fields.html">entity_dom_fields</a></li><li><a href="entity_validations.html">entity_validations</a></li><li><a href="etiqueta.html">etiqueta</a></li><li><a href="field_entity.html">field_entity</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="programa.html">programa</a></li><li><a href="programa_area.html">programa_area</a></li><li><a href="programa_etiqueta.html">programa_etiqueta</a></li><li><a href="project.html">project</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="ubicacion.html">ubicacion</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#Relaciones">Relaciones</a></li><li><a href="global.html#accion_def_tests">accion_def_tests</a></li><li><a href="global.html#accion_pruebas">accion_pruebas</a></li><li><a href="global.html#attachSelectAutocomplete">attachSelectAutocomplete</a></li><li><a href="global.html#buscar">buscar</a></li><li><a href="global.html#cambiarLang">cambiarLang</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#colocarelemento">colocarelemento</a></li><li><a href="global.html#createInput">createInput</a></li><li><a href="global.html#data_test_data()cargalasvariablesdelficherodetestdelaentidadyejecutalaspruebasdefinidasypresentaelresultadoporpantalla">data_test_data()
-carga las variables del fichero de test de la entidad y ejecuta las pruebas definidas y presenta el resultado por pantalla</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#desdeCampo">desdeCampo</a></li><li><a href="global.html#estructura_Montse_aportacion">estructura_Montse_aportacion</a></li><li><a href="global.html#estructura_Montse_proceso">estructura_Montse_proceso</a></li><li><a href="global.html#estructura_Montse_ubicacion">estructura_Montse_ubicacion</a></li><li><a href="global.html#estructura_Montse_usuario">estructura_Montse_usuario</a></li><li><a href="global.html#estructura_accion">estructura_accion</a></li><li><a href="global.html#estructura_alumnograduacion">estructura_alumnograduacion</a></li><li><a href="global.html#estructura_analysis_preparation">estructura_analysis_preparation</a></li><li><a href="global.html#estructura_area">estructura_area</a></li><li><a href="global.html#estructura_articulo">estructura_articulo</a></li><li><a href="global.html#estructura_characteristic">estructura_characteristic</a></li><li><a href="global.html#estructura_etiqueta">estructura_etiqueta</a></li><li><a href="global.html#estructura_field_entity">estructura_field_entity</a></li><li><a href="global.html#estructura_form_entity">estructura_form_entity</a></li><li><a href="global.html#estructura_funcionalidad">estructura_funcionalidad</a></li><li><a href="global.html#estructura_funcionalidad_accion">estructura_funcionalidad_accion</a></li><li><a href="global.html#estructura_nombreentidad">estructura_nombreentidad</a></li><li><a href="global.html#estructura_persona">estructura_persona</a></li><li><a href="global.html#estructura_programa">estructura_programa</a></li><li><a href="global.html#estructura_programa_area">estructura_programa_area</a></li><li><a href="global.html#estructura_programa_etiqueta">estructura_programa_etiqueta</a></li><li><a href="global.html#estructura_project">estructura_project</a></li><li><a href="global.html#estructura_rol">estructura_rol</a></li><li><a href="global.html#estructura_rolaccionfuncionalidad">estructura_rolaccionfuncionalidad</a></li><li><a href="global.html#estructura_ubicacion">estructura_ubicacion</a></li><li><a href="global.html#estructura_usuario">estructura_usuario</a></li><li><a href="global.html#fillElementFile">fillElementFile</a></li><li><a href="global.html#fillElementValue">fillElementValue</a></li><li><a href="global.html#flexibleMatch">flexibleMatch</a></li><li><a href="global.html#fs">fs</a></li><li><a href="global.html#funcionalidad_accion_def_tests">funcionalidad_accion_def_tests</a></li><li><a href="global.html#funcionalidad_accion_pruebas">funcionalidad_accion_pruebas</a></li><li><a href="global.html#funcionalidad_def_tests">funcionalidad_def_tests</a></li><li><a href="global.html#funcionalidad_pruebas">funcionalidad_pruebas</a></li><li><a href="global.html#getCookie">getCookie</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#mostrar_error_campo">mostrar_error_campo</a></li><li><a href="global.html#normalizeStr">normalizeStr</a></li><li><a href="global.html#nuevaClaseEditor">nuevaClaseEditor</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li><li><a href="global.html#persona_def_tests">persona_def_tests</a></li><li><a href="global.html#persona_pruebas">persona_pruebas</a></li><li><a href="global.html#rol_def_tests">rol_def_tests</a></li><li><a href="global.html#rol_pruebas">rol_pruebas</a></li><li><a href="global.html#rolaccionfuncionalidad_def_tests">rolaccionfuncionalidad_def_tests</a></li><li><a href="global.html#rolaccionfuncionalidad_pruebas">rolaccionfuncionalidad_pruebas</a></li><li><a href="global.html#setCookie">setCookie</a></li><li><a href="global.html#setLang">setLang</a></li><li><a href="global.html#show_element">show_element</a></li><li><a href="global.html#switch_display_mode">switch_display_mode</a></li><li><a href="global.html#textos_EN">textos_EN</a></li><li><a href="global.html#textos_ES">textos_ES</a></li><li><a href="global.html#usuario_def_tests">usuario_def_tests</a></li><li><a href="global.html#usuario_pruebas">usuario_pruebas</a></li><li><a href="global.html#vaciarDiv">vaciarDiv</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#estructura_nombreentidad">estructura_nombreentidad</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
 </nav>
 
 <br class="clear">

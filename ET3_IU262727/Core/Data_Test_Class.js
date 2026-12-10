@@ -5,6 +5,7 @@
  * (`<entidad>_pruebas`) cargadas desde `_tests.js`, construye cada caso en un
  * formulario temporal, ejecuta la validación correspondiente y muestra los
  * resultados en una tabla.
+ * @ignore
  */
 class Data_Test {
     
@@ -66,10 +67,9 @@ class Data_Test {
     }
 
     /**
-     * @name data_test_data()
-     * carga las variables del fichero de test de la entidad y ejecuta las pruebas definidas y presenta el resultado por pantalla
-     * @param 
-     * @returns {bool}
+     * Carga las variables del fichero de tests de la entidad, ejecuta las
+     * pruebas definidas y devuelve los resultados para mostrarlos por pantalla.
+     * @returns {Array<Object>} Resultados de las pruebas.
      */
 
     data_test_data(){
@@ -136,6 +136,7 @@ class Data_Test {
             resultadopruebas.descripcion = def[4];
 
             // creo objeto html sino tengo cargado el formulario (para crear cada elemento dinamicamente dentro del form)
+            // Se monta el campo del caso en el formulario oculto antes de validarlo.
             var elementoform = this.dom.crearElementoHtml('contenedor_IU_form', def[2], def[1], pruebas[i][5]);
             
             // se colocan los elementos de muestra de error por si falla la validacion y la entidad intenta mostrarlos
@@ -145,11 +146,13 @@ class Data_Test {
 
             
             //llamo a la funcion de validacion del campo según su accion
+            // Método generado por EntityHelper: <ACCION>_<campo>_validation().
             var resultadoprueba = eval('this.entidad.'+resultadopruebas.accion+'_'+resultadopruebas.campo+'_validation()');
             resultadopruebas.resultadoprueba = resultadoprueba;
            
 
             // compruebo si el resultado del test y la respuesta esperada es la misma
+            // Se compara con lo esperado: true o el código de error.
             if (resultadoprueba == resultadopruebas.respuestaesperada){
                 resultadopruebas.pruebastatus = 'CORRECTO';
             }

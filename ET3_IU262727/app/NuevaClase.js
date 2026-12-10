@@ -1,10 +1,9 @@
-/**
- * @file Panel de creación de clases nuevas en tiempo real (botón "+ Nueva clase").
- */
+// Panel de creación de clases nuevas en tiempo real (botón "+ Nueva clase").
 
 /**
  * Editor CodeMirror activo, si existe.
  * @type {Object|null}
+ * @ignore
  */
 let nuevaClaseEditor = null;
 
@@ -15,6 +14,7 @@ let nuevaClaseEditor = null;
 function mostrarApiNuevaClase() {
     const entidad = window.entidad;
     const sugerido = (entidad && entidad.nombreentidad ? entidad.nombreentidad + '_nueva' : 'mi_entidad');
+    // El código de partida se genera a partir de la estructura de la entidad actual.
     const codigo = (typeof General_Entity_Class !== 'undefined')
         ? General_Entity_Class.generarCodigoNuevaClase(
             entidad ? entidad.nombreentidad : 'entidad', sugerido, entidad ? entidad.fields : null)
@@ -28,6 +28,7 @@ function mostrarApiNuevaClase() {
         document.body.appendChild(modal);
     }
 
+    // Si ya había un editor CodeMirror, se destruye antes de recrearlo.
     if (nuevaClaseEditor) {
         nuevaClaseEditor.toTextArea();
         nuevaClaseEditor = null;
@@ -159,9 +160,12 @@ function cargarClaseRealtime() {
     }
     if (salida) salida.textContent = '';
     try {
+        // La carga en caliente es JS puro: WebAssembly no puede definir
+        // clases ni registrar constructores.
         const fn = new Function(codigo + '\n;return ' + nombre + ';');
         const Clase = fn();
         if (typeof Clase !== 'function') throw new Error('No se encontró la clase ' + nombre);
+        // Se registra en el menú y se redibujan los botones.
         if (window.RegistroEntidades) window.RegistroEntidades.registrar(nombre, Clase);
         else window[nombre] = Clase;
         if (window.RegistroEntidades) window.RegistroEntidades.construirBotones('botones_entidades');
@@ -171,6 +175,18 @@ function cargarClaseRealtime() {
         if (salida) salida.textContent = 'Error: ' + e.message;
         return null;
     }
+}
+
+// Escape cierra el panel de Nueva Clase aunque no haya entidad seleccionada.
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape' && event.keyCode !== 27) return;
+        const modal = document.getElementById('nueva_clase_modal');
+        if (modal && modal.style.display !== 'none') {
+            cerrarNuevaClase();
+            event.preventDefault();
+        }
+    });
 }
 
 if (typeof window !== 'undefined') {

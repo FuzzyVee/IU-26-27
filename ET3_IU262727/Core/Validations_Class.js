@@ -3,6 +3,7 @@
  *
  * Cada método recibe el id del elemento HTML y el criterio a comprobar y
  * devuelve true/false (o undefined si el tipo de elemento no aplica).
+ * @ignore
  */
 class Validations{
 

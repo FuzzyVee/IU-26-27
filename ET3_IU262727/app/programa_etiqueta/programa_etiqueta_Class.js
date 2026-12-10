@@ -1,17 +1,9 @@
 /**
- * `programa_etiqueta` — clase ET3 declarativa para el backend JRIARQ.
- *
- * Origen en `JRIARQ-main/JRIARQ-main/JRIBack`:
- *   app/programa_etiqueta/programa_etiqueta_CONTROLLER.php
- *   app/programa_etiqueta/programa_etiqueta_SERVICE.php
- *   app/programa_etiqueta/programa_etiqueta_MODEL.php
- *
- * Tabla de relación N:M entre programa y etiqueta.
+ * `programa_etiqueta` — Relación N:M entre programas y etiquetas.
  *
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_programa_etiqueta = {
     "entity": "programa_etiqueta",
     "attributes": {
