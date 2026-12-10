@@ -56,18 +56,22 @@ class dom_form extends dom{
         	let campos = document.forms[idform].elements;
         	//recorrer todos los campos
         	for (let i=0;i&lt;campos.length;i++) {
+			// Los miembros de un grupo radio/checkbox no tienen id propio:
+			// su validacion vive en el campo espejo oculto.
+			const elemento = document.getElementById(campos[i].id);
+			if (!elemento) continue;
 			// onblur para campos de texto; onchange para selects y ficheros.
-			if ((document.getElementById(campos[i].id).tagName == 'INPUT') &amp;&amp; 
-				(document.getElementById(campos[i].id).type !== 'file')){
+			if ((elemento.tagName == 'INPUT') &amp;&amp; 
+				(elemento.type !== 'file')){
 		                evento = 'onblur';
 			}
 			else{
 				evento = 'onchange';
 			}
 			
-			if (document.getElementById(campos[i].id).type == 'submit'){}
+			if (elemento.type == 'submit'){}
 			else{
-				document.getElementById(campos[i].id).setAttribute (evento,'entidad.'+accion+'_'+campos[i].id+'_validation'+'();');
+				elemento.setAttribute (evento,'entidad.'+accion+'_'+campos[i].id+'_validation'+'();');
 			}		        
 		}
 	}
@@ -84,15 +88,17 @@ class dom_form extends dom{
         	let campos = document.forms['form_iu'].elements;
         	//recorrer todos los campos
         	for (let i=0;i&lt;campos.length;i++) {
-				switch (document.getElementById(campos[i].id).type){
+				const elemento = document.getElementById(campos[i].id);
+				if (!elemento) continue; // miembros de grupos radio/checkbox
+				switch (elemento.type){
 					case 'file':
 						break;
 					case 'submit':
 						break;
 					case 'textarea':
-						document.getElementById(campos[i].id).innerHTML = parametros[campos[i].id];
+						elemento.innerHTML = parametros[campos[i].id];
 					default:
-						document.getElementById(campos[i].id).value = parametros[campos[i].id];
+						elemento.value = parametros[campos[i].id];
 				}
         	}
 
@@ -113,7 +119,9 @@ class dom_form extends dom{
 		let campos = document.forms[idform].elements;
         //recorrer todos los campos
         for (let i=0;i&lt;campos.length;i++) {
-			document.getElementById(campos[i].id).setAttribute('readonly',true);
+			const elemento = document.getElementById(campos[i].id);
+			if (!elemento) continue; // miembros de grupos radio/checkbox
+			elemento.setAttribute('readonly',true);
 		}
 	}
 }</code></pre>
@@ -126,7 +134,7 @@ class dom_form extends dom{
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#estructura_nombreentidad">estructura_nombreentidad</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#activarPestanaNuevaClase">activarPestanaNuevaClase</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#crearEditorNuevaClase">crearEditorNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerFicherosNuevaClase">obtenerFicherosNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
 </nav>
 
 <br class="clear">

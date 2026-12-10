@@ -245,7 +245,9 @@ class General_Entity_Class extends AbstractEntidad {
             };
             if (field.label) html.label = field.label;
             if (esEntrada) html.type = field.datePicker ? 'date' : (field.type || 'text');
-            if (Array.isArray(field.options)) html.options = field.options.slice();
+            // Las opciones de una FK se cargan del backend en tiempo de ejecución;
+            // solo se serializan las de un enumerado estático.
+            if (Array.isArray(field.options) && !field.isFK) html.options = field.options.slice();
             if (field.rows) html.rows = field.rows;
             if (field.cols) html.columns = field.cols;
             if (field.multiple) html.multiple = true;
@@ -331,7 +333,80 @@ class General_Entity_Class extends AbstractEntidad {
         return validations;
     }
 
-    static generarCodigoNuevaClase(entidadActual, nombreNueva = 'mi_entidad', fieldsEjemplo = null) {
+    /**
+     * Serializa una estructura oficial en un formato compacto y legible:
+     * claves sin comillas cuando son identificadores, arrays simples en línea
+     * y objetos pequeños en una sola línea cuando caben.
+     * No cambia los datos, solo su representación.
+     * @param {*} valor Valor a serializar (objeto, array o primitivo).
+     * @param {number} [nivel=0] Nivel de sangría.
+     * @returns {string} Representación compacta.
+     */
+    static formatearEstructura(valor, nivel = 0) {
+        const sangria = '    '.repeat(nivel);
+        const sangriaHija = '    '.repeat(nivel + 1);
+
+        if (valor === null || typeof valor !== 'object') {
+            return valor === undefined ? 'undefined' : JSON.stringify(valor);
+        }
+
+        const inline = General_Entity_Class.formatearEstructuraInline(valor);
+        // En el nivel 0 se deja expandido; dentro, se acepta lo que quepa en 96 caracteres.
+        if (nivel > 0 && inline !== null && inline.length <= 96) return inline;
+
+        if (Array.isArray(valor)) {
+            if (valor.length === 0) return '[]';
+            return '[\n' + valor
+                .map((item) => sangriaHija + General_Entity_Class.formatearEstructura(item, nivel + 1))
+                .join(',\n') + '\n' + sangria + ']';
+        }
+
+        const claves = Object.keys(valor);
+        if (claves.length === 0) return '{}';
+        return '{\n' + claves.map((clave) => {
+            const nombre = /^[A-Za-z_$][\w$]*$/.test(clave) ? clave : JSON.stringify(clave);
+            return sangriaHija + nombre + ': ' +
+                General_Entity_Class.formatearEstructura(valor[clave], nivel + 1);
+        }).join(',\n') + '\n' + sangria + '}';
+    }
+
+    /**
+     * Intenta representar un valor en una sola línea.
+     * @param {*} valor Valor a representar.
+     * @returns {string|null} Representación en línea, o null si no es posible.
+     * @private
+     */
+    static formatearEstructuraInline(valor) {
+        if (valor === null || typeof valor !== 'object') {
+            return valor === undefined ? 'undefined' : JSON.stringify(valor);
+        }
+        if (Array.isArray(valor)) {
+            const partes = valor.map((item) => General_Entity_Class.formatearEstructuraInline(item));
+            if (partes.some((parte) => parte === null)) return null;
+            return '[' + partes.join(', ') + ']';
+        }
+
+        const claves = Object.keys(valor);
+        if (claves.length === 0) return '{}';
+        const partes = [];
+        for (const clave of claves) {
+            const hijo = General_Entity_Class.formatearEstructuraInline(valor[clave]);
+            if (hijo === null) return null;
+            const nombre = /^[A-Za-z_$][\w$]*$/.test(clave) ? clave : JSON.stringify(clave);
+            partes.push(nombre + ': ' + hijo);
+        }
+        return '{ ' + partes.join(', ') + ' }';
+    }
+
+    /**
+     * Genera los ficheros de una entidad nueva respetando la separación oficial:
+     * estructura en `estructura_<nombre>.js` y clase en `<nombre>_Class.js`.
+     * @param {string} entidadActual Entidad de partida (solo informativa).
+     * @param {string} [nombreNueva='mi_entidad'] Nombre de la entidad nueva.
+     * @param {Array<Object>|null} [fieldsEjemplo=null] Campos de ejemplo.
+     * @returns {Array<{nombre: string, codigo: string}>} Ficheros generados.
+     */
+    static generarFicherosNuevaClase(entidadActual, nombreNueva = 'mi_entidad', fieldsEjemplo = null) {
         const fields = (fieldsEjemplo && fieldsEjemplo.length)
             ? fieldsEjemplo
             : [
@@ -341,8 +416,6 @@ class General_Entity_Class extends AbstractEntidad {
                   rules: { ADD: { min_size: 2, max_size: 45 }, EDIT: { min_size: 2, max_size: 45 }, SEARCH: { max_size: 45 } } }
             ];
 
-        // El código generado se puede pegar en app/: declara la estructura y la
-        // clase, y se registra sola en el menú dinámico.
         const estructura = {
             entity: nombreNueva,
             attributes: General_Entity_Class.toAttributes(fields),
@@ -353,16 +426,22 @@ class General_Entity_Class extends AbstractEntidad {
                 .filter((almacenado) => fields.some((field) => field.name === almacenado))
         };
         const nombreEstructura = `estructura_${nombreNueva}`;
-        const jsonEstructura = JSON.stringify(estructura, null, 4);
+        const textoEstructura = General_Entity_Class.formatearEstructura(estructura);
 
-        return `/**
- * ${nombreNueva} — entidad generada para el backend.
+        const codigoEstructura = `/**
+ * ${nombreNueva} — definición de la estructura de la entidad.
  *
- * Definición en el formato oficial de entidad_estructura.js. El motor
- * (General_Entity_Class + EntityHelper) la adapta automáticamente.
+ * Formato oficial de la estructura de una entidad: entity + attributes con
+ * html, db y rules.validations por atributo y acción.
  */
-const ${nombreEstructura} = ${jsonEstructura};
+const ${nombreEstructura} = ${textoEstructura};
+`;
 
+        const codigoClase = `/**
+ * Entidad \`${nombreNueva}\`.
+ * @class
+ * @extends General_Entity_Class
+ */
 class ${nombreNueva} extends General_Entity_Class {
     /**
      * @param {string} [esTest='no'] Pasar 'test' para saltar el SEARCH inicial.
@@ -370,11 +449,8 @@ class ${nombreNueva} extends General_Entity_Class {
     constructor(esTest = 'no') {
         super(${nombreEstructura}, esTest);
 
-        // Relaciones (clave foránea) vía la clase Relacion:
-        // Relaciones.registrar({
-        //     origen: '${nombreNueva}', origenCampo: 'id_otro',
-        //     destino: 'otro', destinoClave: 'id_otro', etiqueta: 'nombre_otro', tipo: 'muchos_a_uno'
-        // });
+        // Las relaciones FK se resuelven automáticamente a partir de
+        // db.is_fk / db.reference_entity de la estructura.
     }
 }
 
@@ -387,11 +463,27 @@ ${nombreNueva}.prototype.personalize_<campo> = function () {
 };
 */
 
-// Registro automático en el menú dinámico (RegistroEntidades).
-var entornoRegistro = (typeof window !== 'undefined') ? window : globalThis;
-if (entornoRegistro.RegistroEntidades) entornoRegistro.RegistroEntidades.registrar('${nombreNueva}', ${nombreNueva});
-else entornoRegistro.${nombreNueva} = ${nombreNueva};
 `;
+
+        return [
+            { nombre: `estructura_${nombreNueva}.js`, codigo: codigoEstructura },
+            { nombre: `${nombreNueva}_Class.js`, codigo: codigoClase }
+        ];
+    }
+
+    /**
+     * Devuelve el código de los dos ficheros en un único texto con marcadores
+     * `// @file`, que es lo que se muestra en el editor.
+     * @param {string} entidadActual Entidad de partida.
+     * @param {string} [nombreNueva='mi_entidad'] Nombre de la entidad nueva.
+     * @param {Array<Object>|null} [fieldsEjemplo=null] Campos de ejemplo.
+     * @returns {string} Código combinado del editor.
+     */
+    static generarCodigoNuevaClase(entidadActual, nombreNueva = 'mi_entidad', fieldsEjemplo = null) {
+        return General_Entity_Class
+            .generarFicherosNuevaClase(entidadActual, nombreNueva, fieldsEjemplo)
+            .map((fichero) => `// @file ${fichero.nombre}\n${fichero.codigo.trimEnd()}\n`)
+            .join('\n');
     }
 }
 

@@ -29,6 +29,14 @@
     var registro = entorno[REGISTRO_KEY];
 
     /**
+     * Estructuras de entidad cargadas, indexadas por nombre.
+     * Permiten que la clase general construya la interfaz de una entidad
+     * aunque no exista una clase específica para ella.
+     * @type {Object<string, Object>}
+     */
+    var estructurasCargadas = {};
+
+    /**
      * Registra una clase de entidad. La clase debe tener un constructor
      * y cumplir la estructura base de entidad_estructura.js.
      * @param {string} nombre Nombre de la clase
@@ -43,31 +51,6 @@
         }
     }
 
-    /**
-     * Registra una `estructura_<entidad>` del formato oficial sin escribir la
-     * clase a mano: genera al vuelo una subclase de General_Entity_Class.
-     * @param {Object} estructura Definición de entidad_estructura.js.
-     * @returns {Function|null} Clase registrada, o null si la estructura no es válida.
-     */
-    function registrarEstructura(estructura) {
-        if (!estructura || typeof estructura !== 'object') return null;
-        var nombre = estructura.entity || estructura.nombreentidad;
-        if (typeof nombre !== 'string' || !/^[A-Za-z_$][\w$]*$/.test(nombre)) return null;
-        var Base = (typeof General_Entity_Class !== 'undefined')
-            ? General_Entity_Class
-            : entorno.General_Entity_Class;
-        if (typeof Base !== 'function') return null;
-
-        // No hace falta escribir la clase: se crea al vuelo desde la estructura.
-        var Clase = class extends Base {
-            constructor(esTest = 'no') {
-                super(estructura, esTest);
-            }
-        };
-        registrar(nombre, Clase);
-        return Clase;
-    }
-
     /** @returns {string[]} Nombres de entidades registradas, ordenados. */
     function nombres() {
         return Object.keys(registro).sort();
@@ -78,13 +61,13 @@
         return typeof registro[nombre] === 'function' ? registro[nombre] : null;
     }
 
+    // Inyección de <script>: funciona también abriendo index.html con file://.
     /**
      * Carga un script en el documento y espera a su carga.
      * @param {string} src Ruta del script.
      * @returns {Promise<boolean>} true si se cargó correctamente.
      */
-    // Inyección de <script>: funciona también abriendo index.html con file://.
-    function cargarScript(src) {
+    function loadScript(src) {
         if (typeof document === 'undefined') return Promise.resolve(false);
         return new Promise(function (resolve) {
             var script = document.createElement('script');
@@ -111,7 +94,55 @@
         if (previo && !obtener(nombre)) {
             return Promise.resolve(false);
         }
-        return cargarScript(src).then(function () { return !!obtener(nombre); });
+        return loadScript(src).then(function () {
+            var Clase = resolverGlobal(nombre);
+            if (typeof Clase !== 'function') return false;
+            registrar(nombre, Clase);
+            return true;
+        });
+    }
+
+    /**
+     * Busca un binding global (clase, constante...).
+     * @param {string} nombre Identificador global.
+     * @returns {*} Valor encontrado o null.
+     */
+    function resolverGlobal(nombre) {
+        if (entorno[nombre] !== undefined) return entorno[nombre];
+        try {
+            return eval(nombre);
+        } catch (error) {
+            return null;
+        }
+    }
+
+    /**
+     * Carga el fichero estructura_<entidad>.js antes que su clase.
+     * @param {string} nombre Nombre de la entidad.
+     * @param {string} [archivo] Ruta explícita del script.
+     * @returns {Promise<boolean>} true si la estructura quedó disponible.
+     */
+    function cargarEstructura(nombre, archivo) {
+        var src = archivo || ('./app/' + nombre + '/estructura_' + nombre + '.js');
+        if (typeof document === 'undefined') return Promise.resolve(false);
+        if (document.querySelector('script[src="' + src + '"]') && estructurasCargadas[nombre]) {
+            return Promise.resolve(true);
+        }
+        return loadScript(src).then(function (ok) {
+            if (!ok) return false;
+            var estructura = resolverGlobal('estructura_' + nombre);
+            if (estructura) estructurasCargadas[nombre] = estructura;
+            return Boolean(estructura);
+        });
+    }
+
+    /**
+     * Devuelve la estructura cargada de una entidad (si existe).
+     * @param {string} nombre Nombre de la entidad.
+     * @returns {Object|null} Estructura cargada o null.
+     */
+    function obtenerEstructura(nombre) {
+        return estructurasCargadas[nombre] || null;
     }
 
     /**
@@ -129,25 +160,27 @@
         if (!src) return Promise.resolve(false);
         if (typeof document === 'undefined') return Promise.resolve(false);
         if (document.querySelector('script[src="' + src + '"]')) return Promise.resolve(true);
-        return cargarScript(src);
+        return loadScript(src);
     }
 
     /**
      * Descubre y carga TODAS las clases de entidad listadas en el índice
      * generado por generar_indice.js, sin editar index.html.
      * @returns {Promise<string[]>} Nombres de entidades disponibles.
-     */
-    function cargarDesdeIndice() {
+     */    function cargarDesdeIndice() {
         var indice = entorno.INDICE_ENTIDADES;
 
         function seguir(datos) {
             if (!datos) return Promise.resolve(nombres());
             var lista = datos.entidades || [];
             var archivos = datos.archivos || {};
+            var estructuras = datos.estructuras || {};
             var chain = Promise.resolve();
             lista.forEach(function (nombre) {
-                chain = chain.then(function () { return cargarClase(nombre, archivos[nombre]); })
-                             .then(function () { return cargarTests(nombre, datos); });
+                chain = chain
+                    .then(function () { return cargarEstructura(nombre, estructuras[nombre]); })
+                    .then(function () { return cargarClase(nombre, archivos[nombre]); })
+                    .then(function () { return cargarTests(nombre, datos); });
             });
             return chain.then(function () {
                 construirBotones('botones_entidades');
@@ -189,6 +222,12 @@
 
         // Primero las entidades de siempre; el resto, escondido tras el botón.
         var todas = nombres();
+        // Una entidad puede existir solo como estructura (sin clase): la clase
+        // general la levanta igualmente, así que también va al menú.
+        Object.keys(estructurasCargadas).forEach(function (nombre) {
+            if (todas.indexOf(nombre) === -1) todas.push(nombre);
+        });
+        todas.sort();
         var principales = ENTIDADES_PRINCIPALES.filter(function (nombre) {
             return todas.indexOf(nombre) !== -1;
         });
@@ -280,9 +319,10 @@
 
     var api = {
         registrar: registrar,
-        registrarEstructura: registrarEstructura,
         nombres: nombres,
         obtener: obtener,
+        cargarEstructura: cargarEstructura,
+        obtenerEstructura: obtenerEstructura,
         cargarClase: cargarClase,
         cargarTests: cargarTests,
         cargarDesdeIndice: cargarDesdeIndice,

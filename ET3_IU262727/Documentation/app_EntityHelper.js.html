@@ -99,6 +99,7 @@ class EntityHelper {
             'EDIT',
             'DELETE',
             'crearTablaDatos',
+            'CreateForm',
             'createForm_ADD',
             'createForm_SEARCH',
             'createForm_EDIT',
@@ -1623,12 +1624,14 @@ class EntityHelper {
                     //   - un string con el nombre del método en la clase de entidad
                     //   - true -> usa el método por defecto personalize_&lt;campo>
                     // Si el método devuelve false se usa el código declarado en la estructura.
+                    // Se aplica en TODAS las acciones, SEARCH incluida (el método decide
+                    // si un valor vacío es válido en búsqueda).
                     const personalizedFlag = rules ? rules.personalized : null;
                     const customFnName = (typeof personalizedFlag === 'string')
                         ? personalizedFlag
                         : `personalize_${field.name}`;
                     
-                    if (action !== 'SEARCH' &amp;&amp; personalizedFlag &amp;&amp; typeof this.entidad[customFnName] === 'function') {
+                    if (personalizedFlag &amp;&amp; typeof this.entidad[customFnName] === 'function') {
                         const resultado = this.entidad[customFnName]();
                     
                         // Si devuelve algo distinto de true (un string de error o false)
@@ -1660,6 +1663,52 @@ class EntityHelper {
         const errorId = customCode || `${fieldName}_${ruleName}_ko`;
         this.entidad.dom.mostrar_error_campo(fieldName, errorId);
         return errorId;
+    }
+
+    /**
+     * Sincroniza el espejo oculto de un grupo radio/checkbox y lanza su validación.
+     * @param {string} nombre Nombre del campo.
+     * @param {string} [accion] Acción activa del formulario (ADD, EDIT, SEARCH).
+     * @returns {void}
+     */
+    sincronizarGrupoCampo(nombre, accion) {
+        const espejo = document.getElementById(nombre);
+        if (!espejo) return;
+        const marcados = Array.from(document.querySelectorAll(`[data-grupo="${nombre}"]:checked`));
+        espejo.value = marcados.map((m) => m.value).join(',');
+        if (accion) {
+            const validacion = this.entidad[`${accion}_${nombre}_validation`];
+            if (typeof validacion === 'function') validacion();
+        }
+    }
+
+    /**
+     * Marca los grupos radio/checkbox a partir del valor del espejo oculto
+     * (útil al rellenar formularios EDIT, DELETE y SHOWCURRENT).
+     * @returns {void}
+     */
+    sincronizarGruposFormulario() {
+        (this.entidad.fields || []).forEach((field) => {
+            if (field.type !== 'radio' &amp;&amp; field.type !== 'checkbox') return;
+            const espejo = document.getElementById(field.name);
+            if (!espejo) return;
+            const valores = String(espejo.value === null || espejo.value === undefined ? '' : espejo.value)
+                .split(',')
+                .filter((valor) => valor !== '');
+            document.querySelectorAll(`[data-grupo="${field.name}"]`).forEach((input) => {
+                input.checked = valores.includes(input.value);
+            });
+        });
+    }
+
+    /**
+     * Deshabilita los grupos radio/checkbox en formularios de solo lectura.
+     * @returns {void}
+     */
+    bloquearGruposFormulario() {
+        document.querySelectorAll('[data-grupo]').forEach((input) => {
+            input.disabled = true;
+        });
     }
 
     /**
@@ -1794,6 +1843,27 @@ class EntityHelper {
                     ? this.escapeHtml(f.defaultValue)
                     : '';
                 html += `  &lt;textarea id="${f.name}" name="${f.name}"${rowsAttr}${colsAttr}${readonlyAttr}>${defaultText}&lt;/textarea>\n`;
+            } else if (f.type === 'radio' || f.type === 'checkbox') {
+                // Grupo de opciones (simple o multiple). El motor sigue leyendo
+                // el campo espejo oculto con id = nombre del campo.
+                const opciones = Array.isArray(f.options) &amp;&amp; f.options.length > 0 ? f.options : [''];
+                const esMultiple = f.type === 'checkbox' &amp;&amp; f.multiple === true;
+                const valorInicial = accion === 'ADD' &amp;&amp; f.defaultValue !== undefined
+                    ? String(f.defaultValue) : '';
+                const nombreHtml = esMultiple ? `${f.name}[]` : f.name;
+                html += `  &lt;input type="hidden" id="${f.name}" value="${this.escapeHtml(valorInicial)}">\n`;
+                html += `  &lt;span class="grupo-opciones grupo-${f.type}" data-grupo-opciones="${f.name}">\n`;
+                opciones.forEach((opt) => {
+                    const val = (typeof opt === 'object') ? opt.value : opt;
+                    const lbl = (typeof opt === 'object') ? opt.label : opt;
+                    const marcado = valorInicial !== '' &amp;&amp; String(val) === valorInicial ? ' checked' : '';
+                    const valor = String(val);
+                    html += `    &lt;label>&lt;input type="${f.type}" name="${nombreHtml}"` +
+                        ` value="${this.escapeHtml(valor)}" data-grupo="${f.name}"${marcado}` +
+                        ` onchange="entidad.helper.sincronizarGrupoCampo('${f.name}', '${accion}');">` +
+                        ` ${this.escapeHtml(String(lbl))}&lt;/label>\n`;
+                });
+                html += `  &lt;/span>\n`;
             } else if (f.datePicker) {
                 // Fecha: input de texto + calendario propio, para no depender del
                 // formato nativo de cada navegador.
@@ -2037,6 +2107,26 @@ class EntityHelper {
     }
 
     /**
+     * Crea el formulario de la acción indicada (punto de entrada único).
+     * @param {string} action Acción a realizar: ADD, EDIT, SEARCH, DELETE o SHOWCURRENT.
+     * @param {Object|null} [datos=null] Fila de datos para las acciones que la necesitan.
+     * @returns {void}
+     */
+    CreateForm(action, datos = null) {
+        const accion = String(action || 'ADD').toUpperCase();
+        const generador = this[`createForm_${accion}`];
+        if (typeof generador !== 'function') {
+            this.CreateFormal(accion);
+            return;
+        }
+        if (['EDIT', 'DELETE', 'SHOWCURRENT'].includes(accion)) {
+            generador.call(this, datos);
+        } else {
+            generador.call(this);
+        }
+    }
+
+    /**
      * CreateFormal: crea formalmente el formulario para la acción indicada,
      * conecta las validaciones de campo y del submit.
      * @param {string} action Acción a realizar (ADD, EDIT, SEARCH).
@@ -2260,6 +2350,7 @@ class EntityHelper {
         this.baseCreateForm('EDIT');
         this.setFormAttributes('EDIT', `EDIT_submit_${entity.nombreentidad}`);
         entity.dom.rellenarvaloresform(row);
+        this.sincronizarGruposFormulario();
         this.actualizarEnlaceFotoFormulario(row);
 
         (entity.fields || []).forEach((field) => {
@@ -2282,8 +2373,10 @@ class EntityHelper {
         this.baseCreateForm('DELETE');
         this.setFormAttributes('DELETE');
         entity.dom.rellenarvaloresform(row);
+        this.sincronizarGruposFormulario();
         this.actualizarEnlaceFotoFormulario(row);
         entity.dom.colocartodosreadonly('form_iu');
+        this.bloquearGruposFormulario();
         this.appendFormActions('DELETE');
     }
 
@@ -2296,8 +2389,10 @@ class EntityHelper {
         const entity = this.entidad;
         this.baseCreateForm('SHOWCURRENT');
         entity.dom.rellenarvaloresform(row);
+        this.sincronizarGruposFormulario();
         this.actualizarEnlaceFotoFormulario(row);
         entity.dom.colocartodosreadonly('form_iu');
+        this.bloquearGruposFormulario();
 
         const form = document.getElementById('form_iu');
         if (form) this.appendFormActions('SHOWCURRENT');
@@ -2491,7 +2586,7 @@ class EntityHelper {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#estructura_nombreentidad">estructura_nombreentidad</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#activarPestanaNuevaClase">activarPestanaNuevaClase</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#crearEditorNuevaClase">crearEditorNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerFicherosNuevaClase">obtenerFicherosNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
 </nav>
 
 <br class="clear">
