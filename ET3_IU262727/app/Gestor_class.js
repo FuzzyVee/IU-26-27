@@ -7,11 +7,13 @@
  * @returns {object|null} instancia de la entidad o null si la clase no existe
  */
 function Gestor_class(nombreEntidad) {
+    // Se valida el nombre antes de usarlo: solo identificadores JS.
     if (typeof nombreEntidad !== 'string' || !/^[A-Za-z_$][\w$]*$/.test(nombreEntidad)) {
         return null;
     }
 
     var entorno = (typeof window !== 'undefined') ? window : globalThis;
+    // Orden de búsqueda: registro, objeto global y, por último, eval directo.
     var ClaseEntidad = entorno.RegistroEntidades && entorno.RegistroEntidades.obtener(nombreEntidad);
 
     if (typeof ClaseEntidad !== 'function') {

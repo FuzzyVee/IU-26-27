@@ -1,17 +1,9 @@
 /**
- * `programa_area` — clase ET3 declarativa para el backend JRIARQ.
- *
- * Origen en `JRIARQ-main/JRIARQ-main/JRIBack`:
- *   app/programa_area/programa_area_CONTROLLER.php
- *   app/programa_area/programa_area_SERVICE.php
- *   app/programa_area/programa_area_MODEL.php
- *
- * Tabla de relación N:M entre programa y area.
+ * `programa_area` — Relación N:M entre programas y áreas.
  *
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_programa_area = {
     "entity": "programa_area",
     "attributes": {

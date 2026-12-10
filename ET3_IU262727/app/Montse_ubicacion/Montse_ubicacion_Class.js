@@ -1,18 +1,9 @@
 /**
- * `Montse_ubicacion` — clase ET3 declarativa para el backend JRIARQ.
+ * `Montse_ubicacion` — Ubicaciones con coordenadas y cuatro fotografías orientadas.
  *
- * Origen en `JRIARQ-main/JRIARQ-main/JRIBack`:
- *   app/Montse_ubicacion/Montse_ubicacion_CONTROLLER.php
- *   app/Montse_ubicacion/Montse_ubicacion_SERVICE.php
- *   app/Montse_ubicacion/Montse_ubicacion_MODEL.php
- *
- * Ubicaciones con coordenadas y cuatro fotografías orientadas.
- *
- * NOTA: El backend usa el mismo nombre para el input de subida y el campo de la BD en $this->files; el frontend usa 'nuevo_' + campo.
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_Montse_ubicacion = {
     "entity": "Montse_ubicacion",
     "attributes": {

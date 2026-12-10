@@ -1,18 +1,9 @@
 /**
- * `analysis_preparation` — clase ET3 declarativa para el backend JRIARQ.
+ * `analysis_preparation` — Preparación de análisis: datos descriptivos y fichero adjunto.
  *
- * Origen en `JRIARQ-main/JRIARQ-main/JRIBack`:
- *   app/analysis_preparation/analysis_preparation_CONTROLLER.php
- *   app/analysis_preparation/analysis_preparation_SERVICE.php
- *   app/analysis_preparation/analysis_preparation_MODEL.php
- *
- * Preparación de análisis: datos descriptivos y fichero adjunto.
- *
- * NOTA: El backend declara el campo de destino como 'analysis_preparation' en $this->files, pero la API expone 'file_analysis_preparation' en listaAtributos.
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_analysis_preparation = {
     "entity": "analysis_preparation",
     "attributes": {

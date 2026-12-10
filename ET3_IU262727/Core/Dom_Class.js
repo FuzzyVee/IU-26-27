@@ -3,6 +3,7 @@
  *
  * Encadena la jerarquía dom_table -> dom_form -> dom_fields y añade helpers
  * para mostrar/ocultar elementos, mensajes de error y selects de columnas.
+ * @ignore
  */
 class dom extends dom_table {
 
@@ -13,7 +14,6 @@ class dom extends dom_table {
 
 		/**
 	 * pone visible block el elemento con el id proporcionado
-	 * @name show_element
 	 * @param {string} id id de un elemento html
 	 */
 	show_element(id){
@@ -27,23 +27,9 @@ class dom extends dom_table {
 	hide_element(id){
 		document.getElementById(id).style.display = 'none';
 	}
-	
-	/**
-	 * 
-	 * Oculta el id y el label_id elementos de un formulario relacionado con un atributo
-	 * 
-	 * 
-	 * @param {String} id 
-	 * 
-	 */
-	hide_element_form(id){
-		this.hide_element('label_'+id);
-		this.hide_element(id);
-	}
 
 	/**
 	 	Modifica el aspecto del campo en función de si tiene un error. Borde rojo y mensaje de error si tiene error
-		@name mostrar_error_campo
 		@param {string} id es el id del campo del formulario al cual se va mostrar el error 
 		@param {string} codigoerror es el código del error a mostrar para ese campo del formulario
 		
@@ -53,7 +39,12 @@ class dom extends dom_table {
 		document.getElementById('error_'+id).innerHTML = codigoerror;
 		document.getElementById(id).style.borderBlockColor = 'red';
 		document.getElementById('error_'+id).classList.add(codigoerror);
-		document.getElementById('submit_button').focus();
+		// Se enfoca el campo con error sin hacer scroll: antes se enfocaba el
+		// botón de submit y la vista saltaba al final del formulario.
+		const campo = document.getElementById(id);
+		if (campo && typeof campo.focus === 'function') {
+			campo.focus({ preventScroll: true });
+		}
 		setLang();
 	}
 	/**
@@ -67,37 +58,6 @@ class dom extends dom_table {
 		document.getElementById('span_error_'+id).style.display = 'none';
 		document.getElementById('error_'+id).innerHTML = '';
 		document.getElementById(id).style.borderBlockColor = 'green';
-	}
-
-	/**
-		coloca el contenido html en un contenedor visible inline 
-		@param {string} contenido html
-		@param {string} id del contenedor donde colocar el contenido
-	*/
-	fillHtmlContent(contenido, idcontenedor){
-		document.getElementById(idcontenedor).innerHTML = contenido;
-		document.getElementById(idcontenedor).style.display = 'inline';
-	}
-	/**
-		coloca el contenido html en el div 
-		@param {string} contenido html
-		@param {string} id del div donde colocar el contenido
-	*/
-	fillform(formdata, idform){
-		document.getElementById(idform).innerHTML = formdata;
-		document.getElementById(idform).style.display = 'block';
-	}
-
-	/**
-	 * se indica el id de un elemento, se pasa un atributo a modificar y el 
-	 * valor que quiere que tenga
-	 * 
-	 * @param {String} id 
-	 * @param {String} propiedad 
-	 * @param {String} valor 
-	 */
-	assign_property_value(id, propiedad, valor){
-		document.getElementById(id).setAttribute(propiedad, valor);
 	}
 
 	/**
@@ -123,7 +83,6 @@ class dom extends dom_table {
     }
 	/**
 	 * vacia el contenido de un div
-	 * @name vaciarDiv
 	 * @param {string} iddiv id del un contenedor div
 	 */
 	vaciarDiv(iddiv){
@@ -132,7 +91,6 @@ class dom extends dom_table {
 
 	/**
 	 * coloca el elemento en el contenedor con el div indicado
-	 * @name colocarelemento
 	 * @param {object} elemento elemento DOM a colocar 
 	 * @param {string} divdestino id del contenedor donde se va colocar el elemento
 	 */
@@ -146,6 +104,7 @@ class dom extends dom_table {
 	 * @param {*} columnasamostrar 
 	 * @param {*} atributos 
 	 */
+	// Una opción por atributo; className = atributo para que setLang la traduzca.
 	crearSeleccionablecolumnas(columnasamostrar,atributos){
 
 		document.getElementById("seleccioncolumnas").innerHTML = '';
@@ -183,6 +142,7 @@ class dom extends dom_table {
 			else{
 				estadodisplay = 'none';
 			}
+			// th lleva varias clases (class~=); td lleva una sola clase exacta.
 			document.querySelector("th[class~='tabla-th-"+columna+"']").style.display = estadodisplay;
 			let arraytds = document.querySelectorAll("td[class='tabla-td-"+columna+"']");
 			for (let i=0;i<arraytds.length;i++){
@@ -202,6 +162,7 @@ class dom extends dom_table {
  * @param {string} id  id of html element to show/hide
  * @param {string} mode 'block'/'inline'
  * @param {string} ponerestado 'on'/'off'
+ * @ignore
  */
 
 	function switch_display_mode(id,mode, ponerestado=null){

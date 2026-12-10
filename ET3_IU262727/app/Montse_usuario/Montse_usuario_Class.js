@@ -1,17 +1,9 @@
 /**
- * `Montse_usuario` — clase ET3 declarativa para el backend JRIARQ.
- *
- * Origen en `JRIARQ-main/JRIARQ-main/JRIBack`:
- *   app/Montse_usuario/Montse_usuario_CONTROLLER.php
- *   app/Montse_usuario/Montse_usuario_SERVICE.php
- *   app/Montse_usuario/Montse_usuario_MODEL.php
- *
- * Usuarios del módulo Montse con datos personales y de acceso.
+ * `Montse_usuario` — Usuarios del módulo Montse con datos personales y de acceso.
  *
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_Montse_usuario = {
     "entity": "Montse_usuario",
     "attributes": {

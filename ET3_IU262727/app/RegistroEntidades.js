@@ -37,6 +37,7 @@
     function registrar(nombre, Clase) {
         if (typeof nombre === 'string' && typeof Clase === 'function' &&
             /^[A-Za-z_$][\w$]*$/.test(nombre)) {
+            // También en el entorno global para que Gestor_class la encuentre.
             registro[nombre] = Clase;
             entorno[nombre] = Clase;
         }
@@ -57,6 +58,7 @@
             : entorno.General_Entity_Class;
         if (typeof Base !== 'function') return null;
 
+        // No hace falta escribir la clase: se crea al vuelo desde la estructura.
         var Clase = class extends Base {
             constructor(esTest = 'no') {
                 super(estructura, esTest);
@@ -81,6 +83,7 @@
      * @param {string} src Ruta del script.
      * @returns {Promise<boolean>} true si se cargó correctamente.
      */
+    // Inyección de <script>: funciona también abriendo index.html con file://.
     function cargarScript(src) {
         if (typeof document === 'undefined') return Promise.resolve(false);
         return new Promise(function (resolve) {
@@ -152,6 +155,8 @@
             });
         }
 
+        // Se prefiere el índice ya cargado; si no, se intenta el JSON
+        // (fetch no funciona abriendo la página con file://).
         if (indice) return seguir(indice);
         if (typeof fetch !== 'undefined') {
             return fetch('./app/estructura_entidades.json')
@@ -182,6 +187,7 @@
             return boton;
         };
 
+        // Primero las entidades de siempre; el resto, escondido tras el botón.
         var todas = nombres();
         var principales = ENTIDADES_PRINCIPALES.filter(function (nombre) {
             return todas.indexOf(nombre) !== -1;

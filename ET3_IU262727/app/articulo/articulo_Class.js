@@ -1,17 +1,9 @@
 /**
- * `articulo` — clase ET3 declarativa para el backend JRIARQ.
- *
- * Origen en `JRIARQ-main/JRIARQ-main/JRIBack`:
- *   app/articulo/articulo_CONTROLLER.php
- *   app/articulo/articulo_SERVICE.php
- *   app/articulo/articulo_MODEL.php
- *
- * Artículos: metadatos de publicación y PDF del artículo.
+ * `articulo` — Artículos: metadatos de publicación y PDF del artículo.
  *
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_articulo = {
     "entity": "articulo",
     "attributes": {

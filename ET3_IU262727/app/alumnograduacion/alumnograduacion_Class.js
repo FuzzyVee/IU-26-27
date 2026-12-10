@@ -1,17 +1,9 @@
 /**
- * `alumnograduacion` — clase ET3 declarativa para el backend JRIARQ.
- *
- * Origen en `JRIARQ-main/JRIARQ-main/JRIBack`:
- *   app/alumnograduacion/alumnograduacion_CONTROLLER.php
- *   app/alumnograduacion/alumnograduacion_SERVICE.php
- *   app/alumnograduacion/alumnograduacion_MODEL.php
- *
- * Alumnado de graduación: datos de acceso, personales y foto del acto.
+ * `alumnograduacion` — Alumnado de graduación: datos de acceso, datos personales y foto del acto.
  *
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_alumnograduacion = {
     "entity": "alumnograduacion",
     "attributes": {
@@ -262,6 +254,9 @@ const estructura_alumnograduacion = {
                         ],
                         "exp_reg": [
                             "^[0-9]{8}[A-Za-z]$"
+                        ],
+                        "personalized": [
+                            "personalize_dni"
                         ]
                     },
                     "EDIT": {
@@ -273,6 +268,9 @@ const estructura_alumnograduacion = {
                         ],
                         "exp_reg": [
                             "^[0-9]{8}[A-Za-z]$"
+                        ],
+                        "personalized": [
+                            "personalize_dni"
                         ]
                     },
                     "SEARCH": {
@@ -281,6 +279,9 @@ const estructura_alumnograduacion = {
                         ],
                         "exp_reg": [
                             "^[0-9]{0,8}[A-Za-z]?$"
+                        ],
+                        "personalized": [
+                            "personalize_dni"
                         ]
                     }
                 }

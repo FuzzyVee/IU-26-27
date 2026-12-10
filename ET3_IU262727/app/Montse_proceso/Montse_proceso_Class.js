@@ -1,18 +1,9 @@
 /**
- * `Montse_proceso` — clase ET3 declarativa para el backend JRIARQ.
+ * `Montse_proceso` — Procesos con documentación adjunta y fecha de aprobación.
  *
- * Origen en `JRIARQ-main/JRIARQ-main/JRIBack`:
- *   app/Montse_proceso/Montse_proceso_CONTROLLER.php
- *   app/Montse_proceso/Montse_proceso_SERVICE.php
- *   app/Montse_proceso/Montse_proceso_MODEL.php
- *
- * Procesos con documentación adjunta y fecha de aprobación.
- *
- * NOTA: El backend usa 'proceso_file' como nombre del input de subida en $this->files; el frontend usa la convención 'nuevo_proceso_file'.
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_Montse_proceso = {
     "entity": "Montse_proceso",
     "attributes": {

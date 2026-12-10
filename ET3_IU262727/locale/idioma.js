@@ -7,6 +7,7 @@
  * para aplicar el texto de idioma
  * 
  * @param {String} lang Indicación del idioma mediante dos letras (ES, EN, GA..)
+ * @ignore
  */
 function setLang(lang=''){
 
@@ -40,6 +41,7 @@ function setLang(lang=''){
 
        
    //**Se recorre el array de traducciones buscando coincidencias una por una*/
+   // Por cada clave se buscan elementos cuyo class coincida con el código.
    for(var clave in traduccion) {
 
  		var elementos = document.getElementsByClassName(clave);
@@ -87,23 +89,12 @@ function setLang(lang=''){
 }
 
 /**
- * Cambia el idioma, guarda la cookie y recarga la página.
- * @param {string} lang Código de idioma (ES, EN).
- * @returns {void}
- */
-function cambiarLang(lang) {
-
-    setCookie('lang',lang,365);
-    window.location.reload(true);
-
-}
-
-/**
  * Establece una cookie.
  * @param {string} name Nombre de la cookie.
  * @param {string} value Valor.
  * @param {number} days Días de vigencia.
  * @returns {void}
+ * @ignore
  */
 function setCookie(name, value, days) {
 
@@ -124,6 +115,7 @@ function setCookie(name, value, days) {
  * Lee una cookie por nombre.
  * @param {string} name Nombre de la cookie.
  * @returns {string} Valor de la cookie, o '' si no existe.
+ * @ignore
  */
 function getCookie(name) {
 

@@ -1,17 +1,9 @@
 /**
- * `ubicacion` — clase ET3 declarativa para el backend JRIARQ.
- *
- * Origen en `JRIARQ-main/JRIARQ-main/JRIBack`:
- *   app/ubicacion/ubicacion_CONTROLLER.php
- *   app/ubicacion/ubicacion_SERVICE.php
- *   app/ubicacion/ubicacion_MODEL.php
- *
- * Ubicaciones con coordenadas, proveedor y cuatro fotografías orientadas.
+ * `ubicacion` — Ubicaciones con coordenadas, proveedor y cuatro fotografías orientadas.
  *
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_ubicacion = {
     "entity": "ubicacion",
     "attributes": {

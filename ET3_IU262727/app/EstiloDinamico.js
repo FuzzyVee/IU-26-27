@@ -45,6 +45,7 @@
      * @returns {HTMLElement} Contenedor del fondo.
      */
     function ensurePortal() {
+        // El contenedor se crea una sola vez y queda detrás de la interfaz.
         var portal = document.getElementById(PORTAL_ID);
         if (!portal) {
             portal = document.createElement('div');
@@ -58,6 +59,7 @@
     function resize() {
         width = window.innerWidth;
         height = window.innerHeight;
+        // En pantallas retina se dibuja al doble y se escala con CSS.
         dpr = window.devicePixelRatio || 1;
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
@@ -69,6 +71,7 @@
 
     /** Genera los puntos de la retícula según el tamaño actual. */
     function buildGrid() {
+        // Retícula uniforme; se reconstruye al cambiar el tamaño de la ventana.
         dots = [];
         for (var y = CONFIG.spacing / 2; y < height + CONFIG.spacing; y += CONFIG.spacing) {
             for (var x = CONFIG.spacing / 2; x < width + CONFIG.spacing; x += CONFIG.spacing) {
@@ -134,6 +137,7 @@
             illuminate(now);
             needsIlluminate = false;
         }
+        // Un único requestAnimationFrame mantiene la animación.
         ctx.clearRect(0, 0, width, height);
 
         // decaimiento exponencial: rastro que se desvanece suavemente
@@ -169,6 +173,7 @@
      * @param {MouseEvent|PointerEvent} event Evento de movimiento.
      */
     function onMove(event) {
+        // Se guarda la posición; el brillo real se calcula en el siguiente frame.
         mouse.x = event.clientX;
         mouse.y = event.clientY;
         mouse.active = true;
@@ -179,6 +184,7 @@
     function init() {
         if (document.getElementById('estilo-dinamico-init')) return;
 
+        // Marca para no montar dos canvas si el script se carga dos veces.
         var marker = document.createElement('div');
         marker.id = 'estilo-dinamico-init';
         marker.style.display = 'none';

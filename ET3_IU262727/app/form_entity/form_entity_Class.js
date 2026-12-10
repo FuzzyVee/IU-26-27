@@ -1,9 +1,8 @@
 /**
- * `form_entity` — formularios de entidad registrados en el backend.
+ * `form_entity` — Formularios de entidad registrados en el sistema.
  *
- * Definición en el formato oficial de `entidad_estructura.js`
- * (`estructura_<entidad>` con entity + attributes{html, db, rules.validations}).
- * `General_Entity_Class.fromEstructura` la adapta al motor interno.
+ * Solo declara su esquema; formularios, validaciones, tabla y acciones se
+ * heredan de `General_Entity_Class` + `EntityHelper`.
  */
 const estructura_form_entity = {
     entity: 'form_entity',

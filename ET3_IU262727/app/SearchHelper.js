@@ -1,11 +1,10 @@
-/**
- * @file Utilidades de búsqueda y autocompletado sobre selects.
- */
+// Utilidades de búsqueda y autocompletado sobre selects.
 
 /**
  * Normaliza texto: minúsculas, sin acentos y sin espacios sobrantes.
  * @param {string} str Texto a normalizar.
  * @returns {string} Texto normalizado.
+ * @ignore
  */
 function normalizeStr(str) {
     return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
@@ -16,6 +15,7 @@ function normalizeStr(str) {
  * @param {string} targetText Texto donde buscar.
  * @param {string} queryStr Texto buscado.
  * @returns {boolean} true si hay coincidencia (o la consulta está vacía).
+ * @ignore
  */
 function flexibleMatch(targetText, queryStr) {
     const normTarget = normalizeStr(targetText);
@@ -33,6 +33,7 @@ function flexibleMatch(targetText, queryStr) {
  * @param {string} selectId Id del select a transformar.
  * @param {string} [placeholderText='Escribe DNI o Nombre...'] Texto de ayuda.
  * @returns {void}
+ * @ignore
  */
 function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nombre...") {
    
@@ -63,6 +64,8 @@ function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nom
     select.style.display = 'none';
 
     // Crear el contenedor envolvente del autocompletado
+    // El select sigue existiendo (oculto): es la fuente de verdad para las
+    // validaciones y para el valor que se envía al backend.
     const wrapper = document.createElement('div');
     wrapper.id = `ac_wrapper_${selectId}`;
     wrapper.className = 'autocomplete-wrapper';
@@ -116,6 +119,7 @@ function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nom
         const validOptions = Array.from(select.options).filter(opt => opt.value !== '');
     
         // 2. Buscar coincidencias por DNI, Nombre o ID
+        // Se filtra por el texto visible o por el valor (nombre o DNI/ID).
         const matches = validOptions.filter(opt => 
             flexibleMatch(opt.text, query) || flexibleMatch(opt.value, query)
         );
@@ -131,6 +135,7 @@ function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nom
             item.className = 'autocomplete-item';
             item.textContent = opt.text;  
     
+            // Al elegir una sugerencia se sincronizan input visible y select oculto.
             item.addEventListener('click', (e) => {
                 e.stopPropagation();
                 input.value = opt.text;       // Texto visible en el input
@@ -160,6 +165,7 @@ function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nom
         renderSuggestions();
 
         // Intentar hacer match exacto si el usuario escribió el DNI completo a mano
+        // Si lo escrito coincide exactamente con una opción, se selecciona.
         const exactMatch = Array.from(select.options).find(opt => 
             opt.value.toLowerCase() === input.value.trim().toLowerCase()
         );
@@ -176,6 +182,7 @@ function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nom
             currentFocus--;
             addActive(items);
         } else if (e.key === 'Enter') {
+            // Enter elige la sugerencia activa y salta al siguiente campo.
             e.preventDefault();
             e.stopPropagation();
 
@@ -207,6 +214,7 @@ function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nom
     };
 
     // Cerrar sugerencias al hacer clic fuera
+    // Cerrar la lista al hacer clic fuera del autocompletado.
     document.addEventListener('click', (e) => {
         if (!wrapper.contains(e.target)) {
             listContainer.hidden = true;
@@ -214,6 +222,7 @@ function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nom
     });
 
     // Sincronización al enviar el formulario (Submit)
+    // Al enviar, se asegura de que el select tiene el valor final.
     if (form) {
         form.addEventListener('submit', () => {
             const query = input.value.trim();

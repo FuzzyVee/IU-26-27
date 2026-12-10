@@ -39,7 +39,10 @@ Una clase de entidad (que extiende General_Entity_Class / AbstractEntidad) crea
  - provee formularios ADD/EDIT/SEARCH/DELETE/SHOWCURRENT (`CreateFormal`, `manual_form_creation`...),
  - `crearTablaDatos`, formateo `dd/mm/yyyy`, resolución de claves foráneas (`Relaciones`),
  - SEARCH/ADD/EDIT/DELETE, idiomas, etc.
-Las validaciones propias se activan con la flag `personalized` de la estructura (no por nombre).</div>
+Las validaciones propias se activan con la flag `personalized` de la estructura (no por nombre).
+
+Flujo típico: la entidad se construye -> el helper prepara dom, validaciones y
+métodos -> SEARCH pide datos al backend -> se pinta la tabla o la matriz.</div>
         
     
 </header>
@@ -156,7 +159,7 @@ and table behavior.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line13">line 13</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line16">line 16</a>
     </li></ul></dd>
     
 
@@ -264,7 +267,7 @@ and table behavior.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2158">line 2158</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2053">line 2053</a>
     </li></ul></dd>
     
 
@@ -420,7 +423,7 @@ conecta las validaciones de campo y del submit.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2122">line 2122</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2017">line 2017</a>
     </li></ul></dd>
     
 
@@ -526,7 +529,7 @@ conecta las validaciones de campo y del submit.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2196">line 2196</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2091">line 2091</a>
     </li></ul></dd>
     
 
@@ -632,7 +635,7 @@ conecta las validaciones de campo y del submit.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2177">line 2177</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2072">line 2072</a>
     </li></ul></dd>
     
 
@@ -807,7 +810,7 @@ conecta las validaciones de campo y del submit.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2214">line 2214</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2109">line 2109</a>
     </li></ul></dd>
     
 
@@ -962,7 +965,7 @@ conecta las validaciones de campo y del submit.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2515">line 2515</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2411">line 2411</a>
     </li></ul></dd>
     
 
@@ -1117,7 +1120,7 @@ conecta las validaciones de campo y del submit.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2390">line 2390</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2285">line 2285</a>
     </li></ul></dd>
     
 
@@ -1301,7 +1304,7 @@ conecta las validaciones de campo y del submit.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1906">line 1906</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1797">line 1797</a>
     </li></ul></dd>
     
 
@@ -1436,7 +1439,7 @@ conecta las validaciones de campo y del submit.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line56">line 56</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line61">line 61</a>
     </li></ul></dd>
     
 
@@ -1614,7 +1617,7 @@ conecta las validaciones de campo y del submit.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2463">line 2463</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2358">line 2358</a>
     </li></ul></dd>
     
 
@@ -1776,7 +1779,7 @@ conecta las validaciones de campo y del submit.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line334">line 334</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line335">line 335</a>
     </li></ul></dd>
     
 
@@ -1940,7 +1943,7 @@ de la base de datos (aaaa-mm-dd) antes de enviar el formulario.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line152">line 152</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line159">line 159</a>
     </li></ul></dd>
     
 
@@ -2122,7 +2125,7 @@ de la base de datos (aaaa-mm-dd) antes de enviar el formulario.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line371">line 371</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line374">line 374</a>
     </li></ul></dd>
     
 
@@ -2346,7 +2349,7 @@ de la base de datos (aaaa-mm-dd) antes de enviar el formulario.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1405">line 1405</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1409">line 1409</a>
     </li></ul></dd>
     
 
@@ -2456,7 +2459,7 @@ de la base de datos (aaaa-mm-dd) antes de enviar el formulario.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2308">line 2308</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2203">line 2203</a>
     </li></ul></dd>
     
 
@@ -2611,7 +2614,7 @@ de la base de datos (aaaa-mm-dd) antes de enviar el formulario.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2357">line 2357</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2252">line 2252</a>
     </li></ul></dd>
     
 
@@ -2766,7 +2769,7 @@ de la base de datos (aaaa-mm-dd) antes de enviar el formulario.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2335">line 2335</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2230">line 2230</a>
     </li></ul></dd>
     
 
@@ -2872,7 +2875,7 @@ de la base de datos (aaaa-mm-dd) antes de enviar el formulario.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2321">line 2321</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2216">line 2216</a>
     </li></ul></dd>
     
 
@@ -3027,7 +3030,7 @@ de la base de datos (aaaa-mm-dd) antes de enviar el formulario.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2372">line 2372</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2267">line 2267</a>
     </li></ul></dd>
     
 
@@ -3228,7 +3231,7 @@ de la base de datos (aaaa-mm-dd) antes de enviar el formulario.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1391">line 1391</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1395">line 1395</a>
     </li></ul></dd>
     
 
@@ -3340,7 +3343,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line640">line 640</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line638">line 638</a>
     </li></ul></dd>
     
 
@@ -3381,165 +3384,6 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     <dd>
         
 <span class="param-type">boolean</span>
-
-
-    </dd>
-</dl>
-
-    
-
-
-
-
-
-        
-            
-
-    
-
-    
-    <h4 class="name" id="escapeHTML"><span class="type-signature"></span>escapeHTML<span class="signature">(value)</span><span class="type-signature"> &rarr; {string}</span></h4>
-    
-
-    
-
-
-
-<div class="description">
-    Escapes characters that could be interpreted as HTML.
-</div>
-
-
-
-
-
-
-
-
-
-    <h5>Parameters:</h5>
-    
-
-<table class="params">
-    <thead>
-    <tr>
-        
-        <th>Name</th>
-        
-
-        <th>Type</th>
-
-        
-
-        
-
-        <th class="last">Description</th>
-    </tr>
-    </thead>
-
-    <tbody>
-    
-
-        <tr>
-            
-                <td class="name"><code>value</code></td>
-            
-
-            <td class="type">
-            
-                
-<span class="param-type">*</span>
-
-
-            
-            </td>
-
-            
-
-            
-
-            <td class="description last">Value to escape.</td>
-        </tr>
-
-    
-    </tbody>
-</table>
-
-
-
-
-
-
-<dl class="details">
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-    <dt class="tag-source">Source:</dt>
-    <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line593">line 593</a>
-    </li></ul></dd>
-    
-
-    
-
-    
-
-    
-</dl>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<h5>Returns:</h5>
-
-        
-<div class="param-desc">
-    HTML-escaped value.
-</div>
-
-
-
-<dl>
-    <dt>
-        Type
-    </dt>
-    <dd>
-        
-<span class="param-type">string</span>
 
 
     </dd>
@@ -3658,7 +3502,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2447">line 2447</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2342">line 2342</a>
     </li></ul></dd>
     
 
@@ -3817,7 +3661,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line521">line 521</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line532">line 532</a>
     </li></ul></dd>
     
 
@@ -4022,7 +3866,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line656">line 656</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line654">line 654</a>
     </li></ul></dd>
     
 
@@ -4273,7 +4117,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1450">line 1450</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1454">line 1454</a>
     </li></ul></dd>
     
 
@@ -4336,6 +4180,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
 
 <div class="description">
     Normaliza cualquier fecha a formato latino dd/mm/yyyy. Conserva valores no reconocidos.
+Acepta ISO (aaaa-mm-dd), dd/mm/aaaa y dd.mm.aaaa.
 </div>
 
 
@@ -4379,7 +4224,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line444">line 444</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line452">line 452</a>
     </li></ul></dd>
     
 
@@ -4467,7 +4312,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1634">line 1634</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1641">line 1641</a>
     </li></ul></dd>
     
 
@@ -4573,7 +4418,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1475">line 1475</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1479">line 1479</a>
     </li></ul></dd>
     
 
@@ -4751,7 +4596,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2435">line 2435</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2330">line 2330</a>
     </li></ul></dd>
     
 
@@ -4933,7 +4778,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1092">line 1092</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1094">line 1094</a>
     </li></ul></dd>
     
 
@@ -5115,7 +4960,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line609">line 609</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line607">line 607</a>
     </li></ul></dd>
     
 
@@ -5274,7 +5119,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line621">line 621</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line619">line 619</a>
     </li></ul></dd>
     
 
@@ -5433,7 +5278,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2482">line 2482</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2378">line 2378</a>
     </li></ul></dd>
     
 
@@ -5615,7 +5460,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1804">line 1804</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1690">line 1690</a>
     </li></ul></dd>
     
 
@@ -5725,7 +5570,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line534">line 534</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line545">line 545</a>
     </li></ul></dd>
     
 
@@ -5900,7 +5745,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1816">line 1816</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1702">line 1702</a>
     </li></ul></dd>
     
 
@@ -6082,7 +5927,7 @@ foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line255">line 255</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line256">line 256</a>
     </li></ul></dd>
     
 
@@ -6261,7 +6106,7 @@ exists in the document.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line497">line 497</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line506">line 506</a>
     </li></ul></dd>
     
 
@@ -6869,7 +6714,7 @@ Other actions are sent once with the supplied form data.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line93">line 93</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line98">line 98</a>
     </li></ul></dd>
     
 
@@ -6979,7 +6824,7 @@ Other actions are sent once with the supplied form data.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line577">line 577</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line590">line 590</a>
     </li></ul></dd>
     
 
@@ -7219,161 +7064,6 @@ Other actions are sent once with the supplied form data.
     
 
     
-    <h4 class="name" id="rellenarvaloresform"><span class="type-signature"></span>rellenarvaloresform<span class="signature">(row)</span><span class="type-signature"> &rarr; {void}</span></h4>
-    
-
-    
-
-
-
-<div class="description">
-    Normalizes backend row values and fills the active form with them.
-</div>
-
-
-
-
-
-
-
-
-
-    <h5>Parameters:</h5>
-    
-
-<table class="params">
-    <thead>
-    <tr>
-        
-        <th>Name</th>
-        
-
-        <th>Type</th>
-
-        
-
-        
-
-        <th class="last">Description</th>
-    </tr>
-    </thead>
-
-    <tbody>
-    
-
-        <tr>
-            
-                <td class="name"><code>row</code></td>
-            
-
-            <td class="type">
-            
-                
-<span class="param-type">Object</span>
-
-
-            
-            </td>
-
-            
-
-            
-
-            <td class="description last">Backend record to display in the form.</td>
-        </tr>
-
-    
-    </tbody>
-</table>
-
-
-
-
-
-
-<dl class="details">
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-    <dt class="tag-source">Source:</dt>
-    <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line244">line 244</a>
-    </li></ul></dd>
-    
-
-    
-
-    
-
-    
-</dl>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<h5>Returns:</h5>
-
-        
-
-
-<dl>
-    <dt>
-        Type
-    </dt>
-    <dd>
-        
-<span class="param-type">void</span>
-
-
-    </dd>
-</dl>
-
-    
-
-
-
-
-
-        
-            
-
-    
-
-    
     <h4 class="name" id="renderDynamicRelationMatrix"><span class="type-signature">(async) </span>renderDynamicRelationMatrix<span class="signature">(searchFilters<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise.&lt;void>}</span></h4>
     
 
@@ -7497,7 +7187,7 @@ una lista de relaciones con alta y borrado.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line736">line 736</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line734">line 734</a>
     </li></ul></dd>
     
 
@@ -7744,7 +7434,7 @@ una lista de relaciones con alta y borrado.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1128">line 1128</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1132">line 1132</a>
     </li></ul></dd>
     
 
@@ -8167,7 +7857,7 @@ Muestra las relaciones existentes y un formulario para añadir una nueva.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line670">line 670</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line668">line 668</a>
     </li></ul></dd>
     
 
@@ -8414,7 +8104,7 @@ Muestra las relaciones existentes y un formulario para añadir una nueva.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1214">line 1214</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1218">line 1218</a>
     </li></ul></dd>
     
 
@@ -8661,7 +8351,7 @@ Muestra las relaciones existentes y un formulario para añadir una nueva.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1315">line 1315</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1319">line 1319</a>
     </li></ul></dd>
     
 
@@ -9062,7 +8752,7 @@ Usa las opciones cargadas (field.options), el registro Relaciones o datos anidad
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line469">line 469</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line478">line 478</a>
     </li></ul></dd>
     
 
@@ -9087,165 +8777,6 @@ Usa las opciones cargadas (field.options), el registro Relaciones o datos anidad
 
 
 
-
-
-
-
-
-        
-            
-
-    
-
-    
-    <h4 class="name" id="runValidationTests"><span class="type-signature"></span>runValidationTests<span class="signature">(testCases)</span><span class="type-signature"> &rarr; {Object}</span></h4>
-    
-
-    
-
-
-
-<div class="description">
-    Runs validation cases against a temporary form and displays the results.
-</div>
-
-
-
-
-
-
-
-
-
-    <h5>Parameters:</h5>
-    
-
-<table class="params">
-    <thead>
-    <tr>
-        
-        <th>Name</th>
-        
-
-        <th>Type</th>
-
-        
-
-        
-
-        <th class="last">Description</th>
-    </tr>
-    </thead>
-
-    <tbody>
-    
-
-        <tr>
-            
-                <td class="name"><code>testCases</code></td>
-            
-
-            <td class="type">
-            
-                
-<span class="param-type">Array.&lt;Object></span>
-
-
-            
-            </td>
-
-            
-
-            
-
-            <td class="description last">Validation cases to execute.</td>
-        </tr>
-
-    
-    </tbody>
-</table>
-
-
-
-
-
-
-<dl class="details">
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-    <dt class="tag-source">Source:</dt>
-    <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1655">line 1655</a>
-    </li></ul></dd>
-    
-
-    
-
-    
-
-    
-</dl>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<h5>Returns:</h5>
-
-        
-<div class="param-desc">
-    Test totals.
-</div>
-
-
-
-<dl>
-    <dt>
-        Type
-    </dt>
-    <dd>
-        
-<span class="param-type">Object</span>
-
-
-    </dd>
-</dl>
-
-    
 
 
 
@@ -9309,7 +8840,7 @@ Usa las opciones cargadas (field.options), el registro Relaciones o datos anidad
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line352">line 352</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line353">line 353</a>
     </li></ul></dd>
     
 
@@ -9507,7 +9038,7 @@ Usa las opciones cargadas (field.options), el registro Relaciones o datos anidad
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2135">line 2135</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2030">line 2030</a>
     </li></ul></dd>
     
 
@@ -9688,7 +9219,7 @@ Usa las opciones cargadas (field.options), el registro Relaciones o datos anidad
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1778">line 1778</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1664">line 1664</a>
     </li></ul></dd>
     
 
@@ -9823,7 +9354,7 @@ Usa las opciones cargadas (field.options), el registro Relaciones o datos anidad
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line172">line 172</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line181">line 181</a>
     </li></ul></dd>
     
 
@@ -9929,7 +9460,7 @@ Usa las opciones cargadas (field.options), el registro Relaciones o datos anidad
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line216">line 216</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line226">line 226</a>
     </li></ul></dd>
     
 
@@ -10107,7 +9638,7 @@ Usa las opciones cargadas (field.options), el registro Relaciones o datos anidad
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1624">line 1624</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1631">line 1631</a>
     </li></ul></dd>
     
 
@@ -10266,7 +9797,7 @@ Usa las opciones cargadas (field.options), el registro Relaciones o datos anidad
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2279">line 2279</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line2174">line 2174</a>
     </li></ul></dd>
     
 
@@ -10467,7 +9998,7 @@ Usa las opciones cargadas (field.options), el registro Relaciones o datos anidad
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1437">line 1437</a>
+        <a href="app_EntityHelper.js.html">app/EntityHelper.js</a>, <a href="app_EntityHelper.js.html#line1441">line 1441</a>
     </li></ul></dd>
     
 
@@ -10535,8 +10066,7 @@ Usa las opciones cargadas (field.options), el registro Relaciones o datos anidad
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AbstractEntidad.html">AbstractEntidad</a></li><li><a href="Data_Test.html">Data_Test</a></li><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="ExternalAccess.html">ExternalAccess</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Montse_aportacion.html">Montse_aportacion</a></li><li><a href="Montse_proceso.html">Montse_proceso</a></li><li><a href="Montse_ubicacion.html">Montse_ubicacion</a></li><li><a href="Montse_usuario.html">Montse_usuario</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="Validations.html">Validations</a></li><li><a href="accion.html">accion</a></li><li><a href="alumnograduacion.html">alumnograduacion</a></li><li><a href="analysis_preparation.html">analysis_preparation</a></li><li><a href="area.html">area</a></li><li><a href="articulo.html">articulo</a></li><li><a href="characteristic.html">characteristic</a></li><li><a href="dom.html">dom</a></li><li><a href="dom_fields.html">dom_fields</a></li><li><a href="dom_form.html">dom_form</a></li><li><a href="dom_table.html">dom_table</a></li><li><a href="entity_Test_Data.html">entity_Test_Data</a></li><li><a href="entity_dom_fields.html">entity_dom_fields</a></li><li><a href="entity_validations.html">entity_validations</a></li><li><a href="etiqueta.html">etiqueta</a></li><li><a href="field_entity.html">field_entity</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="programa.html">programa</a></li><li><a href="programa_area.html">programa_area</a></li><li><a href="programa_etiqueta.html">programa_etiqueta</a></li><li><a href="project.html">project</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="ubicacion.html">ubicacion</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#Relaciones">Relaciones</a></li><li><a href="global.html#accion_def_tests">accion_def_tests</a></li><li><a href="global.html#accion_pruebas">accion_pruebas</a></li><li><a href="global.html#attachSelectAutocomplete">attachSelectAutocomplete</a></li><li><a href="global.html#buscar">buscar</a></li><li><a href="global.html#cambiarLang">cambiarLang</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#colocarelemento">colocarelemento</a></li><li><a href="global.html#createInput">createInput</a></li><li><a href="global.html#data_test_data()cargalasvariablesdelficherodetestdelaentidadyejecutalaspruebasdefinidasypresentaelresultadoporpantalla">data_test_data()
-carga las variables del fichero de test de la entidad y ejecuta las pruebas definidas y presenta el resultado por pantalla</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#desdeCampo">desdeCampo</a></li><li><a href="global.html#estructura_Montse_aportacion">estructura_Montse_aportacion</a></li><li><a href="global.html#estructura_Montse_proceso">estructura_Montse_proceso</a></li><li><a href="global.html#estructura_Montse_ubicacion">estructura_Montse_ubicacion</a></li><li><a href="global.html#estructura_Montse_usuario">estructura_Montse_usuario</a></li><li><a href="global.html#estructura_accion">estructura_accion</a></li><li><a href="global.html#estructura_alumnograduacion">estructura_alumnograduacion</a></li><li><a href="global.html#estructura_analysis_preparation">estructura_analysis_preparation</a></li><li><a href="global.html#estructura_area">estructura_area</a></li><li><a href="global.html#estructura_articulo">estructura_articulo</a></li><li><a href="global.html#estructura_characteristic">estructura_characteristic</a></li><li><a href="global.html#estructura_etiqueta">estructura_etiqueta</a></li><li><a href="global.html#estructura_field_entity">estructura_field_entity</a></li><li><a href="global.html#estructura_form_entity">estructura_form_entity</a></li><li><a href="global.html#estructura_funcionalidad">estructura_funcionalidad</a></li><li><a href="global.html#estructura_funcionalidad_accion">estructura_funcionalidad_accion</a></li><li><a href="global.html#estructura_nombreentidad">estructura_nombreentidad</a></li><li><a href="global.html#estructura_persona">estructura_persona</a></li><li><a href="global.html#estructura_programa">estructura_programa</a></li><li><a href="global.html#estructura_programa_area">estructura_programa_area</a></li><li><a href="global.html#estructura_programa_etiqueta">estructura_programa_etiqueta</a></li><li><a href="global.html#estructura_project">estructura_project</a></li><li><a href="global.html#estructura_rol">estructura_rol</a></li><li><a href="global.html#estructura_rolaccionfuncionalidad">estructura_rolaccionfuncionalidad</a></li><li><a href="global.html#estructura_ubicacion">estructura_ubicacion</a></li><li><a href="global.html#estructura_usuario">estructura_usuario</a></li><li><a href="global.html#fillElementFile">fillElementFile</a></li><li><a href="global.html#fillElementValue">fillElementValue</a></li><li><a href="global.html#flexibleMatch">flexibleMatch</a></li><li><a href="global.html#fs">fs</a></li><li><a href="global.html#funcionalidad_accion_def_tests">funcionalidad_accion_def_tests</a></li><li><a href="global.html#funcionalidad_accion_pruebas">funcionalidad_accion_pruebas</a></li><li><a href="global.html#funcionalidad_def_tests">funcionalidad_def_tests</a></li><li><a href="global.html#funcionalidad_pruebas">funcionalidad_pruebas</a></li><li><a href="global.html#getCookie">getCookie</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#mostrar_error_campo">mostrar_error_campo</a></li><li><a href="global.html#normalizeStr">normalizeStr</a></li><li><a href="global.html#nuevaClaseEditor">nuevaClaseEditor</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li><li><a href="global.html#persona_def_tests">persona_def_tests</a></li><li><a href="global.html#persona_pruebas">persona_pruebas</a></li><li><a href="global.html#rol_def_tests">rol_def_tests</a></li><li><a href="global.html#rol_pruebas">rol_pruebas</a></li><li><a href="global.html#rolaccionfuncionalidad_def_tests">rolaccionfuncionalidad_def_tests</a></li><li><a href="global.html#rolaccionfuncionalidad_pruebas">rolaccionfuncionalidad_pruebas</a></li><li><a href="global.html#setCookie">setCookie</a></li><li><a href="global.html#setLang">setLang</a></li><li><a href="global.html#show_element">show_element</a></li><li><a href="global.html#switch_display_mode">switch_display_mode</a></li><li><a href="global.html#textos_EN">textos_EN</a></li><li><a href="global.html#textos_ES">textos_ES</a></li><li><a href="global.html#usuario_def_tests">usuario_def_tests</a></li><li><a href="global.html#usuario_pruebas">usuario_pruebas</a></li><li><a href="global.html#vaciarDiv">vaciarDiv</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#estructura_nombreentidad">estructura_nombreentidad</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
 </nav>
 
 <br class="clear">

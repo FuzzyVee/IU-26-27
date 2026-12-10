@@ -1,20 +1,9 @@
 /**
- * `area` — clase dinámica ET3 para el backend JRIARQ real.
+ * `area` — Área: agrupación simple con identificador y nombre.
  *
- * Origen comprobado en `JRIARQ-main/JRIBack`:
- *   app/area/area_CONTROLLER.php
- *   app/area/area_SERVICE.php   (`listaAtributos`, `notnull`, `crearModelOne('area')`)
- *   app/area/area_MODEL.php     (`tabla=area`, `clave=id_area`, `autoincrement=id_area`)
- *   bd/ARQJRI.sql               (`id_area`, `nombre_area`)
- *
- * Backend `appServiceBase`, `FormData`, `form_iu`, `controlador=area`.
- * Acciones: `ADD`, `EDIT`, `DELETE`, `SEARCH`, `SHOWCURRENT`, `CREATEFORMAL` sólo UI;
- * backend persistente real: `ADD`, `EDIT`, `DELETE`, `SEARCH`, `SEARCH_BY`.
- *
- * Follows `entidad_estructura.js`: información en `fields` (html/db/rules) +
- * columnas; toda la gestión se hereda de `General_Entity_Class`.
+ * Solo declara su esquema; formularios, validaciones, tabla y acciones se
+ * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_area = {
     "entity": "area",
     "attributes": {

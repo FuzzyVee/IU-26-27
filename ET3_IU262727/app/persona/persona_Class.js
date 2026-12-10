@@ -4,6 +4,7 @@
  * Solo declara su esquema; hereda todo de General_Entity_Class.
  * Añade validaciones personalizadas `personalize_*` (activadas por flag `personalized`):
  * DNI (mod 23), fecha real, teléfono, email.
+ * @memberof persona
  */
 
 const estructura_persona = {
@@ -522,7 +523,7 @@ persona.prototype.personalize_fechaNacimiento_persona = function() {
     if (!input || !input.value) return true;
 
     const fecha = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(input.value);
-    if (!fecha) return 'fechaNacimiento_persona_valid_ko';
+    if (!fecha) return 'fechaNacimiento_persona_personalized_ko';
 
     const dia = Number(fecha[1]);
     const mes = Number(fecha[2]);
@@ -533,7 +534,7 @@ persona.prototype.personalize_fechaNacimiento_persona = function() {
         fechaNacimiento.getMonth() === mes - 1 &&
         fechaNacimiento.getDate() === dia
         ? true
-        : 'fechaNacimiento_persona_valid_ko';
+        : 'fechaNacimiento_persona_personalized_ko';
 };
 
 /**
@@ -557,34 +558,6 @@ persona.prototype.personalize_dni = function() {
 
     if (valor.charAt(8) !== letraCalculada) {
         return 'dni_personalized_ko';
-    }
-
-    return true;
-};
-
-persona.prototype.personalize_fechaNacimiento_persona = function() {
-    const input = document.getElementById('fechaNacimiento_persona');
-    if (!input || !input.value) return true;
-
-    let month = parseInt(input.value.substring(3, 5));
-    let day = parseInt(input.value.substring(0, 2));
-
-    if (
-        (month ==  1 && day > 31) ||
-        (month ==  2 && day > 28) ||
-        (month ==  3 && day > 31) ||
-        (month ==  4 && day > 30) ||
-        (month ==  5 && day > 31) ||
-        (month ==  6 && day > 30) ||
-        (month ==  7 && day > 31) ||
-        (month ==  8 && day > 31) ||
-        (month ==  9 && day > 30) ||
-        (month == 10 && day > 31) ||
-        (month == 11 && day > 30) ||
-        (month == 12 && day > 31) ||
-        (month > 12)
-    ) {
-        return 'fechaNacimiento_persona_personalized_ko';
     }
 
     return true;

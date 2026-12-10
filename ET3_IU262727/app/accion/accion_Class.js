@@ -3,6 +3,7 @@
  * Solo declara su esquema; hereda todo de General_Entity_Class (AbstractEntidad + EntityHelper):
  * validaciones por campo/acción (incl. `personalized` por flag), submit, formularios, tabla.
  * No hace falta reescribir lo que extiende.
+ * @memberof accion
  */
 
 const estructura_accion = {
@@ -176,6 +177,7 @@ const estructura_accion = {
  * acciones se heredan de `General_Entity_Class` + `EntityHelper`.
  * @class
  * @extends General_Entity_Class
+ * @ignore
  */
 
 class accion extends General_Entity_Class {

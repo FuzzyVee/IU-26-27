@@ -1,17 +1,9 @@
 /**
- * `Montse_aportacion` — clase ET3 declarativa para el backend JRIARQ.
- *
- * Origen en `JRIARQ-main/JRIARQ-main/JRIBack`:
- *   app/Montse_aportacion/Montse_aportacion_CONTROLLER.php
- *   app/Montse_aportacion/Montse_aportacion_SERVICE.php
- *   app/Montse_aportacion/Montse_aportacion_MODEL.php
- *
- * Aportaciones asociadas a un proceso y a una ubicación.
+ * `Montse_aportacion` — Aportaciones asociadas a un proceso y a una ubicación.
  *
  * Solo declara su esquema; formularios, validaciones, tabla y acciones se
  * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_Montse_aportacion = {
     "entity": "Montse_aportacion",
     "attributes": {

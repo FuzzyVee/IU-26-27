@@ -1,8 +1,9 @@
 /**
- * Acceso HTTP al backend JRIARQ.
+ * Acceso HTTP al backend.
  *
  * Envía peticiones POST con `FormData` (controlador + acción) al `index.php`
  * del backend y devuelve la respuesta JSON.
+ * @ignore
  */
 class ExternalAccess{
 
@@ -30,6 +31,7 @@ class ExternalAccess{
             datos = new FormData(formulario);
         }
     
+        // El backend identifica la entidad por controlador y la operación por action.
         datos.append('controlador', controlador);
         datos.append('action', action);
     
@@ -45,6 +47,7 @@ class ExternalAccess{
                 type :"POST",
                 url : "http://193.147.87.202/ET2/index.php",
                 data : datos,
+                // FormData se envía sin transformar (también puede llevar ficheros).
                 processData : false,
                 contentType : false,
             })

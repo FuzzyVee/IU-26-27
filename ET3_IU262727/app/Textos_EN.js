@@ -2,6 +2,7 @@
  * Diccionario de textos en inglés.
  * Cada clave es el código usado como clase HTML o como código de error.
  * @type {Object<string, string>}
+ * @ignore
  */
 var textos_EN = {
 	// textos titulos generales

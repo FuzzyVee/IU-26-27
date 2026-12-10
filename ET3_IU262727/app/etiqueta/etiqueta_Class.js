@@ -1,17 +1,9 @@
 /**
- * `etiqueta` — clase dinámica ET3 para el backend JRIARQ real.
+ * `etiqueta` — Etiqueta: agrupación simple con identificador y nombre.
  *
- * Origen comprobado en `JRIARQ-main/JRIBack`:
- *   app/etiqueta/etiqueta_CONTROLLER.php
- *   app/etiqueta/etiqueta_SERVICE.php   (`listaAtributos`, `notnull`, `crearModelOne('etiqueta')`)
- *   app/etiqueta/etiqueta_MODEL.php     (`tabla=etiqueta`, `clave=id_etiqueta`, `autoincrement=id_etiqueta`)
- *   bd/ARQJRI.sql                       (`id_etiqueta`, `nombre_etiqueta`)
- *
- * Backend `appServiceBase`, `FormData`, `form_iu`, `controlador=etiqueta`.
- * Acciones persistentes reales: `ADD`, `EDIT`, `DELETE`, `SEARCH`, `SEARCH_BY`.
- * Follows `entidad_estructura.js` + `General_Entity_Class`.
+ * Solo declara su esquema; formularios, validaciones, tabla y acciones se
+ * heredan de `General_Entity_Class` + `EntityHelper`.
  */
-
 const estructura_etiqueta = {
     "entity": "etiqueta",
     "attributes": {

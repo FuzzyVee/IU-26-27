@@ -9,6 +9,9 @@
  *  - `crearTablaDatos`, formateo `dd/mm/yyyy`, resolución de claves foráneas (`Relaciones`),
  *  - SEARCH/ADD/EDIT/DELETE, idiomas, etc.
  * Las validaciones propias se activan con la flag `personalized` de la estructura (no por nombre).
+ *
+ * Flujo típico: la entidad se construye -> el helper prepara dom, validaciones y
+ * métodos -> SEARCH pide datos al backend -> se pinta la tabla o la matriz.
  */
 class EntityHelper {
     /**
@@ -35,6 +38,8 @@ class EntityHelper {
                 .map((field) => field.name);
         }
 
+        // El helper completa lo que la entidad no haya definido y conecta las
+        // utilidades que usan todos los formularios.
         entidad.dom = new entity_dom_fields();
 
         
@@ -54,6 +59,8 @@ class EntityHelper {
      * @returns {void}
      */
     bindEntityMethods() {
+        // Se copian en la entidad para que el HTML generado pueda llamarlas
+        // como `entidad.createForm_ADD()`.
         [
             'manual_form_creation',
             'mostrar_error_campo',
@@ -70,9 +77,7 @@ class EntityHelper {
             'createForm_DELETE',
             'createForm_SHOWCURRENT',
             'cambiarmostrarespecial',
-            'actualizarEnlaceFotoFormulario',
-            'runValidationTests',
-            'rellenarvaloresform'
+            'actualizarEnlaceFotoFormulario'
         ].forEach((methodName) => {
             this.entidad[methodName] = (...args) => this[methodName](...args);
         });
@@ -104,6 +109,8 @@ class EntityHelper {
                 return await request(datosextra);
             }
 
+            // El backend devuelve como máximo `filaspagina` filas por petición.
+            // Se piden páginas de 100 hasta que una venga incompleta.
             const pageSize = 100;
             const rows = [];
             let response;
@@ -152,6 +159,8 @@ class EntityHelper {
     convertirFechasParaBackend(formulario) {
         if (!formulario || this.entidad.nombreentidad === 'persona') return () => {};
 
+        // El calendario trabaja en dd/mm/aaaa, pero la base de datos espera
+        // aaaa-mm-dd. Se cambia temporalmente y se restaura al terminar.
         const cambios = [];
         (this.entidad.fields || []).filter((field) => field.datePicker).forEach((field) => {
             const input = document.getElementById(field.name);
@@ -170,6 +179,7 @@ class EntityHelper {
      * @returns {void}
      */
     setupEnterKeyListener() {
+        // Un único listener global: no hace falta registrar uno por entidad.
         if (EntityHelper.enterListenerRegistered) return;
         EntityHelper.enterListenerRegistered = true;
     
@@ -214,6 +224,7 @@ class EntityHelper {
      * @returns {void}
      */
     setupEscKeyListener() {
+        // Escape cierra el formulario y el modal de error, como en un diálogo.
         // Evita registrar múltiples listeners si se instancian varias entidades
         if (EntityHelper.escapeListenerRegistered) return;
         EntityHelper.escapeListenerRegistered = true;
@@ -234,16 +245,6 @@ class EntityHelper {
 
             }
         });
-    }
-
-    /**
-     * Normalizes backend row values and fills the active form with them.
-     * @param {Object} row Backend record to display in the form.
-     * @returns {void}
-     */
-    rellenarvaloresform(row) {
-        const cleanRow = this.cleanRowData(row);
-        this.entidad.dom.rellenarvaloresform(cleanRow);
     }
 
     /**
@@ -350,6 +351,8 @@ class EntityHelper {
      * @returns {void}
      */
     sanitizeFormInputs() {
+        // El backend no debería recibir saltos de línea ni espacios sobrantes en
+        // campos de texto; se limpian antes de enviar.
         const form = document.getElementById('form_iu');
         if (!form) return;
     
@@ -371,6 +374,8 @@ class EntityHelper {
     crearTablaDatos(datos, mostrarespecial) {
         if (!datos || datos.length === 0) return;
     
+        // Se trabaja sobre copias para no modificar las filas originales que se
+        // pasan a los formularios de EDIT/DELETE/SHOWCURRENT.
         const misdatos = datos.map((row) => ({ ...row }));
     
         // --- Formateo de celdas: fecha en formato latino + resolución de claves foráneas (nombre) ---
@@ -391,7 +396,8 @@ class EntityHelper {
             }
         }
     
-        // Una entidad puede limitar sus acciones de fila (p. ej. tablas de solo lectura).
+        // Cada fila lleva sus botones de acción. Las entidades de solo lectura
+        // pueden limitarlos con `accionesPermitidas`.
         const accionesPermitidas = this.entidad.accionesPermitidas || ['EDIT', 'DELETE', 'SHOWCURRENT'];
         for (var i = 0; i < misdatos.length; i++) {
             if (accionesPermitidas.includes('EDIT')) {
@@ -405,6 +411,7 @@ class EntityHelper {
             }
         }
     
+        // Fotos/ficheros se sustituyen por una vista previa (o un enlace).
         if (mostrarespecial && mostrarespecial.length > 0) {
             for (var i = 0; i < misdatos.length; i++) {
                 for (var clave in misdatos[i]) {
@@ -440,6 +447,7 @@ class EntityHelper {
 
     /**
      * Normaliza cualquier fecha a formato latino dd/mm/yyyy. Conserva valores no reconocidos.
+     * Acepta ISO (aaaa-mm-dd), dd/mm/aaaa y dd.mm.aaaa.
      */
     formatearFechaLatina(valor) {
         if (valor === null || valor === undefined) return valor;
@@ -466,6 +474,7 @@ class EntityHelper {
      * Resuelve una clave foránea a su etiqueta visible (nombre), no a la clave cruda.
      * Usa las opciones cargadas (field.options), el registro Relaciones o datos anidados.
      */
+    // Orden de resolución: opciones ya cargadas -> registro de relaciones -> valor crudo.
     resolverEtiquetaFK(campo, valor) {
         if (valor === null || valor === undefined || valor === '') return valor;
         if (typeof valor === 'object') return valor; // normalizeRowData ya lo aplanó; no tocar
@@ -495,6 +504,8 @@ class EntityHelper {
      * @returns {void}
      */
     mostrarocultarcolumnas(columnasamostrar, atributos) {
+        // Se comprueba cada celda en el DOM porque puede haber columnas que no
+        // se hayan llegado a pintar.
         const table = document.querySelector('#IU_manage_table table');
         if (!table) return;
 
@@ -532,6 +543,8 @@ class EntityHelper {
      * @returns {Promise<void>}
      */
     async loadForeignKeyOptions() {
+        // Por cada FK se piden las filas de la entidad destino y se construyen
+        // opciones {value,label}; así los formularios muestran nombres, no IDs.
         const foreignKeyFields = (this.entidad.fields || []).filter((field) => field.isFK);
         await Promise.all(foreignKeyFields.map(async (field) => {
             const referenceEntity = field.referenceEntity || field.name.replace(/^id_/, '');
@@ -583,21 +596,6 @@ class EntityHelper {
             this.entidad.dom.abrirModalError(error.message || 'No se pudieron cargar las opciones relacionadas.');
             return false;
         }
-    }
-
-    /**
-     * Escapes characters that could be interpreted as HTML.
-     * @param {*} value Value to escape.
-     * @returns {string} HTML-escaped value.
-     */
-    escapeHTML(value) {
-        return String(value).replace(/[&<>"']/g, (character) => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#39;'
-        })[character]);
     }
 
     /**
@@ -744,6 +742,7 @@ class EntityHelper {
         status.textContent = this.getRelationLabel('loading', 'Cargando relaciones...');
         tableContainer.appendChild(status);
 
+        // Cada FK es una dimensión: se cargan sus entidades para mostrar nombres.
         const relationFields = (this.entidad.fields || []).filter((field) => field.isFK);
         const rowsByField = {};
         await Promise.all(relationFields.map(async (field) => {
@@ -759,6 +758,7 @@ class EntityHelper {
             'Marca las casillas para crear o eliminar las relaciones de esta tabla.');
         tableContainer.appendChild(heading);
 
+        // Con dos claves se dibuja una matriz; con más, una lista de relaciones.
         if (relationFields.length === 2) {
             this.renderTwoKeyRelationMatrix(
                 tableContainer,
@@ -1023,6 +1023,8 @@ class EntityHelper {
      * @returns {Object|Array<*>} Record with nested values converted to strings.
      */
     normalizeRowData(row) {
+        // El backend puede devolver objetos anidados (por ejemplo una FK); se
+        // convierten a un valor simple para formularios y tablas.
         if (!row || typeof row !== 'object') return row;
         const clean = Array.isArray(row) ? [] : {};
 
@@ -1090,6 +1092,8 @@ class EntityHelper {
      * @returns {*} Matching field value, or undefined when it is absent.
      */
     getRecordValue(record, fieldName) {
+        // Los nombres pueden variar (id_rol / idRol): se comparan sin guiones ni
+        // mayúsculas para que ambos formatos se reconozcan.
         if (!record || typeof record !== 'object') return undefined;
         // Ignore underscores and punctuation so "id_rol" can also match "idRol".
         const normalizedFieldName = fieldName.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -1479,6 +1483,8 @@ class EntityHelper {
                 const rules = field.rules ? field.rules[action] : null;
                 const errorCode = (rule) => (rules && rules.ruleErrors && rules.ruleErrors[rule]) || null;
 
+                // Orden de comprobación: obligatorio/FK -> tamaño -> formato ->
+                // fichero -> validación personalizada de la entidad.
                 this.entidad[methodName] = () => {
                     const input = document.getElementById(field.name);
                     
@@ -1588,6 +1594,7 @@ class EntityHelper {
                     // 'personalized' (no se comprueba por nombre). La flag puede ser:
                     //   - un string con el nombre del método en la clase de entidad
                     //   - true -> usa el método por defecto personalize_<campo>
+                    // Si el método devuelve false se usa el código declarado en la estructura.
                     const personalizedFlag = rules ? rules.personalized : null;
                     const customFnName = (typeof personalizedFlag === 'string')
                         ? personalizedFlag
@@ -1648,127 +1655,6 @@ class EntityHelper {
     }
 
     /**
-     * Runs validation cases against a temporary form and displays the results.
-     * @param {Array<Object>} testCases Validation cases to execute.
-     * @returns {{passed: number, failed: number, total: number}} Test totals.
-     */
-    runValidationTests(testCases) {
-        const resultsContainer = document.getElementById('IU_Test_result_nofile');
-        if (!resultsContainer) throw new Error('No se encontró el contenedor de resultados de tests.');
-        if (!Array.isArray(testCases) || testCases.length === 0) {
-            throw new Error(`No hay tests de validación definidos para ${this.entidad.nombreentidad}.`);
-        }
-
-        let fixture = document.getElementById('validation-test-fixture');
-        if (!fixture) {
-            fixture = document.createElement('div');
-            fixture.id = 'validation-test-fixture';
-            fixture.hidden = true;
-            document.body.appendChild(fixture);
-        }
-        // The form must be in the document so browser inputs behave like real form controls.
-        document.body.prepend(fixture);
-
-        const table = document.createElement('table');
-        table.id = 'tablaresultadostest';
-        const header = table.createTHead().insertRow();
-        [
-            this.getTestLabel('test_number', 'Test'),
-            this.getTestLabel('test_field', 'Campo'),
-            this.getTestLabel('test_action', 'Acción'),
-            this.getTestLabel('test_value', 'Valor'),
-            this.getTestLabel('test_expected', 'Esperado'),
-            this.getTestLabel('test_actual', 'Obtenido'),
-            this.getTestLabel('test_status', 'Resultado')
-        ].forEach((label) => {
-            const cell = document.createElement('th');
-            cell.textContent = label;
-            header.appendChild(cell);
-        });
-
-        const body = table.createTBody();
-        let passed = 0;
-
-        testCases.forEach((testCase) => {
-            const [entityName, fieldName, definitionNumber, testNumber, action, testValues, expected] = testCase;
-            let actual = this.getTestLabel('test_method_missing', 'MÉTODO NO ENCONTRADO');
-            let errorMessage = '';
-
-            try {
-                // Rebuild the fixture per case so values/errors from the previous test cannot leak.
-                fixture.innerHTML = this.manual_form_creation(action);
-                const form = fixture.querySelector('form');
-                if (!form) throw new Error(`No se pudo crear el formulario para ${action}.`);
-                const getField = (name) => form &&
-                    Array.from(form.elements).find((element) => element.name === name);
-                const target = getField(fieldName);
-                if (!target) throw new Error(`No se encontró el campo ${fieldName} en el formulario ${action}.`);
-                const submitButton = document.createElement('button');
-                submitButton.id = 'submit_button';
-                submitButton.type = 'button';
-                form.appendChild(submitButton);
-
-                if (target.type === 'file') {
-                    this.setTestFile(target, testValues && testValues[fieldName]);
-                } else {
-                    Object.entries(testValues || {}).forEach(([name, value]) => {
-                        const input = getField(name);
-                        if (!input) return;
-                        const stringValue = value === undefined || value === null ? '' : String(value);
-                        if (input.tagName === 'SELECT' &&
-                            !Array.from(input.options).some((option) => option.value === stringValue)) {
-                            const option = document.createElement('option');
-                            option.value = stringValue;
-                            option.textContent = stringValue;
-                            input.appendChild(option);
-                        }
-                        input.value = stringValue;
-                    });
-                }
-
-                const methodName = `${action}_${fieldName}_validation`;
-                if (typeof this.entidad[methodName] === 'function') {
-                    actual = this.entidad[methodName]();
-                }
-            } catch (error) {
-                actual = `ERROR: ${error.message}`;
-                errorMessage = error.message;
-            }
-
-            const isPassed = !errorMessage && JSON.stringify(actual) === JSON.stringify(expected);
-            if (isPassed) passed += 1;
-
-            const row = body.insertRow();
-            [
-                `${testNumber} (${definitionNumber})`,
-                `${entityName}.${fieldName}`,
-                action,
-                JSON.stringify(testValues),
-                JSON.stringify(expected),
-                JSON.stringify(actual),
-                isPassed
-                    ? this.getTestLabel('test_passed', 'CORRECTO')
-                    : `${this.getTestLabel('test_failed', 'FALLIDO')}${errorMessage ? `: ${errorMessage}` : ''}`
-            ].forEach((value, index) => {
-                const cell = row.insertCell();
-                cell.textContent = value === undefined ? '' : String(value);
-                if (index === 6) cell.className = isPassed ? 'test-passed' : 'test-failed';
-            });
-        });
-
-        const summary = document.createElement('p');
-        summary.className = 'test-results-summary';
-        summary.textContent = this.getTestLabel('test_summary', 'Tests completados') +
-            `: ${passed}/${testCases.length}`;
-        resultsContainer.replaceChildren(summary, table);
-        fixture.replaceChildren();
-        // The App's DOM helper moves this results table into its separate browser window.
-        this.entidad.dom.mostrarVentanaResultadosTests(resultsContainer);
-
-        return { passed, failed: testCases.length - passed, total: testCases.length };
-    }
-
-    /**
      * Assigns a synthetic file to an input for validation tests.
      * @param {HTMLInputElement} input File input to populate.
      * @param {string|null} fileName File name to use, or null to clear the input.
@@ -1817,6 +1703,8 @@ class EntityHelper {
         let html = `<form id="form_iu" action="" method="POST" enctype="multipart/form-data" class="formulario">\n`;
     
         (this.entidad.fields || []).forEach((f) => {
+            // Un campo con contrapartida `nuevo_<campo>` se muestra como vista
+            // previa + input de subida, no como texto editable.
             const hasReplacementUpload = f.type !== 'file' &&
                 (this.entidad.fields || []).some((field) =>
                     field.type === 'file' && field.name === `nuevo_${f.name}`);
@@ -1841,7 +1729,8 @@ class EntityHelper {
                 (accion === 'EDIT' && (esClaveEspecial || hasReplacementUpload));
             const readonlyAttr = debeSerReadonly ? ' readonly class="campo-solo-lectura"' : '';
     
-            // For an auto-numbered primary key, suggest the next value from the rows already loaded.
+            // Para una PK numérica se sugiere el siguiente id libre usando las
+            // filas ya cargadas (el backend puede recalcularlo si hay concurrencia).
             if (accion === 'ADD' && f.isPK && f.name.startsWith('id_')) {
                 let siguienteId = 1;
                 if (this.entidad.datos && Array.isArray(this.entidad.datos) && this.entidad.datos.length > 0) {
@@ -1878,6 +1767,8 @@ class EntityHelper {
                     : '';
                 html += `  <textarea id="${f.name}" name="${f.name}"${rowsAttr}${colsAttr}${readonlyAttr}>${defaultText}</textarea>\n`;
             } else if (f.datePicker) {
+                // Fecha: input de texto + calendario propio, para no depender del
+                // formato nativo de cada navegador.
                 html += `  <span class="date-picker-control">
                     <input type="text" id="${f.name}" name="${f.name}" data-date-picker="true"${readonlyAttr}>
                     ${debeSerReadonly ? '' : `<span class="date-picker-toggle" role="button" tabindex="0" aria-label="Abrir calendario" aria-expanded="false" aria-controls="calendar_${f.name}">&#128197;</span>`}
@@ -1904,6 +1795,8 @@ class EntityHelper {
      * @throws {Error} If the form container or generated form is missing.
      */
     baseCreateForm(action) {
+        // El modal es único y se reutiliza para todas las acciones; el
+        // formulario anterior se reemplaza entero.
         const modal = document.getElementById('Div_IU_form');
         if (modal && modal.closest && modal.closest('form')) {
             document.body.appendChild(modal);
@@ -1940,6 +1833,8 @@ class EntityHelper {
     }
 
     initializeDatePickers(form) {
+        // El calendario se construye al abrir el formulario y se coloca junto al
+        // icono, evitando que se salga de la ventana.
         form.querySelectorAll('[data-date-picker="true"]').forEach((input) => {
             const wrapper = input.closest('.date-picker-control');
             const toggle = wrapper && wrapper.querySelector('.date-picker-toggle');
@@ -2214,7 +2109,7 @@ class EntityHelper {
     async SEARCH(clearFilter = false) {
         const formElem = document.getElementById('form_iu');
     
-        // A successful ADD/EDIT/DELETE can request a clean, unfiltered reload.
+        // Un ADD/EDIT/DELETE correcto puede pedir una recarga limpia y sin filtros.
         if (clearFilter && formElem) {
             formElem.reset();
             // Also clear inner HTML to avoid leftover input values
@@ -2461,6 +2356,7 @@ class EntityHelper {
      * @returns {string} Safe preview markup, or the unchanged value for non-file fields.
      */
     cambiarmostrarespecial(attribute, value) {
+        // Solo las columnas de foto/fichero se transforman; el resto se deja igual.
         if (!value) return '';
         if (!attribute.includes('foto') && !attribute.includes('file')) return value;
 
