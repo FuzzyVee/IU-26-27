@@ -28,18 +28,22 @@ class dom_form extends dom{
         	let campos = document.forms[idform].elements;
         	//recorrer todos los campos
         	for (let i=0;i<campos.length;i++) {
+			// Los miembros de un grupo radio/checkbox no tienen id propio:
+			// su validacion vive en el campo espejo oculto.
+			const elemento = document.getElementById(campos[i].id);
+			if (!elemento) continue;
 			// onblur para campos de texto; onchange para selects y ficheros.
-			if ((document.getElementById(campos[i].id).tagName == 'INPUT') && 
-				(document.getElementById(campos[i].id).type !== 'file')){
+			if ((elemento.tagName == 'INPUT') && 
+				(elemento.type !== 'file')){
 		                evento = 'onblur';
 			}
 			else{
 				evento = 'onchange';
 			}
 			
-			if (document.getElementById(campos[i].id).type == 'submit'){}
+			if (elemento.type == 'submit'){}
 			else{
-				document.getElementById(campos[i].id).setAttribute (evento,'entidad.'+accion+'_'+campos[i].id+'_validation'+'();');
+				elemento.setAttribute (evento,'entidad.'+accion+'_'+campos[i].id+'_validation'+'();');
 			}		        
 		}
 	}
@@ -56,15 +60,17 @@ class dom_form extends dom{
         	let campos = document.forms['form_iu'].elements;
         	//recorrer todos los campos
         	for (let i=0;i<campos.length;i++) {
-				switch (document.getElementById(campos[i].id).type){
+				const elemento = document.getElementById(campos[i].id);
+				if (!elemento) continue; // miembros de grupos radio/checkbox
+				switch (elemento.type){
 					case 'file':
 						break;
 					case 'submit':
 						break;
 					case 'textarea':
-						document.getElementById(campos[i].id).innerHTML = parametros[campos[i].id];
+						elemento.innerHTML = parametros[campos[i].id];
 					default:
-						document.getElementById(campos[i].id).value = parametros[campos[i].id];
+						elemento.value = parametros[campos[i].id];
 				}
         	}
 
@@ -85,7 +91,9 @@ class dom_form extends dom{
 		let campos = document.forms[idform].elements;
         //recorrer todos los campos
         for (let i=0;i<campos.length;i++) {
-			document.getElementById(campos[i].id).setAttribute('readonly',true);
+			const elemento = document.getElementById(campos[i].id);
+			if (!elemento) continue; // miembros de grupos radio/checkbox
+			elemento.setAttribute('readonly',true);
 		}
 	}
 }

@@ -71,6 +71,7 @@ class EntityHelper {
             'EDIT',
             'DELETE',
             'crearTablaDatos',
+            'CreateForm',
             'createForm_ADD',
             'createForm_SEARCH',
             'createForm_EDIT',
@@ -1595,12 +1596,14 @@ class EntityHelper {
                     //   - un string con el nombre del método en la clase de entidad
                     //   - true -> usa el método por defecto personalize_<campo>
                     // Si el método devuelve false se usa el código declarado en la estructura.
+                    // Se aplica en TODAS las acciones, SEARCH incluida (el método decide
+                    // si un valor vacío es válido en búsqueda).
                     const personalizedFlag = rules ? rules.personalized : null;
                     const customFnName = (typeof personalizedFlag === 'string')
                         ? personalizedFlag
                         : `personalize_${field.name}`;
                     
-                    if (action !== 'SEARCH' && personalizedFlag && typeof this.entidad[customFnName] === 'function') {
+                    if (personalizedFlag && typeof this.entidad[customFnName] === 'function') {
                         const resultado = this.entidad[customFnName]();
                     
                         // Si devuelve algo distinto de true (un string de error o false)
@@ -1632,6 +1635,52 @@ class EntityHelper {
         const errorId = customCode || `${fieldName}_${ruleName}_ko`;
         this.entidad.dom.mostrar_error_campo(fieldName, errorId);
         return errorId;
+    }
+
+    /**
+     * Sincroniza el espejo oculto de un grupo radio/checkbox y lanza su validación.
+     * @param {string} nombre Nombre del campo.
+     * @param {string} [accion] Acción activa del formulario (ADD, EDIT, SEARCH).
+     * @returns {void}
+     */
+    sincronizarGrupoCampo(nombre, accion) {
+        const espejo = document.getElementById(nombre);
+        if (!espejo) return;
+        const marcados = Array.from(document.querySelectorAll(`[data-grupo="${nombre}"]:checked`));
+        espejo.value = marcados.map((m) => m.value).join(',');
+        if (accion) {
+            const validacion = this.entidad[`${accion}_${nombre}_validation`];
+            if (typeof validacion === 'function') validacion();
+        }
+    }
+
+    /**
+     * Marca los grupos radio/checkbox a partir del valor del espejo oculto
+     * (útil al rellenar formularios EDIT, DELETE y SHOWCURRENT).
+     * @returns {void}
+     */
+    sincronizarGruposFormulario() {
+        (this.entidad.fields || []).forEach((field) => {
+            if (field.type !== 'radio' && field.type !== 'checkbox') return;
+            const espejo = document.getElementById(field.name);
+            if (!espejo) return;
+            const valores = String(espejo.value === null || espejo.value === undefined ? '' : espejo.value)
+                .split(',')
+                .filter((valor) => valor !== '');
+            document.querySelectorAll(`[data-grupo="${field.name}"]`).forEach((input) => {
+                input.checked = valores.includes(input.value);
+            });
+        });
+    }
+
+    /**
+     * Deshabilita los grupos radio/checkbox en formularios de solo lectura.
+     * @returns {void}
+     */
+    bloquearGruposFormulario() {
+        document.querySelectorAll('[data-grupo]').forEach((input) => {
+            input.disabled = true;
+        });
     }
 
     /**
@@ -1766,6 +1815,27 @@ class EntityHelper {
                     ? this.escapeHtml(f.defaultValue)
                     : '';
                 html += `  <textarea id="${f.name}" name="${f.name}"${rowsAttr}${colsAttr}${readonlyAttr}>${defaultText}</textarea>\n`;
+            } else if (f.type === 'radio' || f.type === 'checkbox') {
+                // Grupo de opciones (simple o multiple). El motor sigue leyendo
+                // el campo espejo oculto con id = nombre del campo.
+                const opciones = Array.isArray(f.options) && f.options.length > 0 ? f.options : [''];
+                const esMultiple = f.type === 'checkbox' && f.multiple === true;
+                const valorInicial = accion === 'ADD' && f.defaultValue !== undefined
+                    ? String(f.defaultValue) : '';
+                const nombreHtml = esMultiple ? `${f.name}[]` : f.name;
+                html += `  <input type="hidden" id="${f.name}" value="${this.escapeHtml(valorInicial)}">\n`;
+                html += `  <span class="grupo-opciones grupo-${f.type}" data-grupo-opciones="${f.name}">\n`;
+                opciones.forEach((opt) => {
+                    const val = (typeof opt === 'object') ? opt.value : opt;
+                    const lbl = (typeof opt === 'object') ? opt.label : opt;
+                    const marcado = valorInicial !== '' && String(val) === valorInicial ? ' checked' : '';
+                    const valor = String(val);
+                    html += `    <label><input type="${f.type}" name="${nombreHtml}"` +
+                        ` value="${this.escapeHtml(valor)}" data-grupo="${f.name}"${marcado}` +
+                        ` onchange="entidad.helper.sincronizarGrupoCampo('${f.name}', '${accion}');">` +
+                        ` ${this.escapeHtml(String(lbl))}</label>\n`;
+                });
+                html += `  </span>\n`;
             } else if (f.datePicker) {
                 // Fecha: input de texto + calendario propio, para no depender del
                 // formato nativo de cada navegador.
@@ -2009,6 +2079,26 @@ class EntityHelper {
     }
 
     /**
+     * Crea el formulario de la acción indicada (punto de entrada único).
+     * @param {string} action Acción a realizar: ADD, EDIT, SEARCH, DELETE o SHOWCURRENT.
+     * @param {Object|null} [datos=null] Fila de datos para las acciones que la necesitan.
+     * @returns {void}
+     */
+    CreateForm(action, datos = null) {
+        const accion = String(action || 'ADD').toUpperCase();
+        const generador = this[`createForm_${accion}`];
+        if (typeof generador !== 'function') {
+            this.CreateFormal(accion);
+            return;
+        }
+        if (['EDIT', 'DELETE', 'SHOWCURRENT'].includes(accion)) {
+            generador.call(this, datos);
+        } else {
+            generador.call(this);
+        }
+    }
+
+    /**
      * CreateFormal: crea formalmente el formulario para la acción indicada,
      * conecta las validaciones de campo y del submit.
      * @param {string} action Acción a realizar (ADD, EDIT, SEARCH).
@@ -2232,6 +2322,7 @@ class EntityHelper {
         this.baseCreateForm('EDIT');
         this.setFormAttributes('EDIT', `EDIT_submit_${entity.nombreentidad}`);
         entity.dom.rellenarvaloresform(row);
+        this.sincronizarGruposFormulario();
         this.actualizarEnlaceFotoFormulario(row);
 
         (entity.fields || []).forEach((field) => {
@@ -2254,8 +2345,10 @@ class EntityHelper {
         this.baseCreateForm('DELETE');
         this.setFormAttributes('DELETE');
         entity.dom.rellenarvaloresform(row);
+        this.sincronizarGruposFormulario();
         this.actualizarEnlaceFotoFormulario(row);
         entity.dom.colocartodosreadonly('form_iu');
+        this.bloquearGruposFormulario();
         this.appendFormActions('DELETE');
     }
 
@@ -2268,8 +2361,10 @@ class EntityHelper {
         const entity = this.entidad;
         this.baseCreateForm('SHOWCURRENT');
         entity.dom.rellenarvaloresform(row);
+        this.sincronizarGruposFormulario();
         this.actualizarEnlaceFotoFormulario(row);
         entity.dom.colocartodosreadonly('form_iu');
+        this.bloquearGruposFormulario();
 
         const form = document.getElementById('form_iu');
         if (form) this.appendFormActions('SHOWCURRENT');

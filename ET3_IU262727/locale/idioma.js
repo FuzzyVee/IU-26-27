@@ -1,4 +1,40 @@
 /**
+ * Normaliza un diccionario de textos aceptando claves con sufijo de idioma.
+ *
+ * Convención del enunciado: un código de error puede declararse como
+ * `codigo-ES` o `codigo-EN`. Para el idioma activo se registra también la
+ * clave base (`codigo`) y la variante con sufijo, de modo que cualquier
+ * búsqueda existente sigue funcionando.
+ *
+ * @param {Object<string, string>} textos Diccionario original.
+ * @param {string} lang Idioma activo ('ES' o 'EN').
+ * @returns {Object<string, string>} Diccionario normalizado.
+ * @ignore
+ */
+function normalizarTraduccion(textos, lang) {
+    var normalizado = {};
+    var clave;
+    var sufijo = new RegExp("[-_](ES|EN)$");
+
+    // Claves base (sin sufijo): siempre disponibles como respaldo.
+    for (clave in textos) {
+        if (!sufijo.test(clave)) normalizado[clave] = textos[clave];
+    }
+
+    // Variantes con sufijo (-ES/-EN o _ES/_EN): las del idioma activo pisan la base.
+    for (clave in textos) {
+        var coincidencia = sufijo.exec(clave);
+        if (!coincidencia) continue;
+        if (coincidencia[1] === lang) {
+            normalizado[clave.slice(0, -coincidencia[0].length)] = textos[clave];
+            normalizado[clave] = textos[clave];
+        }
+    }
+
+    return normalizado;
+}
+
+/**
  * funcion de idioma
  * Si no hay idioma establecido lo establece por defecto
  * crea la cookie del idioma seleccionado
@@ -26,18 +62,16 @@ function setLang(lang=''){
 
     switch(lang) {
         case 'ES' : 
-            window.traduccion = textos_ES;
-            traduccion=textos_ES;
+            traduccion = normalizarTraduccion(textos_ES, 'ES');
         break;
         case 'EN' :
-            window.traduccion = textos_EN;
-           traduccion=textos_EN;
+            traduccion = normalizarTraduccion(textos_EN, 'EN');
         break;
         default:
-            window.traduccion = textos_EN;
-            traduccion=textos_ES;
+            traduccion = normalizarTraduccion(textos_ES, 'ES');
         break;
     }
+    window.traduccion = traduccion;
 
        
    //**Se recorre el array de traducciones buscando coincidencias una por una*/

@@ -169,6 +169,223 @@ El trabajo pesado lo hace EntityHelper, que se crea en el constructor.</div>
     
 
     
+    <h4 class="name" id=".formatearEstructura"><span class="type-signature">(static) </span>formatearEstructura<span class="signature">(valor, nivel<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {string}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Serializa una estructura oficial en un formato compacto y legible:
+claves sin comillas cuando son identificadores, arrays simples en línea
+y objetos pequeños en una sola línea cuando caben.
+No cambia los datos, solo su representación.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>valor</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">*</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last">Valor a serializar (objeto, array o primitivo).</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>nivel</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    0
+                
+                </td>
+            
+
+            <td class="description last">Nivel de sangría.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="app_General_Entity_Class.js.html">app/General_Entity_Class.js</a>, <a href="app_General_Entity_Class.js.html#line345">line 345</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Representación compacta.
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">string</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
     <h4 class="name" id=".fromEstructura"><span class="type-signature">(static) </span>fromEstructura<span class="signature">(estructura)</span><span class="type-signature"> &rarr; {Object}</span></h4>
     
 
@@ -489,6 +706,520 @@ interno. Las claves atómicas son arrays [parámetro, códigoError].
     
 
     
+    <h4 class="name" id=".generarCodigoNuevaClase"><span class="type-signature">(static) </span>generarCodigoNuevaClase<span class="signature">(entidadActual, nombreNueva<span class="signature-attributes">opt</span>, fieldsEjemplo<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {string}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Devuelve el código de los dos ficheros en un único texto con marcadores
+`// @file`, que es lo que se muestra en el editor.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>entidadActual</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last">Entidad de partida.</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>nombreNueva</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    'mi_entidad'
+                
+                </td>
+            
+
+            <td class="description last">Nombre de la entidad nueva.</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>fieldsEjemplo</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Array.&lt;Object></span>
+|
+
+<span class="param-type">null</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    null
+                
+                </td>
+            
+
+            <td class="description last">Campos de ejemplo.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="app_General_Entity_Class.js.html">app/General_Entity_Class.js</a>, <a href="app_General_Entity_Class.js.html#line482">line 482</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Código combinado del editor.
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">string</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id=".generarFicherosNuevaClase"><span class="type-signature">(static) </span>generarFicherosNuevaClase<span class="signature">(entidadActual, nombreNueva<span class="signature-attributes">opt</span>, fieldsEjemplo<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Array.&lt;{nombre: string, codigo: string}>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Genera los ficheros de una entidad nueva respetando la separación oficial:
+estructura en `estructura_<nombre>.js` y clase en `<nombre>_Class.js`.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>entidadActual</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last">Entidad de partida (solo informativa).</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>nombreNueva</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    'mi_entidad'
+                
+                </td>
+            
+
+            <td class="description last">Nombre de la entidad nueva.</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>fieldsEjemplo</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Array.&lt;Object></span>
+|
+
+<span class="param-type">null</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    null
+                
+                </td>
+            
+
+            <td class="description last">Campos de ejemplo.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="app_General_Entity_Class.js.html">app/General_Entity_Class.js</a>, <a href="app_General_Entity_Class.js.html#line409">line 409</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Ficheros generados.
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Array.&lt;{nombre: string, codigo: string}></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
     <h4 class="name" id=".toAttributes"><span class="type-signature">(static) </span>toAttributes<span class="signature">(fields)</span><span class="type-signature"> &rarr; {Object}</span></h4>
     
 
@@ -751,7 +1482,7 @@ partir del esquema interno `fields`. Permite que cualquier entidad
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_General_Entity_Class.js.html">app/General_Entity_Class.js</a>, <a href="app_General_Entity_Class.js.html#line287">line 287</a>
+        <a href="app_General_Entity_Class.js.html">app/General_Entity_Class.js</a>, <a href="app_General_Entity_Class.js.html#line289">line 289</a>
     </li></ul></dd>
     
 
@@ -911,7 +1642,7 @@ partir del esquema interno `fields`. Permite que cualquier entidad
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="app_General_Entity_Class.js.html">app/General_Entity_Class.js</a>, <a href="app_General_Entity_Class.js.html#line302">line 302</a>
+        <a href="app_General_Entity_Class.js.html">app/General_Entity_Class.js</a>, <a href="app_General_Entity_Class.js.html#line304">line 304</a>
     </li></ul></dd>
     
 
@@ -979,7 +1710,7 @@ partir del esquema interno `fields`. Permite que cualquier entidad
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#estructura_nombreentidad">estructura_nombreentidad</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#activarPestanaNuevaClase">activarPestanaNuevaClase</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#crearEditorNuevaClase">crearEditorNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerFicherosNuevaClase">obtenerFicherosNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
 </nav>
 
 <br class="clear">

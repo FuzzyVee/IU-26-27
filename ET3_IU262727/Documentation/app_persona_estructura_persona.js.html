@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: app/persona/estructura_persona.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: app/persona/estructura_persona.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * Entidad 'persona'.
+ * Añade validaciones personalizadas `personalize_*` (activadas por flag `personalized`):
+ * DNI (mod 23), fecha real, teléfono, email.
+ * @memberof persona
+ */
+
+const estructura_persona = {
+    entity: "persona",
+    attributes: {
+        dni: {
+            html: { tag: "select", label: "DNI" },
+            db: {
+                is_pk: true,
+                is_fk: true,
+                reference_entity: "usuario",
+                reference_key: "dni",
+                type: ["int"],
+                is_null: { ADD: false, EDIT: false, SEARCH: true }
+            },
+            rules: {
+                validations: {
+                    ADD: {
+                        min_size: [9],
+                        max_size: [9],
+                        exp_reg: ["^[0-9]{8}[A-Za-z]$"],
+                        personalized: ["personalize_dni"]
+                    },
+                    EDIT: {
+                        min_size: [9],
+                        max_size: [9],
+                        exp_reg: ["^[0-9]{8}[A-Za-z]$"],
+                        personalized: ["personalize_dni"]
+                    },
+                    SEARCH: { max_size: [9], exp_reg: ["^[0-9]{0,8}[A-Za-z]?$"], personalized: ["personalize_dni"] }
+                }
+            }
+        },
+        nombre_persona: {
+            html: { tag: "input", label: "Nombre", type: "text" },
+            db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
+            rules: {
+                validations: {
+                    ADD: { min_size: [2], max_size: [45], exp_reg: ["^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$"] },
+                    EDIT: { min_size: [2], max_size: [45], exp_reg: ["^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$"] },
+                    SEARCH: { max_size: [45], exp_reg: ["^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$"] }
+                }
+            }
+        },
+        apellidos_persona: {
+            html: { tag: "input", label: "Apellidos", type: "text" },
+            db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
+            rules: {
+                validations: {
+                    ADD: { min_size: [3], max_size: [100], exp_reg: ["^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$"] },
+                    EDIT: { min_size: [3], max_size: [100], exp_reg: ["^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$"] },
+                    SEARCH: { max_size: [100], exp_reg: ["^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.\\-]+$"] }
+                }
+            }
+        },
+        fechaNacimiento_persona: {
+            html: { tag: "input", label: "Fecha Nacimiento", type: "date" },
+            db: { type: ["date"], is_null: { ADD: true, EDIT: true, SEARCH: true } },
+            rules: {
+                validations: {
+                    ADD: {
+                        max_size: [10],
+                        exp_reg: ["^(?:0[1-9]|[12]\\d|3[01])/(?:0[1-9]|1[0-2])/(?:19|20)\\d{2}$"],
+                        personalized: ["personalize_fechaNacimiento_persona"]
+                    },
+                    EDIT: {
+                        max_size: [10],
+                        exp_reg: ["^(?:0[1-9]|[12]\\d|3[01])/(?:0[1-9]|1[0-2])/(?:19|20)\\d{2}$"],
+                        personalized: ["personalize_fechaNacimiento_persona"]
+                    },
+                    SEARCH: {
+                        max_size: [10],
+                        exp_reg: ["^(?:0[1-9]|[12]\\d|3[01])/(?:0[1-9]|1[0-2])/(?:19|20)\\d{2}$"],
+                        personalized: ["personalize_fechaNacimiento_persona"]
+                    }
+                }
+            }
+        },
+        direccion_persona: {
+            html: { tag: "textarea", label: "Direccion" },
+            db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
+            rules: {
+                validations: {
+                    ADD: { min_size: [10], max_size: [200], exp_reg: ["^[a-zA-Z0-9ñÑáéíóúÁÉÍÓÚ\\s./;-]+$"] },
+                    EDIT: { min_size: [10], max_size: [200], exp_reg: ["^[a-zA-Z0-9ñÑáéíóúÁÉÍÓÚ\\s./;-]+$"] },
+                    SEARCH: { max_size: [200], exp_reg: ["^[a-zA-Z0-9ñÑáéíóúÁÉÍÓÚ\\s./;-]+$"] }
+                }
+            }
+        },
+        telefono_persona: {
+            html: { tag: "input", label: "Telefono", type: "text" },
+            db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
+            rules: {
+                validations: {
+                    ADD: {
+                        min_size: [9],
+                        max_size: [9],
+                        exp_reg: ["^[0-9]{9}$"],
+                        personalized: ["personalize_telefono_persona"]
+                    },
+                    EDIT: {
+                        min_size: [9],
+                        max_size: [9],
+                        exp_reg: ["^[0-9]{9}$"],
+                        personalized: ["personalize_telefono_persona"]
+                    },
+                    SEARCH: { max_size: [9], exp_reg: ["^[0-9]*$"] }
+                }
+            }
+        },
+        email_persona: {
+            html: { tag: "input", label: "Email", type: "text" },
+            db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
+            rules: {
+                validations: {
+                    ADD: {
+                        min_size: [3],
+                        max_size: [45],
+                        exp_reg: ["^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"],
+                        personalized: ["personalize_email_persona"]
+                    },
+                    EDIT: {
+                        min_size: [3],
+                        max_size: [45],
+                        exp_reg: ["^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"],
+                        personalized: ["personalize_email_persona"]
+                    },
+                    SEARCH: { max_size: [45], exp_reg: ["^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"] }
+                }
+            }
+        },
+        foto_persona: {
+            html: { tag: "input", label: "Foto", type: "text" },
+            db: { type: ["string"], is_null: { ADD: true, EDIT: true, SEARCH: true } },
+            rules: {
+                validations: { SEARCH: { max_size: [45], exp_reg: ["^[a-zA-Z0-9_-]{0,150}\\.(jpg|jpeg)$"] } }
+            }
+        },
+        nuevo_foto_persona: {
+            html: { tag: "input", label: "Nueva Foto", type: "file" },
+            db: { type: ["string"], is_null: { ADD: true, EDIT: true, SEARCH: true } },
+            rules: {
+                validations: {
+                    ADD: {
+                        exist_file: [true],
+                        max_size_file: [{ max_size_file: 2097152 }],
+                        type_file: [{ type_file: ["image/jpeg", "image/jpg"] }],
+                        format_name_file: [{ format_name_file: "^[a-zA-Z0-9_-]{0,150}\\.(jpg|jpeg)$" }]
+                    },
+                    EDIT: {
+                        max_size_file: [{ max_size_file: 2097152 }],
+                        type_file: [{ type_file: ["image/jpeg", "image/jpg"] }],
+                        format_name_file: [{ format_name_file: "^[a-zA-Z0-9_-]{0,150}\\.(jpg|jpeg)$" }]
+                    }
+                }
+            }
+        }
+    },
+    columnasamostrar: ["dni", "nombre_persona", "foto_persona"],
+    mostrarespecial: ["foto_persona"]
+};
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#activarPestanaNuevaClase">activarPestanaNuevaClase</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#crearEditorNuevaClase">crearEditorNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerFicherosNuevaClase">obtenerFicherosNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

@@ -27,182 +27,7 @@
     <section>
         <article>
             <pre class="prettyprint source linenums"><code>/**
- * Entidad 'funcionalidad'.
- * Solo declara su esquema; hereda todo de General_Entity_Class (AbstractEntidad + EntityHelper):
- * validaciones por campo/acción (incl. `personalized` por flag), submit, formularios, tabla.
- * No hace falta reescribir lo que extiende.
- * @memberof funcionalidad
- */
-
-const estructura_funcionalidad = {
-    "entity": "funcionalidad",
-    "attributes": {
-        "id_funcionalidad": {
-            "html": {
-                "tag": "input",
-                "label": "ID Funcionalidad",
-                "type": "text"
-            },
-            "db": {
-                "is_pk": true,
-                "type": [
-                    "int"
-                ],
-                "is_null": {
-                    "ADD": false,
-                    "EDIT": false,
-                    "SEARCH": true
-                }
-            },
-            "rules": {
-                "validations": {
-                    "ADD": {
-                        "min_size": [
-                            1
-                        ],
-                        "max_size": [
-                            11
-                        ],
-                        "exp_reg": [
-                            "^[0-9]+$"
-                        ]
-                    },
-                    "EDIT": {
-                        "min_size": [
-                            1
-                        ],
-                        "max_size": [
-                            11
-                        ],
-                        "exp_reg": [
-                            "^[0-9]+$"
-                        ]
-                    },
-                    "SEARCH": {
-                        "max_size": [
-                            11
-                        ],
-                        "exp_reg": [
-                            "^[0-9]+$"
-                        ]
-                    }
-                }
-            }
-        },
-        "nombre_funcionalidad": {
-            "html": {
-                "tag": "input",
-                "label": "Nombre Funcionalidad",
-                "type": "text"
-            },
-            "db": {
-                "type": [
-                    "string"
-                ],
-                "is_null": {
-                    "ADD": false,
-                    "EDIT": false,
-                    "SEARCH": true
-                }
-            },
-            "rules": {
-                "validations": {
-                    "ADD": {
-                        "min_size": [
-                            5
-                        ],
-                        "max_size": [
-                            48
-                        ],
-                        "exp_reg": [
-                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ]+$"
-                        ]
-                    },
-                    "EDIT": {
-                        "min_size": [
-                            5
-                        ],
-                        "max_size": [
-                            48
-                        ],
-                        "exp_reg": [
-                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ]+$"
-                        ]
-                    },
-                    "SEARCH": {
-                        "max_size": [
-                            48
-                        ],
-                        "exp_reg": [
-                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ]+$"
-                        ]
-                    }
-                }
-            }
-        },
-        "descrip_funcionalidad": {
-            "html": {
-                "tag": "textarea",
-                "label": "Descripcion Funcionalidad"
-            },
-            "db": {
-                "type": [
-                    "string"
-                ],
-                "is_null": {
-                    "ADD": false,
-                    "EDIT": false,
-                    "SEARCH": true
-                }
-            },
-            "rules": {
-                "validations": {
-                    "ADD": {
-                        "min_size": [
-                            5
-                        ],
-                        "max_size": [
-                            200
-                        ],
-                        "exp_reg": [
-                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.,;:\\?!\\-]+$"
-                        ]
-                    },
-                    "EDIT": {
-                        "min_size": [
-                            5
-                        ],
-                        "max_size": [
-                            200
-                        ],
-                        "exp_reg": [
-                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.,;:\\?!\\-]+$"
-                        ]
-                    },
-                    "SEARCH": {
-                        "max_size": [
-                            200
-                        ],
-                        "exp_reg": [
-                            "^[a-zA-ZñÑáéíóúÁÉÍÓÚ\\s\\.,;:\\?!\\-]+$"
-                        ]
-                    }
-                }
-            }
-        }
-    },
-    "columnasamostrar": [
-        "id_funcionalidad",
-        "nombre_funcionalidad",
-        "descrip_funcionalidad"
-    ],
-    "mostrarespecial": []
-};
-/**
  * Entidad `funcionalidad`.
- *
- * Solo declara su estructura; formularios, validaciones, tabla, relaciones y
- * acciones se heredan de `General_Entity_Class` + `EntityHelper`.
  * @class
  * @extends General_Entity_Class
  */
@@ -216,10 +41,6 @@ class funcionalidad extends General_Entity_Class {
     }
 }
 
-// Registro automático en el menú dinámico (RegistroEntidades).
-var entornoRegistro = (typeof window !== 'undefined') ? window : globalThis;
-if (entornoRegistro.RegistroEntidades) entornoRegistro.RegistroEntidades.registrar('funcionalidad', funcionalidad);
-else entornoRegistro.funcionalidad = funcionalidad;
 </code></pre>
         </article>
     </section>
@@ -230,7 +51,7 @@ else entornoRegistro.funcionalidad = funcionalidad;
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#estructura_nombreentidad">estructura_nombreentidad</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#activarPestanaNuevaClase">activarPestanaNuevaClase</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#crearEditorNuevaClase">crearEditorNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerFicherosNuevaClase">obtenerFicherosNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
 </nav>
 
 <br class="clear">

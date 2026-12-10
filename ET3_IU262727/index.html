@@ -4,14 +4,15 @@
     <meta charset="UTF-8">
     <title>Interfaz ET3 IU</title>
 
-    <!-- Estilos: toda la apariencia vive en Base/css/ -->
+    <!-- Estilos: toda la apariencia vive en Base/css/IU.css -->
     <link rel="stylesheet" type="text/css" href="./Base/css/IU.css" media="screen">
-    <link rel="stylesheet" type="text/css" href="./Base/css/EstiloDinamico.css" media="screen">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
 
     <!-- Base y helpers compartidos -->
     <script src="./locale/idioma.js"></script>
+    <!-- Datos del equipo: el fichero existe para que la correccion lo pueda leer; no se pinta en la pagina -->
+    <script src="./ET3_Datos_IU262727.js"></script>
     <script src="./Core/ExternalAccess_class.js"></script>
     <script src="./Core/Dom_table_Class.js"></script>
     <script src="./Core/Dom_Class.js"></script>
@@ -83,6 +84,13 @@
         <button type="button" class="menu-toggle-button text_titulo_menu" onclick="menu_work();">
             Opciones de menú
         </button>
+        <!-- Icono de acceso a la documentacion de la API -->
+        <a id="botonAPI" class="nav-link" href="./API.html" title="API de la interfaz" aria-label="API">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M9.4 16.6 4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4Zm5.2 0 4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4Z"/>
+            </svg>
+            API
+        </a>
     </nav>
 
     <!-- Botones de entidades: se construyen desde RegistroEntidades -->

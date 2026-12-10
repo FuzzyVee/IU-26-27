@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API · Interfaz ET3 IU</title>
+<style>
+    :root {
+        color-scheme: dark;
+        --page-bg: #0b100e; --panel-bg: rgba(17, 24, 21, 0.96);
+        --panel-soft: rgba(24, 33, 29, 0.96); --card-bg: #151e1a;
+        --line: #25372e; --line-strong: #375444;
+        --text: #e8f0ea; --text-muted: #9aad9f;
+        --accent: #4ade80; --accent-soft: rgba(74, 222, 128, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0 auto; max-width: 1100px; padding: 24px clamp(16px, 4vw, 56px);
+        background: var(--page-bg); color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.55;
+    }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); margin: 8px 0 6px; color: var(--accent); }
+    h2 { margin: 34px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-size: 1.35rem; }
+    h3 { margin: 22px 0 6px; font-size: 1.05rem; }
+    h3 code { color: var(--accent); }
+    .kind { color: var(--text-muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+    .badge { padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--text-muted); font-size: .72rem; }
+    .lead { color: var(--text-muted); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; }
+    code { padding: 1px 5px; border-radius: 5px; background: var(--panel-soft); }
+    pre code { padding: 0; background: none; }
+    a { color: var(--accent); }
+    .api-entry {
+        margin: 12px 0; padding: 14px 16px; border: 1px solid var(--line);
+        border-radius: 12px; background: var(--panel-bg);
+    }
+    .api-entry p { margin: 6px 0; }
+    .api-table { width: 100%; margin: 10px 0; border-collapse: collapse; font-size: .88rem; }
+    .api-table th, .api-table td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .api-table th { color: var(--text-muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+    .api-example {
+        margin: 10px 0; padding: 12px 14px; overflow-x: auto; border: 1px dashed var(--line-strong);
+        border-radius: 10px; background: var(--panel-soft); color: var(--text); font-size: .84rem; line-height: 1.5;
+    }
+    .extends, .type, .returns { color: var(--text-muted); }
+    .pasos li { margin: 6px 0; }
+    .file-title { color: var(--text-muted); font-size: 1rem; }
+    footer { margin: 40px 0 10px; color: var(--text-muted); text-align: center; font-size: .85rem; }
+</style>
+</head>
+<body>
+
+<h1>API de la interfaz ET3</h1>
+<p class="lead">Referencia de las clases, funciones y métodos del proyecto, generada
+directamente desde los comentarios JSDoc del código (<code>node generar_api.js</code>).</p>
+
+<h2>Cómo definir una entidad nueva</h2>
+<ol class="pasos">
+  <li>Crea la carpeta <code>app/&lt;entidad&gt;/</code>.</li>
+  <li>Dentro, declara la estructura de datos en <code>estructura_&lt;entidad&gt;.js</code>:
+      <code>const estructura_&lt;entidad&gt; = { entity: '&lt;entidad&gt;', attributes: { ... } };</code>.</li>
+  <li>Crea <code>&lt;entidad&gt;_Class.js</code> con la clase que extiende la clase general:
+      <pre class="api-example"><code>class &lt;entidad&gt; extends General_Entity_Class {
+    constructor(esTest = 'no') {
+        super(estructura_&lt;entidad&gt;, esTest);
+    }
+}</code></pre></li>
+  <li>Si quieres probarla con el botón TEST, añade <code>&lt;entidad&gt;_tests.js</code> con
+      <code>&lt;entidad&gt;_def_tests</code> y <code>&lt;entidad&gt;_pruebas</code>.</li>
+  <li>Ejecuta <code>node generar_indice.js</code>: el menú y el manifiesto se actualizan solos,
+      sin tocar <code>index.html</code>.</li>
+</ol>
+
+<h2>Qué es cada pieza</h2>
+<ul class="pasos">
+  <li><code>estructura_&lt;entidad&gt;.js</code>: los datos de la entidad. <code>entity</code> es el
+      nombre; <code>attributes</code> describe cada atributo con tres bloques:
+      <code>html</code> (cómo se dibuja el control), <code>db</code> (clave, tipo, FK) y
+      <code>rules.validations</code> (reglas por acción ADD/EDIT/SEARCH).</li>
+  <li><code>&lt;entidad&gt;_Class.js</code>: la clase concreta. Solo llama a
+      <code>super(estructura, esTest)</code>; puede añadir validaciones personalizadas
+      (<code>personalize_&lt;campo&gt;</code>).</li>
+  <li><code>&lt;entidad&gt;_tests.js</code>: batería de pruebas que ejecuta el botón TEST.</li>
+  <li><code>General_Entity_Class</code>: motor común. Adapta la estructura, conecta el helper
+      y ofrece la base de todas las entidades.</li>
+  <li><code>EntityHelper</code>: hace el trabajo pesado (formularios, validaciones, tabla,
+      acciones y relaciones).</li>
+  <li><code>Core/</code>: utilidades DOM, formularios, tabla y validaciones generales.</li>
+  <li><code>Base/</code>: la clase abstracta de entidad y la hoja de estilos.</li>
+  <li><code>locale/idioma.js</code>: gestión de idiomas; los textos viven en
+      <code>Textos_ES.js</code> / <code>Textos_EN.js</code> y los códigos de error pueden
+      declararse como <code>codigo-ES</code> / <code>codigo-EN</code>.</li>
+</ul>
+
+<h2>Referencia por fichero (78 ficheros · 252 elementos)</h2>
+
+<section class="api-file" id="file-app_accion_accion_Class_js">
+<h2 class="file-title"><code>app/accion/accion_Class.js</code></h2>
+
+<article class="api-entry" id="api-accion">
+<h3><span class="kind">Clase</span> <code>accion</code> <span class="badge">interno</span></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `accion`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_accion_accion_tests_js">
+<h2 class="file-title"><code>app/accion/accion_tests.js</code></h2>
+
+<article class="api-entry" id="api-accion_def_tests">
+<h3><span class="kind">Constante</span> <code>accion_def_tests</code></h3>
+<p class="type">Tipo: <code>{Array&lt;Array&gt;}</code></p>
+<p>Definiciones de los tests de la entidad accion: campo, tipo de test, acción y resultado esperado.</p></article>
+
+<article class="api-entry" id="api-accion_pruebas">
+<h3><span class="kind">Constante</span> <code>accion_pruebas</code></h3>
+<p class="type">Tipo: <code>{Array&lt;Array&gt;}</code></p>
+<p>Batería de pruebas de accion: valores de entrada y resultado esperado por caso.</p></article>
+</section>
+
+<section class="api-file" id="file-app_accion_estructura_accion_js">
+<h2 class="file-title"><code>app/accion/estructura_accion.js</code></h2>
+
+<article class="api-entry" id="api-estructura_accion">
+<h3><span class="kind">Constante</span> <code>estructura_accion</code></h3>
+<p>Entidad 'accion'.</p></article>
+</section>
+
+<section class="api-file" id="file-app_alumnograduacion_alumnograduacion_Class_js">
+<h2 class="file-title"><code>app/alumnograduacion/alumnograduacion_Class.js</code></h2>
+
+<article class="api-entry" id="api-alumnograduacion">
+<h3><span class="kind">Clase</span> <code>alumnograduacion</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `alumnograduacion`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_alumnograduacion_estructura_alumnograduacion_js">
+<h2 class="file-title"><code>app/alumnograduacion/estructura_alumnograduacion.js</code></h2>
+
+<article class="api-entry" id="api-estructura_alumnograduacion">
+<h3><span class="kind">Constante</span> <code>estructura_alumnograduacion</code></h3>
+<p>`alumnograduacion` — Alumnado de graduación: datos de acceso, datos personales y foto del acto.</p></article>
+</section>
+
+<section class="api-file" id="file-app_analysis_preparation_analysis_preparation_Class_js">
+<h2 class="file-title"><code>app/analysis_preparation/analysis_preparation_Class.js</code></h2>
+
+<article class="api-entry" id="api-analysis_preparation">
+<h3><span class="kind">Clase</span> <code>analysis_preparation</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `analysis_preparation`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_analysis_preparation_estructura_analysis_preparation_js">
+<h2 class="file-title"><code>app/analysis_preparation/estructura_analysis_preparation.js</code></h2>
+
+<article class="api-entry" id="api-estructura_analysis_preparation">
+<h3><span class="kind">Constante</span> <code>estructura_analysis_preparation</code></h3>
+<p>`analysis_preparation` — Preparación de análisis: datos descriptivos y fichero adjunto.</p></article>
+</section>
+
+<section class="api-file" id="file-app_area_area_Class_js">
+<h2 class="file-title"><code>app/area/area_Class.js</code></h2>
+
+<article class="api-entry" id="api-area">
+<h3><span class="kind">Clase</span> <code>area</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `area`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_area_estructura_area_js">
+<h2 class="file-title"><code>app/area/estructura_area.js</code></h2>
+
+<article class="api-entry" id="api-estructura_area">
+<h3><span class="kind">Constante</span> <code>estructura_area</code></h3>
+<p>`area` — Área: agrupación simple con identificador y nombre.</p></article>
+</section>
+
+<section class="api-file" id="file-app_articulo_articulo_Class_js">
+<h2 class="file-title"><code>app/articulo/articulo_Class.js</code></h2>
+
+<article class="api-entry" id="api-articulo">
+<h3><span class="kind">Clase</span> <code>articulo</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `articulo`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_articulo_estructura_articulo_js">
+<h2 class="file-title"><code>app/articulo/estructura_articulo.js</code></h2>
+
+<article class="api-entry" id="api-estructura_articulo">
+<h3><span class="kind">Constante</span> <code>estructura_articulo</code></h3>
+<p>`articulo` — Artículos: metadatos de publicación y PDF del artículo.</p></article>
+</section>
+
+<section class="api-file" id="file-app_characteristic_characteristic_Class_js">
+<h2 class="file-title"><code>app/characteristic/characteristic_Class.js</code></h2>
+
+<article class="api-entry" id="api-characteristic">
+<h3><span class="kind">Clase</span> <code>characteristic</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `characteristic`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_characteristic_estructura_characteristic_js">
+<h2 class="file-title"><code>app/characteristic/estructura_characteristic.js</code></h2>
+
+<article class="api-entry" id="api-estructura_characteristic">
+<h3><span class="kind">Constante</span> <code>estructura_characteristic</code></h3>
+<p>`characteristic` — Características de los programas y su documentación adjunta.</p></article>
+</section>
+
+<section class="api-file" id="file-app_entidad_estructura_js">
+<h2 class="file-title"><code>app/entidad_estructura.js</code></h2>
+
+<article class="api-entry" id="api-_sin_nombre_">
+<h3><span class="kind">Documentación</span> <code>(sin nombre)</code></h3>
+<p>Plantilla oficial de definición de una entidad.</p>
+<p>Una entidad de la interfaz se reparte en dos ficheros dentro de `app/&lt;entidad&gt;/`:</p>
+<p>  - `estructura_&lt;entidad&gt;.js`: declara los datos de la entidad con la forma
+    descrita en `EstructuraEntidad` (entity + attributes, y opcionalmente
+    columnasamostrar / mostrarespecial).
+  - `&lt;entidad&gt;_Class.js`: declara la clase que extiende la clase general de
+    entidad y le pasa la estructura al constructor.
+  - `&lt;entidad&gt;_tests.js` (opcional): pruebas de la entidad. Declara
+    `&lt;entidad&gt;_def_tests` y `&lt;entidad&gt;_pruebas`, que alimentan la batería
+    de tests del botón TEST.</p>
+<p>Para añadir una entidad nueva:</p>
+<p>  1. Crea `app/&lt;entidad&gt;/estructura_&lt;entidad&gt;.js` con
+     `const estructura_&lt;entidad&gt; = { ... };`.
+  2. Crea `app/&lt;entidad&gt;/&lt;entidad&gt;_Class.js` con la clase:
+     `class &lt;entidad&gt; extends General_Entity_Class { constructor(esTest = 'no') { super(estructura_&lt;entidad&gt;, esTest); } }`.
+  3. Si quieres tests, crea `app/&lt;entidad&gt;/&lt;entidad&gt;_tests.js`.
+  4. Ejecuta `node generar_indice.js`: el manifest y el menú se actualizan
+     solos, no hay que tocar `index.html`.</p>
+<p>El motor de la interfaz adapta esta definición a su esquema interno
+(html -&gt; control, db -&gt; clave/tipo, rules -&gt; validaciones por acción).</p>
+<p>La estructura oficial no se modifica: solo se usa tal cual para describir la
+entidad. La clase general resuelve entidades fuertes; si una entidad es débil
+o necesita un manejo propio, se refactoriza (override) el método necesario en
+su clase específica, manteniendo el comportamiento general intacto.</p></article>
+
+<article class="api-entry" id="api-EstructuraEntidad">
+<h3><span class="kind">Tipo</span> <code>EstructuraEntidad</code></h3>
+<p>Estructura completa de una entidad.</p><table class="api-table"><thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entity</code></td><td>string</td><td>Nombre de la entidad (obligatorio). Se usa como nombre de clase, en los formularios, en el backend y en la tabla.</td></tr><tr><td><code>attributes</code></td><td>Object&lt;string, Atributo&gt;</td><td>Descripción de cada atributo de la entidad (obligatorio). La clave es el nombre del atributo.</td></tr><tr><td><code>columnasamostrar</code></td><td>Array&lt;string&gt;</td><td>Atributos que se muestran como columnas de la tabla. Por defecto, todos.</td></tr><tr><td><code>mostrarespecial</code></td><td>Array&lt;string&gt;</td><td>Atributos con representación especial (por ejemplo, la miniatura de un fichero subido).</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-Atributo">
+<h3><span class="kind">Tipo</span> <code>Atributo</code></h3>
+<p>Descripción de un atributo de la entidad.</p><table class="api-table"><thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>html</code></td><td>Html</td><td>Cómo se dibuja el control en el formulario.</td></tr><tr><td><code>db</code></td><td>Db</td><td>Qué representa el atributo en la base de datos.</td></tr><tr><td><code>rules</code></td><td>Rules</td><td>Reglas de validación por acción.</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-Html">
+<h3><span class="kind">Tipo</span> <code>Html</code></h3>
+<p>Representación HTML del atributo.</p><table class="api-table"><thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>tag</code></td><td>string</td><td>Etiqueta del control: `input`, `select`, `textarea`...</td></tr><tr><td><code>label</code></td><td>string</td><td>Etiqueta visible del campo. Por defecto, el nombre del atributo.</td></tr><tr><td><code>type</code></td><td>string</td><td>Tipo del `input`: `text`, `file`, `date`, `number`, `password`... Obligatorio cuando el tag es `input`.</td></tr><tr><td><code>options</code></td><td>Array&lt;string|Object&gt;</td><td>Valores del enumerado. Obligatorio cuando el tag es un `select` de enumerado (cada opción puede ser un valor o `{ value, label }`).</td></tr><tr><td><code>rows</code></td><td>number</td><td>Filas del `textarea`. Obligatorio con `textarea`.</td></tr><tr><td><code>columns</code></td><td>number</td><td>Columnas del `textarea`. Obligatorio con `textarea`.</td></tr><tr><td><code>multiple</code></td><td>boolean</td><td>Si el control admite varios valores (select múltiple, input file múltiple, checkbox múltiple...).</td></tr><tr><td><code>component_visible_size</code></td><td>number</td><td>Tamaño visible del campo.</td></tr><tr><td><code>default_value</code></td><td>*</td><td>Valor inicial del campo cuando está vacío (normalmente en la acción ADD).</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-Db">
+<h3><span class="kind">Tipo</span> <code>Db</code></h3>
+<p>Información del atributo en la base de datos.</p><table class="api-table"><thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>is_pk</code></td><td>boolean</td><td>Si el atributo es clave primaria.</td></tr><tr><td><code>is_autoincrement</code></td><td>boolean</td><td>Si el atributo es autoincremental.</td></tr><tr><td><code>is_null</code></td><td>Object&lt;string, boolean&gt;</td><td>Si el atributo admite nulo en cada acción (`ADD`, `EDIT`, `SEARCH`...). `false` significa "obligatorio".</td></tr><tr><td><code>type</code></td><td>Array&lt;string&gt;</td><td>Tipo básico del dato en el gestor: `int`, `real`, `string`, `boolean`, `date`, `datetime`... Un enumerado suele declararse como `string`.</td></tr><tr><td><code>is_fk</code></td><td>boolean</td><td>Si el atributo es clave foránea.</td></tr><tr><td><code>reference_entity</code></td><td>string</td><td>Entidad a la que apunta la FK.</td></tr><tr><td><code>reference_key</code></td><td>string</td><td>Clave de la entidad referenciada.</td></tr><tr><td><code>option_label</code></td><td>string</td><td>Atributo de la entidad referenciada que se muestra en las opciones del select.</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-Rules">
+<h3><span class="kind">Tipo</span> <code>Rules</code></h3>
+<p>Reglas de validación del atributo.</p><table class="api-table"><thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>validations</code></td><td>Object&lt;string, Validations&gt;</td><td>Validaciones por acción (`ADD`, `EDIT`, `SEARCH`). No hace falta declarar una acción sin reglas.</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-Validations">
+<h3><span class="kind">Tipo</span> <code>Validations</code></h3>
+<p>Conjunto de reglas atómicas de una acción.</p>
+<p>Cada regla es un array `[parámetro, códigoError]`: el primer elemento es el
+valor que se comprueba y el segundo (opcional) el código de error que se
+muestra si no se cumple.</p><table class="api-table"><thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>min_size</code></td><td>Array</td><td>Tamaño mínimo del valor.</td></tr><tr><td><code>max_size</code></td><td>Array</td><td>Tamaño máximo del valor.</td></tr><tr><td><code>exp_reg</code></td><td>Array</td><td>Formato del valor (expresión regular).</td></tr><tr><td><code>exist_file</code></td><td>Array</td><td>Comprueba que el fichero existe.</td></tr><tr><td><code>max_size_file</code></td><td>Array</td><td>Tamaño máximo del fichero subido.</td></tr><tr><td><code>type_file</code></td><td>Array</td><td>Tipo mime admitido para el fichero.</td></tr><tr><td><code>format_name_file</code></td><td>Array</td><td>Formato del nombre del fichero.</td></tr><tr><td><code>personalized</code></td><td>Array</td><td>Activa una validación propia de la clase de la entidad. El primer elemento es el método a invocar: un string con su nombre (`['validarLetraDNI']`) o `true` para usar `personalize_&lt;atributo&gt;`. El segundo (opcional) es el código de error. El método no recibe argumentos: lee el campo del DOM y devuelve `true` si es válido o el código de error si no. Se aplica en ADD, EDIT y SEARCH.</td></tr></tbody></table><pre class="api-example"><code>&lt;caption&gt;Clase de la entidad&lt;/caption&gt;
+// app/usuario/usuario_Class.js
+class usuario extends General_Entity_Class {
+    constructor(esTest = 'no') {
+        super(estructura_usuario, esTest);
+    }
+}</code></pre></article>
+</section>
+
+<section class="api-file" id="file-app_Entity_Dom_fields_Class_js">
+<h2 class="file-title"><code>app/Entity_Dom_fields_Class.js</code></h2>
+
+<article class="api-entry" id="api-entity_dom_fields">
+<h3><span class="kind">Clase</span> <code>entity_dom_fields</code> <span class="badge">interno</span></h3>
+<p class="extends">Extiende <code>dom_fields</code>.</p>
+<p>Extensión de las utilidades de campos con soporte de ventana de resultados.</p></article>
+
+<article class="api-entry" id="api-constructor">
+<h3><span class="kind">Método</span> <code>constructor()</code></h3>
+<p>Inicializa la clase.</p></article>
+
+<article class="api-entry" id="api-showData">
+<h3><span class="kind">Método</span> <code>showData(idcomponente, test_result, marked=null)</code></h3>
+<p>Muestra datos en el contenedor indicado y, si son resultados de tests,
+los lleva además a su ventana emergente.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>idcomponente</code></td><td>string</td><td>Id del contenedor.</td></tr><tr><td><code>test_result</code></td><td>Object</td><td>Datos a mostrar.</td></tr><tr><td><code>marked=null</code> <em>(opcional)</em></td><td>Object|null</td><td>Celdas a resaltar.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-mostrarVentanaResultadosTests">
+<h3><span class="kind">Método</span> <code>mostrarVentanaResultadosTests(resultsContainer)</code></h3>
+<p>Abre una ventana emergente con los resultados de los tests.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>resultsContainer</code> <em>(opcional)</em></td><td>HTMLElement</td><td>Contenedor con los resultados.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+</section>
+
+<section class="api-file" id="file-app_Entity_Test_Data_Class_js">
+<h2 class="file-title"><code>app/Entity_Test_Data_Class.js</code></h2>
+
+<article class="api-entry" id="api-entity_Test_Data">
+<h3><span class="kind">Clase</span> <code>entity_Test_Data</code> <span class="badge">interno</span></h3>
+<p class="extends">Extiende <code>Data_Test</code>.</p>
+<p>Lanzador de la batería de tests de una entidad desde la interfaz.</p>
+<p>Refactoriza los métodos de Data_Test manteniendo su definición y añade la
+presentación de resultados en la ventana emergente.</p></article>
+
+<article class="api-entry" id="api-data_test_class">
+<h3><span class="kind">Método</span> <code>data_test_class()</code></h3>
+<p>Ejecuta los tests y muestra sus resultados en la ventana emergente.</p><p class="returns"><strong>Devuelve</strong> <code>boolean</code> true cuando los resultados se han presentado.</p></article>
+</section>
+
+<section class="api-file" id="file-app_EntityHelper_js">
+<h2 class="file-title"><code>app/EntityHelper.js</code></h2>
+
+<article class="api-entry" id="api-EntityHelper">
+<h3><span class="kind">Clase</span> <code>EntityHelper</code></h3>
+<p>EntityHelper — conecta el esquema de una entidad con UI, validación, backend y tabla.</p>
+<p>Una clase de entidad (que extiende General_Entity_Class / AbstractEntidad) crea
+`new EntityHelper(this)`. El helper, sin que la entidad reescriba nada:
+ - crea `dom` (entity_dom_fields), `validations` (Validations) y `access_functions` (ExternalAccess),
+ - genera `&lt;ACCION&gt;_&lt;campo&gt;_validation` y `&lt;ACCION&gt;_submit_&lt;nombreentidad&gt;`,
+ - provee formularios ADD/EDIT/SEARCH/DELETE/SHOWCURRENT (`CreateFormal`, `manual_form_creation`...),
+ - `crearTablaDatos`, formateo `dd/mm/yyyy`, resolución de claves foráneas (`Relaciones`),
+ - SEARCH/ADD/EDIT/DELETE, idiomas, etc.
+Las validaciones propias se activan con la flag `personalized` de la estructura (no por nombre).</p>
+<p>Flujo típico: la entidad se construye -&gt; el helper prepara dom, validaciones y
+métodos -&gt; SEARCH pide datos al backend -&gt; se pinta la tabla o la matriz.</p></article>
+
+<article class="api-entry" id="api-constructor">
+<h3><span class="kind">Método</span> <code>constructor(entidad)</code></h3>
+<p>Connects an entity's field definitions to shared UI, validation, backend,
+and table behavior.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entidad</code></td><td>Object</td><td>Entity instance managed by this helper.</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-bindEntityMethods">
+<h3><span class="kind">Método</span> <code>bindEntityMethods()</code></h3>
+<p>Exposes helper methods on the entity object for use by the UI.</p><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-peticionBackGeneral">
+<h3><span class="kind">Método</span> <code>peticionBackGeneral(formulario, controlador, action, datosextra=null)</code></h3>
+<p>Sends a backend request, paging SEARCH requests to retrieve all rows.
+Other actions are sent once with the supplied form data.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>formulario</code></td><td>string</td><td>Form element ID, or an empty string for no form.</td></tr><tr><td><code>controlador</code></td><td>string</td><td>Entity/controller name.</td></tr><tr><td><code>action</code></td><td>string</td><td>Backend action to perform.</td></tr><tr><td><code>datosextra=null</code> <em>(opcional)</em></td><td>Object|null</td><td>Additional request fields.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;Object&gt;</code> Backend response, including all SEARCH rows.</p></article>
+
+<article class="api-entry" id="api-convertirFechasParaBackend">
+<h3><span class="kind">Método</span> <code>convertirFechasParaBackend(formulario)</code></h3>
+<p>Convierte temporalmente las fechas del calendario (dd/mm/aaaa) al formato
+de la base de datos (aaaa-mm-dd) antes de enviar el formulario.
+`persona` se excluye porque su backend ya hace la conversión.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>formulario</code></td><td>string</td><td>Id del formulario, o ''.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Function</code> Restaura los valores originales del formulario.</p></article>
+
+<article class="api-entry" id="api-setupEnterKeyListener">
+<h3><span class="kind">Método</span> <code>setupEnterKeyListener()</code></h3>
+<p>Registers one page-level Enter handler to submit the visible form.</p><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-setupEscKeyListener">
+<h3><span class="kind">Método</span> <code>setupEscKeyListener()</code></h3>
+<p>Registers one Escape-key handler to close open forms and error overlays.</p><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-mostrar_error_campo">
+<h3><span class="kind">Método</span> <code>mostrar_error_campo(id, codigoerror)</code></h3>
+<p>Displays a field validation error and refreshes translated text.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>Field identifier.</td></tr><tr><td><code>codigoerror</code></td><td>string</td><td>Validation error code.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-cleanRowData">
+<h3><span class="kind">Método</span> <code>cleanRowData(row)</code></h3>
+<p>Restores encoded line breaks in string fields from a backend record.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>row</code></td><td>Object|null</td><td>Backend record to normalize.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Object|null</code> A shallow copy with decoded line breaks, or the input.</p></article>
+
+<article class="api-entry" id="api-sanitizeFormInputs">
+<h3><span class="kind">Método</span> <code>sanitizeFormInputs()</code></h3>
+<p>Removes newlines and trims text fields before the form is submitted.</p><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-crearTablaDatos">
+<h3><span class="kind">Método</span> <code>crearTablaDatos(datos, mostrarespecial)</code></h3>
+<p>Adds row actions, renders special values, and displays the data table.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>datos</code></td><td>Array&lt;Object&gt;</td><td>Records to render.</td></tr><tr><td><code>mostrarespecial</code></td><td>Array&lt;string&gt;</td><td>Field names requiring special rendering.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-formatearFechaLatina">
+<h3><span class="kind">Método</span> <code>formatearFechaLatina()</code></h3>
+<p>Normaliza cualquier fecha a formato latino dd/mm/yyyy. Conserva valores no reconocidos.
+Acepta ISO (aaaa-mm-dd), dd/mm/aaaa y dd.mm.aaaa.</p></article>
+
+<article class="api-entry" id="api-resolverEtiquetaFK">
+<h3><span class="kind">Método</span> <code>resolverEtiquetaFK()</code></h3>
+<p>Resuelve una clave foránea a su etiqueta visible (nombre), no a la clave cruda.
+Usa las opciones cargadas (field.options), el registro Relaciones o datos anidados.</p></article>
+
+<article class="api-entry" id="api-mostrarocultarcolumnas">
+<h3><span class="kind">Método</span> <code>mostrarocultarcolumnas(columnasamostrar, atributos)</code></h3>
+<p>Toggles columns on the current entity table without assuming every header
+exists in the document.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>columnasamostrar</code></td><td>Array&lt;string&gt;</td><td>Field names to keep visible.</td></tr><tr><td><code>atributos</code></td><td>Array&lt;string&gt;</td><td>Field names represented by the table.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-fetchEntityRows">
+<h3><span class="kind">Método</span> <code>fetchEntityRows(entityName)</code></h3>
+<p>Fetches all records for an entity, for foreign-key options and relation matrices.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entityName</code></td><td>string</td><td>Entity/controller name to query.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;Array&lt;Object&gt;&gt;</code> Retrieved entity records.</p></article>
+
+<article class="api-entry" id="api-loadForeignKeyOptions">
+<h3><span class="kind">Método</span> <code>loadForeignKeyOptions()</code></h3>
+<p>Loads and assigns options for all foreign-key select fields.</p><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;void&gt;</code> </p></article>
+
+<article class="api-entry" id="api-prepareForeignKeyForm">
+<h3><span class="kind">Método</span> <code>prepareForeignKeyForm()</code></h3>
+<p>Loads foreign-key options before a form is displayed.</p><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;boolean&gt;</code> Whether form preparation succeeded.</p></article>
+
+<article class="api-entry" id="api-getRelationLabel">
+<h3><span class="kind">Método</span> <code>getRelationLabel(entityName, fallback)</code></h3>
+<p>Resolves a relation-matrix label from translations or a fallback.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entityName</code></td><td>string</td><td>Translation key suffix.</td></tr><tr><td><code>fallback</code></td><td>string</td><td>Default label when no translation exists.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Translated or fallback label.</p></article>
+
+<article class="api-entry" id="api-getRelationSearchFilters">
+<h3><span class="kind">Método</span> <code>getRelationSearchFilters(form)</code></h3>
+<p>Reads active values from a relation-search form.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>form</code></td><td>HTMLFormElement</td><td>Relation-search form.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Object&lt;string, string&gt;</code> Non-empty field filters.</p></article>
+
+<article class="api-entry" id="api-esTablaRelacion">
+<h3><span class="kind">Método</span> <code>esTablaRelacion()</code></h3>
+<p>Una entidad es tabla de relación cuando todos sus campos son claves
+foráneas (mínimo dos). Una clase puede forzarlo o desactivarlo con
+`this.esTablaRelacion = true|false` en su constructor.</p><p class="returns"><strong>Devuelve</strong> <code>boolean</code> true si la entidad representa una tabla de relación.</p></article>
+
+<article class="api-entry" id="api-filterRelationRows">
+<h3><span class="kind">Método</span> <code>filterRelationRows(rows, filters, fieldName)</code></h3>
+<p>Filters relation records by the supplied field values.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>rows</code></td><td>Array&lt;Object&gt;</td><td>Records to filter.</td></tr><tr><td><code>filters</code></td><td>Object&lt;string, string&gt;</td><td>Search filters.</td></tr><tr><td><code>fieldName</code></td><td>string</td><td>Entity field used to resolve each record's value.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Array&lt;Object&gt;</code> Records matching every filter.</p></article>
+
+<article class="api-entry" id="api-renderRelationMatrix">
+<h3><span class="kind">Método</span> <code>renderRelationMatrix(searchFilters={})</code></h3>
+<p>Loads relation data and renders the appropriate assignment matrix.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>searchFilters={}</code> <em>(opcional)</em></td><td>Object&lt;string, string&gt;</td><td>Optional record filters.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;void&gt;</code> </p></article>
+
+<article class="api-entry" id="api-renderDynamicRelationMatrix">
+<h3><span class="kind">Método</span> <code>renderDynamicRelationMatrix(searchFilters={})</code></h3>
+<p>Matriz dinámica para cualquier tabla de relación detectada por sus FK.
+Con dos claves foráneas dibuja una matriz fila x columna; con más de dos,
+una lista de relaciones con alta y borrado.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>searchFilters={}</code> <em>(opcional)</em></td><td>Object&lt;string, string&gt;</td><td>Filtros del formulario.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;void&gt;</code> </p></article>
+
+<article class="api-entry" id="api-renderTwoKeyRelationMatrix">
+<h3><span class="kind">Método</span> <code>renderTwoKeyRelationMatrix(container, rowField, rowRecords, columnField, columnRecords, records, status)</code></h3>
+<p>Matriz de dos claves foráneas: filas = primer FK, columnas = segundo FK.
+Cada casilla crea o elimina la relación en el backend.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>container</code></td><td>HTMLElement</td><td>Contenedor de la matriz.</td></tr><tr><td><code>rowField</code></td><td>Object</td><td>Campo FK de las filas.</td></tr><tr><td><code>rowRecords</code></td><td>Array&lt;Object&gt;</td><td>Registros de la entidad de las filas.</td></tr><tr><td><code>columnField</code></td><td>Object</td><td>Campo FK de las columnas.</td></tr><tr><td><code>columnRecords</code></td><td>Array&lt;Object&gt;</td><td>Registros de la entidad de las columnas.</td></tr><tr><td><code>records</code></td><td>Array&lt;Object&gt;</td><td>Relaciones existentes.</td></tr><tr><td><code>status</code></td><td>HTMLElement</td><td>Elemento de estado.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-renderRelationList">
+<h3><span class="kind">Método</span> <code>renderRelationList(container, relationFields, rowsByField, records, status)</code></h3>
+<p>Lista de relaciones para tablas con más de dos claves foráneas.
+Muestra las relaciones existentes y un formulario para añadir una nueva.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>container</code></td><td>HTMLElement</td><td>Contenedor de la lista.</td></tr><tr><td><code>relationFields</code></td><td>Array&lt;Object&gt;</td><td>Campos FK de la entidad.</td></tr><tr><td><code>rowsByField</code></td><td>Object&lt;string, Array&lt;Object&gt;&gt;</td><td>Registros por campo FK.</td></tr><tr><td><code>records</code></td><td>Array&lt;Object&gt;</td><td>Relaciones existentes.</td></tr><tr><td><code>status</code></td><td>HTMLElement</td><td>Elemento de estado.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-relationKey">
+<h3><span class="kind">Método</span> <code>relationKey(firstId, secondId)</code></h3>
+<p>Builds a stable key for a pair of related IDs.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>firstId</code></td><td>*</td><td>First related ID.</td></tr><tr><td><code>secondId</code></td><td>*</td><td>Second related ID.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Collision-resistant pair key.</p></article>
+
+<article class="api-entry" id="api-normalizeRelationId">
+<h3><span class="kind">Método</span> <code>normalizeRelationId(value)</code></h3>
+<p>Normalizes an ID so numeric and string IDs compare consistently.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>value</code></td><td>*</td><td>ID value to normalize.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Trimmed ID, or an empty string for unusable values.</p></article>
+
+<article class="api-entry" id="api-normalizeRowData">
+<h3><span class="kind">Método</span> <code>normalizeRowData(row)</code></h3>
+<p>Flattens nested backend values into form-friendly scalar values.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>row</code></td><td>Object|Array&lt;*&gt;</td><td>Backend record to normalize.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Object|Array&lt;*&gt;</code> Record with nested values converted to strings.</p></article>
+
+<article class="api-entry" id="api-getRecordValue">
+<h3><span class="kind">Método</span> <code>getRecordValue(record, fieldName)</code></h3>
+<p>Finds a field in a record, including nested values and differently formatted keys.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>record</code></td><td>Object</td><td>Record to search.</td></tr><tr><td><code>fieldName</code></td><td>string</td><td>Requested field name.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>*</code> Matching field value, or undefined when it is absent.</p></article>
+
+<article class="api-entry" id="api-renderFunctionalityActionMatrix">
+<h3><span class="kind">Método</span> <code>renderFunctionalityActionMatrix(container, functionalities, actions, records, status)</code></h3>
+<p>Renders the functionality-by-action matrix and persists checkbox changes.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>container</code></td><td>HTMLElement</td><td>Matrix host element.</td></tr><tr><td><code>functionalities</code></td><td>Array&lt;Object&gt;</td><td>Functionality records.</td></tr><tr><td><code>actions</code></td><td>Array&lt;Object&gt;</td><td>Action records.</td></tr><tr><td><code>records</code></td><td>Array&lt;Object&gt;</td><td>Existing functionality-action assignments.</td></tr><tr><td><code>status</code></td><td>HTMLElement</td><td>Element displaying operation status.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-renderRoleAssignmentMatrix">
+<h3><span class="kind">Método</span> <code>renderRoleAssignmentMatrix(container, roles, pairs, records, status)</code></h3>
+<p>Renders the role-by-function/action matrix and persists assignment changes.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>container</code></td><td>HTMLElement</td><td>Matrix host element.</td></tr><tr><td><code>roles</code></td><td>Array&lt;Object&gt;</td><td>Role records.</td></tr><tr><td><code>pairs</code></td><td>Array&lt;Object&gt;</td><td>Functionality-action pairs.</td></tr><tr><td><code>records</code></td><td>Array&lt;Object&gt;</td><td>Existing role assignments.</td></tr><tr><td><code>status</code></td><td>HTMLElement</td><td>Element displaying operation status.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-renderRoleAssignmentSelector">
+<h3><span class="kind">Método</span> <code>renderRoleAssignmentSelector(container, roles, pairs, records, status)</code></h3>
+<p>Builds the role selector and its function/action assignment matrix.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>container</code></td><td>HTMLElement</td><td>Selector and matrix host element.</td></tr><tr><td><code>roles</code></td><td>Array&lt;Object&gt;</td><td>Role records.</td></tr><tr><td><code>pairs</code></td><td>Array&lt;Object&gt;</td><td>Functionality-action pairs.</td></tr><tr><td><code>records</code></td><td>Array&lt;Object&gt;</td><td>Existing role assignments.</td></tr><tr><td><code>status</code></td><td>HTMLElement</td><td>Element displaying operation status.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-describeRecord">
+<h3><span class="kind">Método</span> <code>describeRecord(record, labelField, idField)</code></h3>
+<p>Produces a display label for a record, falling back to its ID.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>record</code></td><td>Object</td><td>Record to describe.</td></tr><tr><td><code>labelField</code></td><td>string</td><td>Preferred display field.</td></tr><tr><td><code>idField</code></td><td>string</td><td>Fallback identifier field.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Human-readable record description.</p></article>
+
+<article class="api-entry" id="api-createAssignmentCheckbox">
+<h3><span class="kind">Método</span> <code>createAssignmentCheckbox(checked, label, status, onChange)</code></h3>
+<p>Creates an assignment checkbox and reports changes through a callback.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>checked</code></td><td>boolean</td><td>Whether the assignment is currently selected.</td></tr><tr><td><code>label</code></td><td>string</td><td>Accessible checkbox label.</td></tr><tr><td><code>status</code></td><td>HTMLElement</td><td>Element for displaying operation status.</td></tr><tr><td><code>onChange</code></td><td>Function</td><td>Sync or async assignment-change handler.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>HTMLInputElement</code> Configured assignment checkbox.</p></article>
+
+<article class="api-entry" id="api-submitRelationChange">
+<h3><span class="kind">Método</span> <code>submitRelationChange(entityName, action, fields)</code></h3>
+<p>Sends an ADD or DELETE request for one relation.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entityName</code></td><td>string</td><td>Entity/controller name.</td></tr><tr><td><code>action</code></td><td>string</td><td>Backend action to perform.</td></tr><tr><td><code>fields</code></td><td>Object</td><td>Relation fields to submit.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;Object&gt;</code> Backend response.</p></article>
+
+<article class="api-entry" id="api-finishMatrix">
+<h3><span class="kind">Método</span> <code>finishMatrix(container, table, rowCount, columnCount, status)</code></h3>
+<p>Wraps the matrix in a scrollable container and displays its status.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>container</code></td><td>HTMLElement</td><td>Matrix host element.</td></tr><tr><td><code>table</code></td><td>HTMLTableElement</td><td>Matrix table.</td></tr><tr><td><code>rowCount</code></td><td>number</td><td>Number of data rows.</td></tr><tr><td><code>columnCount</code></td><td>number</td><td>Number of data columns.</td></tr><tr><td><code>status</code></td><td>HTMLElement</td><td>Element displaying matrix status.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-generateValidationMethods">
+<h3><span class="kind">Método</span> <code>generateValidationMethods()</code></h3>
+<p>Creates per-field validation methods from the entity's configured rules.</p><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-showValidationError">
+<h3><span class="kind">Método</span> <code>showValidationError(fieldName, ruleName)</code></h3>
+<p>Converts a failed rule into its standard error code and displays it.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>fieldName</code></td><td>string</td><td>Field that failed validation.</td></tr><tr><td><code>ruleName</code></td><td>string</td><td>Validation rule that failed.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Generated validation error code.</p></article>
+
+<article class="api-entry" id="api-sincronizarGrupoCampo">
+<h3><span class="kind">Método</span> <code>sincronizarGrupoCampo(nombre, accion)</code></h3>
+<p>Sincroniza el espejo oculto de un grupo radio/checkbox y lanza su validación.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>nombre</code></td><td>string</td><td>Nombre del campo.</td></tr><tr><td><code>accion</code> <em>(opcional)</em></td><td>string</td><td>Acción activa del formulario (ADD, EDIT, SEARCH).</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-sincronizarGruposFormulario">
+<h3><span class="kind">Método</span> <code>sincronizarGruposFormulario()</code></h3>
+<p>Marca los grupos radio/checkbox a partir del valor del espejo oculto
+(útil al rellenar formularios EDIT, DELETE y SHOWCURRENT).</p><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-bloquearGruposFormulario">
+<h3><span class="kind">Método</span> <code>bloquearGruposFormulario()</code></h3>
+<p>Deshabilita los grupos radio/checkbox en formularios de solo lectura.</p><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-generateSubmitHandlers">
+<h3><span class="kind">Método</span> <code>generateSubmitHandlers()</code></h3>
+<p>Creates a submit-validation handler for each supported form action.</p><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-setTestFile">
+<h3><span class="kind">Método</span> <code>setTestFile(input, fileName)</code></h3>
+<p>Assigns a synthetic file to an input for validation tests.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>input</code></td><td>HTMLInputElement</td><td>File input to populate.</td></tr><tr><td><code>fileName</code></td><td>string|null</td><td>File name to use, or null to clear the input.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-getTestLabel">
+<h3><span class="kind">Método</span> <code>getTestLabel(key, fallback)</code></h3>
+<p>Resolves a test label from translations, with a fallback.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>key</code></td><td>string</td><td>Translation key or test key suffix.</td></tr><tr><td><code>fallback</code></td><td>string</td><td>Default label.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Translated or fallback label.</p></article>
+
+<article class="api-entry" id="api-manual_form_creation">
+<h3><span class="kind">Método</span> <code>manual_form_creation(accion='ADD')</code></h3>
+<p>Generates form markup from the entity's fields for the requested action.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>accion='ADD'</code> <em>(opcional)</em></td><td>string</td><td>Form action that determines field controls.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Generated form HTML.</p></article>
+
+<article class="api-entry" id="api-baseCreateForm">
+<h3><span class="kind">Método</span> <code>baseCreateForm(action)</code></h3>
+<p>Creates and displays the requested entity form inside the modal.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>action</code></td><td>string</td><td>Form action used to generate the form.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-CreateForm">
+<h3><span class="kind">Método</span> <code>CreateForm(action, datos=null)</code></h3>
+<p>Crea el formulario de la acción indicada (punto de entrada único).</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>action</code></td><td>string</td><td>Acción a realizar: ADD, EDIT, SEARCH, DELETE o SHOWCURRENT.</td></tr><tr><td><code>datos=null</code> <em>(opcional)</em></td><td>Object|null</td><td>Fila de datos para las acciones que la necesitan.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-CreateFormal">
+<h3><span class="kind">Método</span> <code>CreateFormal(action)</code></h3>
+<p>CreateFormal: crea formalmente el formulario para la acción indicada,
+conecta las validaciones de campo y del submit.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>action</code></td><td>string</td><td>Acción a realizar (ADD, EDIT, SEARCH).</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-setFormAttributes">
+<h3><span class="kind">Método</span> <code>setFormAttributes(action, submitHandler)</code></h3>
+<p>Configures the form method and optional submit handler for an action.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>action</code></td><td>string</td><td>Form action to perform.</td></tr><tr><td><code>submitHandler</code> <em>(opcional)</em></td><td>string</td><td>Name of the entity validation handler.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-ADD">
+<h3><span class="kind">Método</span> <code>ADD()</code></h3>
+<p>Submits the active form as a new entity record.</p><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;void&gt;</code> </p></article>
+
+<article class="api-entry" id="api-EDIT">
+<h3><span class="kind">Método</span> <code>EDIT()</code></h3>
+<p>Submits the active form as an entity-record update.</p><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;void&gt;</code> </p></article>
+
+<article class="api-entry" id="api-DELETE">
+<h3><span class="kind">Método</span> <code>DELETE()</code></h3>
+<p>Submits the active form to delete the selected entity record.</p><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;void&gt;</code> </p></article>
+
+<article class="api-entry" id="api-SEARCH">
+<h3><span class="kind">Método</span> <code>SEARCH(clearFilter=false)</code></h3>
+<p>Searches entity records and optionally clears the active search filter.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>clearFilter=false</code> <em>(opcional)</em></td><td>boolean</td><td>Whether to clear current filters.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;void&gt;</code> </p></article>
+
+<article class="api-entry" id="api-submitEntityAction">
+<h3><span class="kind">Método</span> <code>submitEntityAction(action)</code></h3>
+<p>Validates and submits the current form action.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>action</code></td><td>string</td><td>Entity action to execute.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;void&gt;</code> </p></article>
+
+<article class="api-entry" id="api-createForm_ADD">
+<h3><span class="kind">Método</span> <code>createForm_ADD()</code></h3>
+<p>Loads related options and displays a form for creating a record.</p><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;void&gt;</code> </p></article>
+
+<article class="api-entry" id="api-createForm_SEARCH">
+<h3><span class="kind">Método</span> <code>createForm_SEARCH()</code></h3>
+<p>Loads related options and displays a form for searching records.</p><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;void&gt;</code> </p></article>
+
+<article class="api-entry" id="api-createForm_EDIT">
+<h3><span class="kind">Método</span> <code>createForm_EDIT(row)</code></h3>
+<p>Displays a populated form for editing the selected record.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>row</code></td><td>Object</td><td>Record to edit.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-createForm_DELETE">
+<h3><span class="kind">Método</span> <code>createForm_DELETE(row)</code></h3>
+<p>Displays a read-only confirmation form for deleting a record.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>row</code></td><td>Object</td><td>Record to delete.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-createForm_SHOWCURRENT">
+<h3><span class="kind">Método</span> <code>createForm_SHOWCURRENT(row)</code></h3>
+<p>Displays the selected record in a read-only form.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>row</code></td><td>Object</td><td>Record to display.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-appendFormActions">
+<h3><span class="kind">Método</span> <code>appendFormActions(action)</code></h3>
+<p>Adds Cancel and, when appropriate, Submit actions to the form dialog.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>action</code></td><td>string</td><td>Form action determining which buttons to show.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-getActionLabel">
+<h3><span class="kind">Método</span> <code>getActionLabel(action, fallback)</code></h3>
+<p>Resolves a form-action label from translations, with a fallback.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>action</code></td><td>string</td><td>Action name used to build the translation key.</td></tr><tr><td><code>fallback</code></td><td>string</td><td>Default label.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Translated or fallback label.</p></article>
+
+<article class="api-entry" id="api-escapeHtml">
+<h3><span class="kind">Método</span> <code>escapeHtml(value)</code></h3>
+<p>Escapes HTML-special characters before inserting a value into markup.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>value</code></td><td>*</td><td>Value to escape.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> HTML-escaped value.</p></article>
+
+<article class="api-entry" id="api-cambiarmostrarespecial">
+<h3><span class="kind">Método</span> <code>cambiarmostrarespecial(attribute, value)</code></h3>
+<p>Turns a stored photo/file value into a safe link with a small preview.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>attribute</code></td><td>string</td><td>Field name used to construct the file URL.</td></tr><tr><td><code>value</code></td><td>string</td><td>Stored filename or URL.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Safe preview markup, or the unchanged value for non-file fields.</p></article>
+
+<article class="api-entry" id="api-getStoredFileName">
+<h3><span class="kind">Método</span> <code>getStoredFileName(value)</code></h3>
+<p>Extracts and decodes the stored filename from a filename, URL, or preview markup.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>value</code></td><td>*</td><td>Value that may contain a stored filename or URL.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Decoded filename, or an empty string when unavailable.</p></article>
+
+<article class="api-entry" id="api-actualizarEnlaceFotoFormulario">
+<h3><span class="kind">Método</span> <code>actualizarEnlaceFotoFormulario(row)</code></h3>
+<p>Adds the existing photo preview to an edit or read-only form.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>row</code></td><td>Object</td><td>Record containing the stored filename.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+</section>
+
+<section class="api-file" id="file-app_EstiloDinamico_js">
+<h2 class="file-title"><code>app/EstiloDinamico.js</code></h2>
+
+<article class="api-entry" id="api-_sin_nombre_">
+<h3><span class="kind">Documentación</span> <code>(sin nombre)</code></h3>
+<p>EstiloDinamico.js — Fondo reactivo de cuadrícula de puntos.</p>
+<p>Dibuja una retícula de puntos en un &lt;canvas&gt; fijo a pantalla completa
+(#background-portal). Al mover el ratón, los puntos cercanos se iluminan
+en azul y conservan una energía que decae con el tiempo, dejando un rastro
+luminoso que se desvanece detrás del cursor.</p>
+<p>Inspirado en el fondo dinámico de https://rimjob.dog/ (grid de puntos que
+se ilumina en azul alrededor del ratón con estela fading).
+Compatible con Base/css/EstiloDinamico.css.</p></article>
+
+<article class="api-entry" id="api-ensurePortal">
+<h3><span class="kind">Función</span> <code>ensurePortal()</code></h3>
+<p>Crea (si no existe) el contenedor del fondo animado.</p><p class="returns"><strong>Devuelve</strong> <code>HTMLElement</code> Contenedor del fondo.</p></article>
+
+<article class="api-entry" id="api-resize">
+<h3><span class="kind">Función</span> <code>resize()</code></h3>
+<p>Ajusta el canvas al tamaño de la ventana y reconstruye la retícula.</p></article>
+
+<article class="api-entry" id="api-buildGrid">
+<h3><span class="kind">Función</span> <code>buildGrid()</code></h3>
+<p>Genera los puntos de la retícula según el tamaño actual.</p></article>
+
+<article class="api-entry" id="api-distanceToSegment">
+<h3><span class="kind">Función</span> <code>distanceToSegment()</code></h3>
+<p>Distancia de un punto al segmento recorrido por el ratón desde la
+última posición. Así el rastro es continuo incluso si el ratón se
+mueve rápido entre dos frames.</p></article>
+
+<article class="api-entry" id="api-illuminate">
+<h3><span class="kind">Función</span> <code>illuminate(now)</code></h3>
+<p>Ilumina los puntos cercanos al recorrido del ratón.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>now</code></td><td>number</td><td>Marca de tiempo del frame.</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-frame">
+<h3><span class="kind">Función</span> <code>frame(now)</code></h3>
+<p>Dibuja un frame de la animación y programa el siguiente.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>now</code></td><td>number</td><td>Marca de tiempo del frame.</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-onMove">
+<h3><span class="kind">Función</span> <code>onMove(event)</code></h3>
+<p>Actualiza la posición del ratón.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>event</code></td><td>MouseEvent|PointerEvent</td><td>Evento de movimiento.</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-init">
+<h3><span class="kind">Función</span> <code>init()</code></h3>
+<p>Inicializa el canvas, los eventos y la animación del fondo.</p></article>
+</section>
+
+<section class="api-file" id="file-app_etiqueta_estructura_etiqueta_js">
+<h2 class="file-title"><code>app/etiqueta/estructura_etiqueta.js</code></h2>
+
+<article class="api-entry" id="api-estructura_etiqueta">
+<h3><span class="kind">Constante</span> <code>estructura_etiqueta</code></h3>
+<p>`etiqueta` — Etiqueta: agrupación simple con identificador y nombre.</p></article>
+</section>
+
+<section class="api-file" id="file-app_etiqueta_etiqueta_Class_js">
+<h2 class="file-title"><code>app/etiqueta/etiqueta_Class.js</code></h2>
+
+<article class="api-entry" id="api-etiqueta">
+<h3><span class="kind">Clase</span> <code>etiqueta</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `etiqueta`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_field_entity_estructura_field_entity_js">
+<h2 class="file-title"><code>app/field_entity/estructura_field_entity.js</code></h2>
+
+<article class="api-entry" id="api-estructura_field_entity">
+<h3><span class="kind">Constante</span> <code>estructura_field_entity</code></h3>
+<p>`field_entity` — Campos de un formulario de entidad, con su tipo y longitud.</p></article>
+</section>
+
+<section class="api-file" id="file-app_field_entity_field_entity_Class_js">
+<h2 class="file-title"><code>app/field_entity/field_entity_Class.js</code></h2>
+
+<article class="api-entry" id="api-field_entity">
+<h3><span class="kind">Clase</span> <code>field_entity</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `field_entity`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_form_entity_estructura_form_entity_js">
+<h2 class="file-title"><code>app/form_entity/estructura_form_entity.js</code></h2>
+
+<article class="api-entry" id="api-estructura_form_entity">
+<h3><span class="kind">Constante</span> <code>estructura_form_entity</code></h3>
+<p>`form_entity` — Formularios de entidad registrados en el sistema.</p></article>
+</section>
+
+<section class="api-file" id="file-app_form_entity_form_entity_Class_js">
+<h2 class="file-title"><code>app/form_entity/form_entity_Class.js</code></h2>
+
+<article class="api-entry" id="api-form_entity">
+<h3><span class="kind">Clase</span> <code>form_entity</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `form_entity`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_funcionalidad_accion_estructura_funcionalidad_accion_js">
+<h2 class="file-title"><code>app/funcionalidad_accion/estructura_funcionalidad_accion.js</code></h2>
+
+<article class="api-entry" id="api-estructura_funcionalidad_accion">
+<h3><span class="kind">Constante</span> <code>estructura_funcionalidad_accion</code></h3>
+<p>Entidad 'funcionalidad_accion'.</p></article>
+</section>
+
+<section class="api-file" id="file-app_funcionalidad_accion_funcionalidad_accion_Class_js">
+<h2 class="file-title"><code>app/funcionalidad_accion/funcionalidad_accion_Class.js</code></h2>
+
+<article class="api-entry" id="api-funcionalidad_accion">
+<h3><span class="kind">Clase</span> <code>funcionalidad_accion</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `funcionalidad_accion`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_funcionalidad_accion_funcionalidad_accion_tests_js">
+<h2 class="file-title"><code>app/funcionalidad_accion/funcionalidad_accion_tests.js</code></h2>
+
+<article class="api-entry" id="api-funcionalidad_accion_def_tests">
+<h3><span class="kind">Constante</span> <code>funcionalidad_accion_def_tests</code></h3>
+<p class="type">Tipo: <code>{Array&lt;Array&gt;}</code></p>
+<p>Definiciones de los tests de la entidad funcionalidad_accion: campo, tipo de test, acción y resultado esperado.</p></article>
+
+<article class="api-entry" id="api-funcionalidad_accion_pruebas">
+<h3><span class="kind">Constante</span> <code>funcionalidad_accion_pruebas</code></h3>
+<p class="type">Tipo: <code>{Array&lt;Array&gt;}</code></p>
+<p>Batería de pruebas de funcionalidad_accion: valores de entrada y resultado esperado por caso.</p></article>
+</section>
+
+<section class="api-file" id="file-app_funcionalidad_estructura_funcionalidad_js">
+<h2 class="file-title"><code>app/funcionalidad/estructura_funcionalidad.js</code></h2>
+
+<article class="api-entry" id="api-estructura_funcionalidad">
+<h3><span class="kind">Constante</span> <code>estructura_funcionalidad</code></h3>
+<p>Entidad 'funcionalidad'.</p></article>
+</section>
+
+<section class="api-file" id="file-app_funcionalidad_funcionalidad_Class_js">
+<h2 class="file-title"><code>app/funcionalidad/funcionalidad_Class.js</code></h2>
+
+<article class="api-entry" id="api-funcionalidad">
+<h3><span class="kind">Clase</span> <code>funcionalidad</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `funcionalidad`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_funcionalidad_funcionalidad_tests_js">
+<h2 class="file-title"><code>app/funcionalidad/funcionalidad_tests.js</code></h2>
+
+<article class="api-entry" id="api-funcionalidad_def_tests">
+<h3><span class="kind">Constante</span> <code>funcionalidad_def_tests</code></h3>
+<p class="type">Tipo: <code>{Array&lt;Array&gt;}</code></p>
+<p>Definiciones de los tests de la entidad funcionalidad: campo, tipo de test, acción y resultado esperado.</p></article>
+
+<article class="api-entry" id="api-funcionalidad_pruebas">
+<h3><span class="kind">Constante</span> <code>funcionalidad_pruebas</code></h3>
+<p class="type">Tipo: <code>{Array&lt;Array&gt;}</code></p>
+<p>Batería de pruebas de funcionalidad: valores de entrada y resultado esperado por caso.</p></article>
+</section>
+
+<section class="api-file" id="file-app_General_Entity_Class_js">
+<h2 class="file-title"><code>app/General_Entity_Class.js</code></h2>
+
+<article class="api-entry" id="api-General_Entity_Class">
+<h3><span class="kind">Clase</span> <code>General_Entity_Class</code></h3>
+<p>General_Entity_Class.js — motor común de entidades.</p>
+<p>Es la base de todas las entidades de la interfaz. Cada clase concreta solo
+declara su estructura (formato de entidad_estructura.js) y aquí se conecta
+todo lo demás: validaciones por campo y acción, envío de formularios,
+formularios ADD/EDIT/SEARCH/DELETE/SHOWCURRENT, tabla de datos, relaciones…</p>
+<p>La forma recomendada de definir una entidad es:</p>
+<p>  const estructura_miEntidad = { entity: 'miEntidad', attributes: { ... } };</p>
+<p>  class miEntidad extends General_Entity_Class {
+      constructor(esTest = 'no') {
+          super(estructura_miEntidad, esTest);
+      }
+  }</p>
+<p>También se acepta el formato antiguo (nombre, fields, columnas, especiales,
+esTest) para no romper las clases que aún no se han migrado.</p>
+<p>El trabajo pesado lo hace EntityHelper, que se crea en el constructor.</p></article>
+
+<article class="api-entry" id="api-fromEstructura">
+<h3><span class="kind">Método</span> <code>fromEstructura(estructura)</code></h3>
+<p>Adapta una definición `estructura_&lt;entidad&gt;` del formato oficial
+(entidad_estructura.js) al esquema interno basado en `fields`.</p>
+<p>Cada atributo declara `html`, `db` y `rules.validations`. Este método
+traduce esos bloques a las propiedades que ya entienden EntityHelper y
+las clases Dom, y conserva los códigos de error personalizados.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>estructura</code></td><td>Object</td><td>Definición oficial de la entidad.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>{nombreentidad: string, fields: Array&lt;Object&gt;, columnasamostrar: Array&lt;string&gt;, mostrarespecial: Array&lt;string&gt;</code> }</p></article>
+
+<article class="api-entry" id="api-fromValidations">
+<h3><span class="kind">Método</span> <code>fromValidations(reglas)</code></h3>
+<p>Traduce las validaciones oficiales de un atributo/acción al formato
+interno. Las claves atómicas son arrays [parámetro, códigoError].</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>reglas</code></td><td>Object</td><td>Bloque rules.validations.&lt;ACCION&gt;.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Object</code> Reglas internas de EntityHelper.</p></article>
+
+<article class="api-entry" id="api-toAttributes">
+<h3><span class="kind">Método</span> <code>toAttributes(fields)</code></h3>
+<p>Vista inversa: construye un objeto `attributes` del formato oficial a
+partir del esquema interno `fields`. Permite que cualquier entidad
+(también las del formato antiguo) exponga `entidad.attributes`.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>fields</code></td><td>Array&lt;Object&gt;</td><td>Campos internos de la entidad.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Object</code> Atributos con la forma html/db/rules de entidad_estructura.js.</p></article>
+
+<article class="api-entry" id="api-toEstructura">
+<h3><span class="kind">Método</span> <code>toEstructura(entidad)</code></h3>
+<p>Empaqueta una entidad completa en el formato oficial `estructura_&lt;entidad&gt;`.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entidad</code></td><td>Object</td><td>Instancia con nombreentidad, fields, columnas y especiales.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Object</code> Estructura lista para `super(estructura, esTest)`.</p></article>
+
+<article class="api-entry" id="api-toValidations">
+<h3><span class="kind">Método</span> <code>toValidations(field)</code></h3>
+<p>Traduce las reglas internas de un campo al bloque oficial
+`rules.validations.&lt;ACCION&gt;` (cada regla es [parámetro, códigoError]).</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>field</code></td><td>Object</td><td>Campo interno.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Object</code> Validaciones por acción.</p></article>
+
+<article class="api-entry" id="api-formatearEstructura">
+<h3><span class="kind">Método</span> <code>formatearEstructura(valor, nivel=0)</code></h3>
+<p>Serializa una estructura oficial en un formato compacto y legible:
+claves sin comillas cuando son identificadores, arrays simples en línea
+y objetos pequeños en una sola línea cuando caben.
+No cambia los datos, solo su representación.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>valor</code></td><td>*</td><td>Valor a serializar (objeto, array o primitivo).</td></tr><tr><td><code>nivel=0</code> <em>(opcional)</em></td><td>number</td><td>Nivel de sangría.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Representación compacta.</p></article>
+
+<article class="api-entry" id="api-formatearEstructuraInline">
+<h3><span class="kind">Método</span> <code>formatearEstructuraInline(valor)</code></h3>
+<p>Intenta representar un valor en una sola línea.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>valor</code></td><td>*</td><td>Valor a representar.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string|null</code> Representación en línea, o null si no es posible.</p></article>
+
+<article class="api-entry" id="api-generarFicherosNuevaClase">
+<h3><span class="kind">Método</span> <code>generarFicherosNuevaClase(entidadActual, nombreNueva='mi_entidad', fieldsEjemplo=null)</code></h3>
+<p>Genera los ficheros de una entidad nueva respetando la separación oficial:
+estructura en `estructura_&lt;nombre&gt;.js` y clase en `&lt;nombre&gt;_Class.js`.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entidadActual</code></td><td>string</td><td>Entidad de partida (solo informativa).</td></tr><tr><td><code>nombreNueva='mi_entidad'</code> <em>(opcional)</em></td><td>string</td><td>Nombre de la entidad nueva.</td></tr><tr><td><code>fieldsEjemplo=null</code> <em>(opcional)</em></td><td>Array&lt;Object&gt;|null</td><td>Campos de ejemplo.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Array&lt;{nombre: string, codigo: string</code> &gt;} Ficheros generados.</p></article>
+
+<article class="api-entry" id="api-generarCodigoNuevaClase">
+<h3><span class="kind">Método</span> <code>generarCodigoNuevaClase(entidadActual, nombreNueva='mi_entidad', fieldsEjemplo=null)</code></h3>
+<p>Devuelve el código de los dos ficheros en un único texto con marcadores
+`// @file`, que es lo que se muestra en el editor.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entidadActual</code></td><td>string</td><td>Entidad de partida.</td></tr><tr><td><code>nombreNueva='mi_entidad'</code> <em>(opcional)</em></td><td>string</td><td>Nombre de la entidad nueva.</td></tr><tr><td><code>fieldsEjemplo=null</code> <em>(opcional)</em></td><td>Array&lt;Object&gt;|null</td><td>Campos de ejemplo.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Código combinado del editor.</p></article>
+</section>
+
+<section class="api-file" id="file-app_Gestor_class_js">
+<h2 class="file-title"><code>app/Gestor_class.js</code></h2>
+
+<article class="api-entry" id="api-Gestor_class">
+<h3><span class="kind">Función</span> <code>Gestor_class(nombreEntidad)</code></h3>
+<p>Gestor_class.js — instancia la entidad seleccionada desde el menú dinámico.
+Usa el RegistroEntidades si está disponible; si no, resuelve el binding
+global (window/globalThis) y, como último recurso, eval directo.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>nombreEntidad</code></td><td>string</td><td>Nombre de la clase de entidad a instanciar</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>object|null</code> instancia de la entidad o null si la clase no existe</p></article>
+</section>
+
+<section class="api-file" id="file-app_Montse_aportacion_estructura_Montse_aportacion_js">
+<h2 class="file-title"><code>app/Montse_aportacion/estructura_Montse_aportacion.js</code></h2>
+
+<article class="api-entry" id="api-estructura_Montse_aportacion">
+<h3><span class="kind">Constante</span> <code>estructura_Montse_aportacion</code></h3>
+<p>`Montse_aportacion` — Aportaciones asociadas a un proceso y a una ubicación.</p></article>
+</section>
+
+<section class="api-file" id="file-app_Montse_aportacion_Montse_aportacion_Class_js">
+<h2 class="file-title"><code>app/Montse_aportacion/Montse_aportacion_Class.js</code></h2>
+
+<article class="api-entry" id="api-Montse_aportacion">
+<h3><span class="kind">Clase</span> <code>Montse_aportacion</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `Montse_aportacion`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_Montse_proceso_estructura_Montse_proceso_js">
+<h2 class="file-title"><code>app/Montse_proceso/estructura_Montse_proceso.js</code></h2>
+
+<article class="api-entry" id="api-estructura_Montse_proceso">
+<h3><span class="kind">Constante</span> <code>estructura_Montse_proceso</code></h3>
+<p>`Montse_proceso` — Procesos con documentación adjunta y fecha de aprobación.</p></article>
+</section>
+
+<section class="api-file" id="file-app_Montse_proceso_Montse_proceso_Class_js">
+<h2 class="file-title"><code>app/Montse_proceso/Montse_proceso_Class.js</code></h2>
+
+<article class="api-entry" id="api-Montse_proceso">
+<h3><span class="kind">Clase</span> <code>Montse_proceso</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `Montse_proceso`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_Montse_ubicacion_estructura_Montse_ubicacion_js">
+<h2 class="file-title"><code>app/Montse_ubicacion/estructura_Montse_ubicacion.js</code></h2>
+
+<article class="api-entry" id="api-estructura_Montse_ubicacion">
+<h3><span class="kind">Constante</span> <code>estructura_Montse_ubicacion</code></h3>
+<p>`Montse_ubicacion` — Ubicaciones con coordenadas y cuatro fotografías orientadas.</p></article>
+</section>
+
+<section class="api-file" id="file-app_Montse_ubicacion_Montse_ubicacion_Class_js">
+<h2 class="file-title"><code>app/Montse_ubicacion/Montse_ubicacion_Class.js</code></h2>
+
+<article class="api-entry" id="api-Montse_ubicacion">
+<h3><span class="kind">Clase</span> <code>Montse_ubicacion</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `Montse_ubicacion`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_Montse_usuario_estructura_Montse_usuario_js">
+<h2 class="file-title"><code>app/Montse_usuario/estructura_Montse_usuario.js</code></h2>
+
+<article class="api-entry" id="api-estructura_Montse_usuario">
+<h3><span class="kind">Constante</span> <code>estructura_Montse_usuario</code></h3>
+<p>`Montse_usuario` — Usuarios del módulo Montse con datos personales y de acceso.</p></article>
+</section>
+
+<section class="api-file" id="file-app_Montse_usuario_Montse_usuario_Class_js">
+<h2 class="file-title"><code>app/Montse_usuario/Montse_usuario_Class.js</code></h2>
+
+<article class="api-entry" id="api-Montse_usuario">
+<h3><span class="kind">Clase</span> <code>Montse_usuario</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `Montse_usuario`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_NuevaClase_js">
+<h2 class="file-title"><code>app/NuevaClase.js</code></h2>
+
+<article class="api-entry" id="api-nuevaClaseEditores">
+<h3><span class="kind">Constante</span> <code>nuevaClaseEditores</code> <span class="badge">interno</span></h3>
+<p class="type">Tipo: <code>{Object&lt;string, Object|null&gt;}</code></p>
+<p>Editores CodeMirror activos por pestaña (estructura/clase).</p></article>
+
+<article class="api-entry" id="api-nuevaClaseFicheros">
+<h3><span class="kind">Constante</span> <code>nuevaClaseFicheros</code> <span class="badge">interno</span></h3>
+<p class="type">Tipo: <code>{Array&lt;{nombre: string, codigo: string, clave: string}&gt;}</code></p>
+<p>Ficheros generados para la entidad nueva.</p></article>
+
+<article class="api-entry" id="api-nuevaClasePestana">
+<h3><span class="kind">Constante</span> <code>nuevaClasePestana</code> <span class="badge">interno</span></h3>
+<p class="type">Tipo: <code>{string}</code></p>
+<p>Pestaña activa del editor.</p></article>
+
+<article class="api-entry" id="api-mostrarApiNuevaClase">
+<h3><span class="kind">Función</span> <code>mostrarApiNuevaClase()</code></h3>
+<p>Abre el panel del editor para crear una nueva clase.</p><p class="returns"><strong>Devuelve</strong> <code>Array&lt;{nombre: string, codigo: string</code> &gt;} Ficheros generados.</p></article>
+
+<article class="api-entry" id="api-crearEditorNuevaClase">
+<h3><span class="kind">Función</span> <code>crearEditorNuevaClase(idTextarea)</code></h3>
+<p>Crea un editor CodeMirror sobre un textarea.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>idTextarea</code></td><td>string</td><td>Id del textarea.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Object|null</code> Editor creado, o null si no hay CodeMirror.</p></article>
+
+<article class="api-entry" id="api-activarPestanaNuevaClase">
+<h3><span class="kind">Función</span> <code>activarPestanaNuevaClase(pestana)</code></h3>
+<p>Activa una pestaña (estructura o clase) y enfoca su editor.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>pestana</code></td><td>string</td><td>'estructura' o 'clase'.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-obtenerCodigoNuevaClase">
+<h3><span class="kind">Función</span> <code>obtenerCodigoNuevaClase(pestana)</code></h3>
+<p>Recupera el código de una pestaña (CodeMirror o textarea).</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>pestana</code> <em>(opcional)</em></td><td>string</td><td>Pestaña; por defecto la activa.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Código actual.</p></article>
+
+<article class="api-entry" id="api-obtenerFicherosNuevaClase">
+<h3><span class="kind">Función</span> <code>obtenerFicherosNuevaClase()</code></h3>
+<p>Recupera los dos ficheros con el contenido actual de sus pestañas.</p><p class="returns"><strong>Devuelve</strong> <code>Array&lt;{nombre: string, codigo: string</code> &gt;} Ficheros actuales.</p></article>
+
+<article class="api-entry" id="api-obtenerNombreClase">
+<h3><span class="kind">Función</span> <code>obtenerNombreClase(codigo)</code></h3>
+<p>Extrae el nombre de la clase declarada en el código.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>codigo</code></td><td>string</td><td>Código JavaScript.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string|null</code> Nombre de la clase, o null si no se encuentra.</p></article>
+
+<article class="api-entry" id="api-cerrarNuevaClase">
+<h3><span class="kind">Función</span> <code>cerrarNuevaClase()</code></h3>
+<p>Oculta el panel de creación de clases.</p><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-descargarNuevaClase">
+<h3><span class="kind">Función</span> <code>descargarNuevaClase()</code></h3>
+<p>Descarga cada pestaña como un fichero .js independiente.</p><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-cargarClaseRealtime">
+<h3><span class="kind">Función</span> <code>cargarClaseRealtime()</code></h3>
+<p>Carga la clase en tiempo real y la registra en el menú dinámico.</p>
+<p>No hace falta WebAssembly: una clase JS se evalúa con `new Function` y se
+registra en `RegistroEntidades` (WASM no puede definir clases ni registrar
+constructores JS).</p><p class="returns"><strong>Devuelve</strong> <code>Function|null</code> Clase registrada, o null si hay un error.</p></article>
+</section>
+
+<section class="api-file" id="file-app_persona_estructura_persona_js">
+<h2 class="file-title"><code>app/persona/estructura_persona.js</code></h2>
+
+<article class="api-entry" id="api-estructura_persona">
+<h3><span class="kind">Constante</span> <code>estructura_persona</code></h3>
+<p>Entidad 'persona'.
+Añade validaciones personalizadas `personalize_*` (activadas por flag `personalized`):
+DNI (mod 23), fecha real, teléfono, email.</p></article>
+</section>
+
+<section class="api-file" id="file-app_persona_persona_Class_js">
+<h2 class="file-title"><code>app/persona/persona_Class.js</code></h2>
+
+<article class="api-entry" id="api-persona">
+<h3><span class="kind">Clase</span> <code>persona</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `persona`.</p></article>
+
+<article class="api-entry" id="api-persona_personalize_fechaNacimiento_persona">
+<h3><span class="kind">Método</span> <code>persona.personalize_fechaNacimiento_persona()</code></h3>
+<p>Validates that the entered birth date is a real date in dd/mm/yyyy format.</p><p class="returns"><strong>Devuelve</strong> <code>boolean|string</code> True when valid or empty; otherwise the date error code.</p></article>
+
+<article class="api-entry" id="api-persona_personalize_dni">
+<h3><span class="kind">Método</span> <code>persona.personalize_dni()</code></h3>
+<p>Validates the checksum letter of a Spanish DNI.</p><p class="returns"><strong>Devuelve</strong> <code>boolean|string</code> True when valid or empty; otherwise the DNI error code.</p></article>
+
+<article class="api-entry" id="api-persona_personalize_telefono_persona">
+<h3><span class="kind">Método</span> <code>persona.personalize_telefono_persona()</code></h3>
+<p>Validates that a Spanish phone number starts with 6–9.</p><p class="returns"><strong>Devuelve</strong> <code>boolean|string</code> True when valid or empty; otherwise the phone error code.</p></article>
+
+<article class="api-entry" id="api-persona_personalize_email_persona">
+<h3><span class="kind">Método</span> <code>persona.personalize_email_persona()</code></h3>
+<p>Validates the email address with stricter local-part and domain rules.</p><p class="returns"><strong>Devuelve</strong> <code>boolean|string</code> True when valid or empty; otherwise the email error code.</p></article>
+</section>
+
+<section class="api-file" id="file-app_persona_persona_tests_js">
+<h2 class="file-title"><code>app/persona/persona_tests.js</code></h2>
+
+<article class="api-entry" id="api-persona_def_tests">
+<h3><span class="kind">Constante</span> <code>persona_def_tests</code></h3>
+<p class="type">Tipo: <code>{Array&lt;Array&gt;}</code></p>
+<p>Definiciones de los tests de la entidad persona: campo, tipo de test, acción y resultado esperado.</p></article>
+
+<article class="api-entry" id="api-persona_pruebas">
+<h3><span class="kind">Constante</span> <code>persona_pruebas</code></h3>
+<p class="type">Tipo: <code>{Array&lt;Array&gt;}</code></p>
+<p>Batería de pruebas de persona: valores de entrada y resultado esperado por caso.</p></article>
+</section>
+
+<section class="api-file" id="file-app_programa_area_estructura_programa_area_js">
+<h2 class="file-title"><code>app/programa_area/estructura_programa_area.js</code></h2>
+
+<article class="api-entry" id="api-estructura_programa_area">
+<h3><span class="kind">Constante</span> <code>estructura_programa_area</code></h3>
+<p>`programa_area` — Relación N:M entre programas y áreas.</p></article>
+</section>
+
+<section class="api-file" id="file-app_programa_area_programa_area_Class_js">
+<h2 class="file-title"><code>app/programa_area/programa_area_Class.js</code></h2>
+
+<article class="api-entry" id="api-programa_area">
+<h3><span class="kind">Clase</span> <code>programa_area</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `programa_area`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_programa_etiqueta_estructura_programa_etiqueta_js">
+<h2 class="file-title"><code>app/programa_etiqueta/estructura_programa_etiqueta.js</code></h2>
+
+<article class="api-entry" id="api-estructura_programa_etiqueta">
+<h3><span class="kind">Constante</span> <code>estructura_programa_etiqueta</code></h3>
+<p>`programa_etiqueta` — Relación N:M entre programas y etiquetas.</p></article>
+</section>
+
+<section class="api-file" id="file-app_programa_etiqueta_programa_etiqueta_Class_js">
+<h2 class="file-title"><code>app/programa_etiqueta/programa_etiqueta_Class.js</code></h2>
+
+<article class="api-entry" id="api-programa_etiqueta">
+<h3><span class="kind">Clase</span> <code>programa_etiqueta</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `programa_etiqueta`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_programa_estructura_programa_js">
+<h2 class="file-title"><code>app/programa/estructura_programa.js</code></h2>
+
+<article class="api-entry" id="api-estructura_programa">
+<h3><span class="kind">Constante</span> <code>estructura_programa</code></h3>
+<p>`programa` — Programas de intervención/evaluación con imagen y fichero asociados.</p></article>
+</section>
+
+<section class="api-file" id="file-app_programa_programa_Class_js">
+<h2 class="file-title"><code>app/programa/programa_Class.js</code></h2>
+
+<article class="api-entry" id="api-programa">
+<h3><span class="kind">Clase</span> <code>programa</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `programa`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_project_estructura_project_js">
+<h2 class="file-title"><code>app/project/estructura_project.js</code></h2>
+
+<article class="api-entry" id="api-estructura_project">
+<h3><span class="kind">Constante</span> <code>estructura_project</code></h3>
+<p>`project` — Proyectos con fechas, responsable y documento adjunto.</p></article>
+</section>
+
+<section class="api-file" id="file-app_project_project_Class_js">
+<h2 class="file-title"><code>app/project/project_Class.js</code></h2>
+
+<article class="api-entry" id="api-project">
+<h3><span class="kind">Clase</span> <code>project</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `project`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_RegistroEntidades_js">
+<h2 class="file-title"><code>app/RegistroEntidades.js</code></h2>
+
+<article class="api-entry" id="api-_sin_nombre_">
+<h3><span class="kind">Documentación</span> <code>(sin nombre)</code></h3>
+<p>RegistroEntidades.js — descubrimiento dinámico de entidades.</p>
+<p>Cualquier clase de entidad añadida a app/ que cumpla la estructura base
+(extends AbstractEntidad, con fields/nombreentidad) se registra sola al
+cargarse y aparece como botón en el menú. No hace falta editar index.html
+ni un manifiesto: basta con añadir el &lt;script&gt; de la clase (o dejar que
+cargue el propio registro con cargarClase()).</p></article>
+
+<article class="api-entry" id="api-estructurasCargadas">
+<h3><span class="kind">Constante</span> <code>estructurasCargadas</code></h3>
+<p class="type">Tipo: <code>{Object&lt;string, Object&gt;}</code></p>
+<p>Estructuras de entidad cargadas, indexadas por nombre.
+Permiten que la clase general construya la interfaz de una entidad
+aunque no exista una clase específica para ella.</p></article>
+
+<article class="api-entry" id="api-registrar">
+<h3><span class="kind">Función</span> <code>registrar(nombre, Clase)</code></h3>
+<p>Registra una clase de entidad. La clase debe tener un constructor
+y cumplir la estructura base de entidad_estructura.js.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>nombre</code></td><td>string</td><td>Nombre de la clase</td></tr><tr><td><code>Clase</code></td><td>Function</td><td>Constructor de la entidad</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-loadScript">
+<h3><span class="kind">Función</span> <code>loadScript(src)</code></h3>
+<p>Carga un script en el documento y espera a su carga.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>src</code></td><td>string</td><td>Ruta del script.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;boolean&gt;</code> true si se cargó correctamente.</p></article>
+
+<article class="api-entry" id="api-cargarClase">
+<h3><span class="kind">Función</span> <code>cargarClase(nombre, archivo)</code></h3>
+<p>Carga dinámicamente el script de una clase si aún no está cargado.
+Convención: app/&lt;nombre&gt;/&lt;nombre&gt;_Class.js, o un archivo explícito.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>nombre</code></td><td>string</td><td>Nombre de la entidad.</td></tr><tr><td><code>archivo</code> <em>(opcional)</em></td><td>string</td><td>Ruta explícita del script.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;boolean&gt;</code> true si la clase quedó disponible.</p></article>
+
+<article class="api-entry" id="api-resolverGlobal">
+<h3><span class="kind">Función</span> <code>resolverGlobal(nombre)</code></h3>
+<p>Busca un binding global (clase, constante...).</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>nombre</code></td><td>string</td><td>Identificador global.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>*</code> Valor encontrado o null.</p></article>
+
+<article class="api-entry" id="api-cargarEstructura">
+<h3><span class="kind">Función</span> <code>cargarEstructura(nombre, archivo)</code></h3>
+<p>Carga el fichero estructura_&lt;entidad&gt;.js antes que su clase.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>nombre</code></td><td>string</td><td>Nombre de la entidad.</td></tr><tr><td><code>archivo</code> <em>(opcional)</em></td><td>string</td><td>Ruta explícita del script.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;boolean&gt;</code> true si la estructura quedó disponible.</p></article>
+
+<article class="api-entry" id="api-obtenerEstructura">
+<h3><span class="kind">Función</span> <code>obtenerEstructura(nombre)</code></h3>
+<p>Devuelve la estructura cargada de una entidad (si existe).</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>nombre</code></td><td>string</td><td>Nombre de la entidad.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Object|null</code> Estructura cargada o null.</p></article>
+
+<article class="api-entry" id="api-cargarTests">
+<h3><span class="kind">Función</span> <code>cargarTests(nombre, manifest)</code></h3>
+<p>Carga el fichero *_tests.js de una entidad si el manifiesto lo conoce.
+El botón TEST evalúa `persona_def_tests` / `persona_pruebas`, que viven en
+ese fichero, así que deben cargarse junto a la clase.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>nombre</code></td><td>string</td><td>Nombre de la entidad.</td></tr><tr><td><code>manifest</code> <em>(opcional)</em></td><td>Object</td><td>Manifiesto del índice (por defecto el global).</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;boolean&gt;</code> true si el fichero se cargó o ya estaba.</p></article>
+
+<article class="api-entry" id="api-indice">
+<h3><span class="kind">Constante</span> <code>indice</code></h3>
+<p>Descubre y carga TODAS las clases de entidad listadas en el índice
+generado por generar_indice.js, sin editar index.html.</p><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;string[]&gt;</code> Nombres de entidades disponibles. /    function cargarDesdeIndice() {</p></article>
+
+<article class="api-entry" id="api-construirBotones">
+<h3><span class="kind">Función</span> <code>construirBotones(contenedorId)</code></h3>
+<p>Construye botones reales para todas las entidades registradas.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>contenedorId</code></td><td>string</td><td>Id del elemento donde colocar los botones.</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-abrirDocumentacion">
+<h3><span class="kind">Función</span> <code>abrirDocumentacion()</code></h3>
+<p>Abre la documentación generada en `Documentation/index.html`.
+También se invoca al pulsar F1.</p><p class="returns"><strong>Devuelve</strong> <code>Window|null</code> Ventana abierta, o null si no hay navegador.</p></article>
+</section>
+
+<section class="api-file" id="file-app_Relacion_Class_js">
+<h2 class="file-title"><code>app/Relacion_Class.js</code></h2>
+
+<article class="api-entry" id="api-Relacion">
+<h3><span class="kind">Clase</span> <code>Relacion</code></h3>
+<p>Relacion_Class.js — clase que define CÓMO SE DEFINEN LAS RELACIONES entre entidades.</p>
+<p>Una Relacion describe una asociación (FK) entre dos entidades:
+  origen       : entidad que contiene la clave foránea        (ej. 'usuario')
+  origenCampo  : campo FK en la entidad origen                 (ej. 'id_rol')
+  destino      : entidad referenciada                          (ej. 'rol')
+  destinoClave : clave primaria en destino                     (ej. 'id_rol')
+  etiqueta     : campo a MOSTRAR como nombre (no la clave)     (ej. 'rol_name')
+  tipo         : 'muchos_a_uno' | 'uno_a_muchos' | 'muchos_a_muchos'</p>
+<p>El registro global `Relaciones` guarda las relaciones declaradas y permite
+resolver la etiqueta visible de una clave foránea.</p></article>
+
+<article class="api-entry" id="api-resolverEtiqueta">
+<h3><span class="kind">Método</span> <code>resolverEtiqueta()</code></h3>
+<p>Resuelve la etiqueta visible de `valorClave` buscando en `registrosDestino`.</p></article>
+
+<article class="api-entry" id="api-valorDe">
+<h3><span class="kind">Método</span> <code>valorDe()</code></h3>
+<p>Lee un valor de una fila tolerando nombres normalizados (id_rol / idRol).</p></article>
+
+<article class="api-entry" id="api-inferirEtiqueta">
+<h3><span class="kind">Método</span> <code>inferirEtiqueta()</code></h3>
+<p>Si no hay `etiqueta`, elige el primer campo no-clave y no-id que parezca nombre.</p></article>
+
+<article class="api-entry" id="api-Relaciones">
+<h3><span class="kind">Constante</span> <code>Relaciones</code></h3>
+<p>Registro global de relaciones entre entidades.</p></article>
+
+<article class="api-entry" id="api-_sin_nombre_">
+<h3><span class="kind">Documentación</span> <code>(sin nombre)</code></h3>
+<p>Construye (sin registrar) una Relacion a partir de un campo de entidad.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entidadNombre</code></td><td>string</td><td>Nombre de la entidad origen.</td></tr><tr><td><code>field</code></td><td>Object</td><td>Campo con isFK y metadatos de la relación.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Relacion|null</code> Relación construida o null.</p></article>
+</section>
+
+<section class="api-file" id="file-app_rol_estructura_rol_js">
+<h2 class="file-title"><code>app/rol/estructura_rol.js</code></h2>
+
+<article class="api-entry" id="api-estructura_rol">
+<h3><span class="kind">Constante</span> <code>estructura_rol</code></h3>
+<p>Entidad 'rol'.</p></article>
+</section>
+
+<section class="api-file" id="file-app_rol_rol_Class_js">
+<h2 class="file-title"><code>app/rol/rol_Class.js</code></h2>
+
+<article class="api-entry" id="api-rol">
+<h3><span class="kind">Clase</span> <code>rol</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `rol`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_rol_rol_tests_js">
+<h2 class="file-title"><code>app/rol/rol_tests.js</code></h2>
+
+<article class="api-entry" id="api-rol_def_tests">
+<h3><span class="kind">Constante</span> <code>rol_def_tests</code></h3>
+<p class="type">Tipo: <code>{Array&lt;Array&gt;}</code></p>
+<p>Definiciones de los tests de la entidad rol: campo, tipo de test, acción y resultado esperado.</p></article>
+
+<article class="api-entry" id="api-rol_pruebas">
+<h3><span class="kind">Constante</span> <code>rol_pruebas</code></h3>
+<p class="type">Tipo: <code>{Array&lt;Array&gt;}</code></p>
+<p>Batería de pruebas de rol: valores de entrada y resultado esperado por caso.</p></article>
+</section>
+
+<section class="api-file" id="file-app_rolaccionfuncionalidad_estructura_rolaccionfuncionalidad_js">
+<h2 class="file-title"><code>app/rolaccionfuncionalidad/estructura_rolaccionfuncionalidad.js</code></h2>
+
+<article class="api-entry" id="api-estructura_rolaccionfuncionalidad">
+<h3><span class="kind">Constante</span> <code>estructura_rolaccionfuncionalidad</code></h3>
+<p>Entidad 'rolaccionfuncionalidad'.</p></article>
+</section>
+
+<section class="api-file" id="file-app_rolaccionfuncionalidad_rolaccionfuncionalidad_Class_js">
+<h2 class="file-title"><code>app/rolaccionfuncionalidad/rolaccionfuncionalidad_Class.js</code></h2>
+
+<article class="api-entry" id="api-rolaccionfuncionalidad">
+<h3><span class="kind">Clase</span> <code>rolaccionfuncionalidad</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `rolaccionfuncionalidad`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_rolaccionfuncionalidad_rolaccionfuncionalidad_tests_js">
+<h2 class="file-title"><code>app/rolaccionfuncionalidad/rolaccionfuncionalidad_tests.js</code></h2>
+
+<article class="api-entry" id="api-rolaccionfuncionalidad_def_tests">
+<h3><span class="kind">Constante</span> <code>rolaccionfuncionalidad_def_tests</code></h3>
+<p class="type">Tipo: <code>{Array&lt;Array&gt;}</code></p>
+<p>Definiciones de los tests de la entidad rolaccionfuncionalidad: campo, tipo de test, acción y resultado esperado.</p></article>
+
+<article class="api-entry" id="api-rolaccionfuncionalidad_pruebas">
+<h3><span class="kind">Constante</span> <code>rolaccionfuncionalidad_pruebas</code></h3>
+<p class="type">Tipo: <code>{Array&lt;Array&gt;}</code></p>
+<p>Batería de pruebas de rolaccionfuncionalidad: valores de entrada y resultado esperado por caso.</p></article>
+</section>
+
+<section class="api-file" id="file-app_SearchHelper_js">
+<h2 class="file-title"><code>app/SearchHelper.js</code></h2>
+
+<article class="api-entry" id="api-normalizeStr">
+<h3><span class="kind">Función</span> <code>normalizeStr(str)</code> <span class="badge">interno</span></h3>
+<p>Normaliza texto: minúsculas, sin acentos y sin espacios sobrantes.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>str</code></td><td>string</td><td>Texto a normalizar.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Texto normalizado.</p></article>
+
+<article class="api-entry" id="api-flexibleMatch">
+<h3><span class="kind">Función</span> <code>flexibleMatch(targetText, queryStr)</code> <span class="badge">interno</span></h3>
+<p>Comprueba si un texto coincide con la consulta por subcadena o por palabras.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>targetText</code></td><td>string</td><td>Texto donde buscar.</td></tr><tr><td><code>queryStr</code></td><td>string</td><td>Texto buscado.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>boolean</code> true si hay coincidencia (o la consulta está vacía).</p></article>
+
+<article class="api-entry" id="api-attachSelectAutocomplete">
+<h3><span class="kind">Función</span> <code>attachSelectAutocomplete(selectId, placeholderText='Escribe DNI o Nombre...')</code> <span class="badge">interno</span></h3>
+<p>Sustituye un &lt;select&gt; por un campo de autocompletado con sugerencias
+dinámicas, manteniendo el select original oculto para las validaciones.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>selectId</code></td><td>string</td><td>Id del select a transformar.</td></tr><tr><td><code>placeholderText='Escribe DNI o Nombre...'</code> <em>(opcional)</em></td><td>string</td><td>Texto de ayuda.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+</section>
+
+<section class="api-file" id="file-app_Textos_EN_js">
+<h2 class="file-title"><code>app/Textos_EN.js</code></h2>
+
+<article class="api-entry" id="api-textos_EN">
+<h3><span class="kind">Constante</span> <code>textos_EN</code> <span class="badge">interno</span></h3>
+<p class="type">Tipo: <code>{Object&lt;string, string&gt;}</code></p>
+<p>Diccionario de textos en inglés.
+Cada clave es el código usado como clase HTML o como código de error.</p></article>
+</section>
+
+<section class="api-file" id="file-app_Textos_ES_js">
+<h2 class="file-title"><code>app/Textos_ES.js</code></h2>
+
+<article class="api-entry" id="api-textos_ES">
+<h3><span class="kind">Constante</span> <code>textos_ES</code> <span class="badge">interno</span></h3>
+<p class="type">Tipo: <code>{Object&lt;string, string&gt;}</code></p>
+<p>Diccionario de textos en español.
+Cada clave es el código usado como clase HTML o como código de error.</p></article>
+</section>
+
+<section class="api-file" id="file-app_ubicacion_estructura_ubicacion_js">
+<h2 class="file-title"><code>app/ubicacion/estructura_ubicacion.js</code></h2>
+
+<article class="api-entry" id="api-estructura_ubicacion">
+<h3><span class="kind">Constante</span> <code>estructura_ubicacion</code></h3>
+<p>`ubicacion` — Ubicaciones con coordenadas, proveedor y cuatro fotografías orientadas.</p></article>
+</section>
+
+<section class="api-file" id="file-app_ubicacion_ubicacion_Class_js">
+<h2 class="file-title"><code>app/ubicacion/ubicacion_Class.js</code></h2>
+
+<article class="api-entry" id="api-ubicacion">
+<h3><span class="kind">Clase</span> <code>ubicacion</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `ubicacion`.</p></article>
+</section>
+
+<section class="api-file" id="file-app_usuario_estructura_usuario_js">
+<h2 class="file-title"><code>app/usuario/estructura_usuario.js</code></h2>
+
+<article class="api-entry" id="api-estructura_usuario">
+<h3><span class="kind">Constante</span> <code>estructura_usuario</code></h3>
+<p>Entidad 'usuario'.
+Añade `validarLetraDNI` (DNI/NIE mod 23), activada por `personalized: 'validarLetraDNI'`.
+`id_rol` es clave foránea a `rol` (`referenceEntity`, `optionLabel: 'rol_name'`).</p></article>
+</section>
+
+<section class="api-file" id="file-app_usuario_usuario_Class_js">
+<h2 class="file-title"><code>app/usuario/usuario_Class.js</code></h2>
+
+<article class="api-entry" id="api-usuario">
+<h3><span class="kind">Clase</span> <code>usuario</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `usuario`.</p></article>
+
+<article class="api-entry" id="api-usuario_validarLetraDNI">
+<h3><span class="kind">Método</span> <code>usuario.validarLetraDNI()</code></h3>
+<p>Validates the checksum letter and structure of a Spanish DNI or NIE.</p><p class="returns"><strong>Devuelve</strong> <code>boolean|string</code> True when valid or empty; otherwise the DNI error code.</p></article>
+</section>
+
+<section class="api-file" id="file-app_usuario_usuario_tests_js">
+<h2 class="file-title"><code>app/usuario/usuario_tests.js</code></h2>
+
+<article class="api-entry" id="api-usuario_def_tests">
+<h3><span class="kind">Constante</span> <code>usuario_def_tests</code></h3>
+<p class="type">Tipo: <code>{Array&lt;Array&gt;}</code></p>
+<p>Definiciones de los tests de la entidad usuario: campo, tipo de test, acción y resultado esperado.</p></article>
+
+<article class="api-entry" id="api-usuario_pruebas">
+<h3><span class="kind">Constante</span> <code>usuario_pruebas</code></h3>
+<p class="type">Tipo: <code>{Array&lt;Array&gt;}</code></p>
+<p>Batería de pruebas de usuario: valores de entrada y resultado esperado por caso.</p></article>
+</section>
+
+<section class="api-file" id="file-Base_AbstractEntidad_Class_js">
+<h2 class="file-title"><code>Base/AbstractEntidad_Class.js</code></h2>
+
+<article class="api-entry" id="api-AbstractEntidad">
+<h3><span class="kind">Clase</span> <code>AbstractEntidad</code> <span class="badge">interno</span></h3>
+<p>Clase base abstracta de las entidades de la interfaz.</p>
+<p>Conserva el estado común y la gestión de columnas visibles. El ciclo de vida
+de la entidad (ADD, EDIT, DELETE, SEARCH, formularios y tabla) lo aporta
+EntityHelper, que General_Entity_Class conecta en su constructor.</p></article>
+
+<article class="api-entry" id="api-modificarcolumnasamostrar">
+<h3><span class="kind">Método</span> <code>modificarcolumnasamostrar(atributo)</code></h3>
+<p>Modifica el array de columnas a mostrar al hacer click sobre el atributo en el select poniendolo como oculto o como visible</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>atributo</code></td><td>string</td><td></td></tr></tbody></table></article>
+</section>
+
+<section class="api-file" id="file-Core_Data_Test_Class_js">
+<h2 class="file-title"><code>Core/Data_Test_Class.js</code></h2>
+
+<article class="api-entry" id="api-Data_Test">
+<h3><span class="kind">Clase</span> <code>Data_Test</code> <span class="badge">interno</span></h3>
+<p>Motor de ejecución de la batería de pruebas de una entidad.</p>
+<p>Lee las definiciones (`&lt;entidad&gt;_def_tests`) y las pruebas
+(`&lt;entidad&gt;_pruebas`) cargadas desde `_tests.js`, construye cada caso en un
+formulario temporal, ejecuta la validación correspondiente y muestra los
+resultados en una tabla.</p></article>
+
+<article class="api-entry" id="api-constructor">
+<h3><span class="kind">Método</span> <code>constructor(entidad)</code></h3>
+<p>Crea la entidad en modo test y ejecuta su batería de pruebas.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entidad</code></td><td>Function</td><td>Clase de la entidad a probar.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-leerVariableGlobal">
+<h3><span class="kind">Método</span> <code>leerVariableGlobal(nombre)</code></h3>
+<p>Lee una variable global declarada con let/const (no vive en window).</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>nombre</code></td><td>string</td><td>Nombre de la variable.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>*</code> Valor de la variable, o null si no existe.</p></article>
+
+<article class="api-entry" id="api-mostrarSuiteNoCargada">
+<h3><span class="kind">Método</span> <code>mostrarSuiteNoCargada()</code></h3>
+<p>Muestra un aviso cuando la entidad no tiene tests cargados.</p></article>
+
+<article class="api-entry" id="api-data_test_data">
+<h3><span class="kind">Método</span> <code>data_test_data()</code></h3>
+<p>Carga las variables del fichero de tests de la entidad, ejecuta las
+pruebas definidas y devuelve los resultados para mostrarlos por pantalla.</p><p class="returns"><strong>Devuelve</strong> <code>Array&lt;Object&gt;</code> Resultados de las pruebas.</p></article>
+
+<article class="api-entry" id="api-data_test_class">
+<h3><span class="kind">Método</span> <code>data_test_class()</code></h3>
+<p>se comprueban las pruebas definidas contra la clase para la que son definidas.
+ se ejecutan las pruebas y se envian al metodo showData para su muestra por pantalla</p><p class="returns"><strong>Devuelve</strong> <code>—</code> un objeto con un objeto con clase asociativa para cada prueba</p></article>
+
+<article class="api-entry" id="api-devolver_def">
+<h3><span class="kind">Método</span> <code>devolver_def(num_def)</code></h3>
+<p>devuelve la definición de test correspondiente al numero proporcionado</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>num_def</code></td><td>number</td><td>numero de definición de test</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>object</code> el array de definición de test correspondiente al numero de test puesto como parametro</p></article>
+</section>
+
+<section class="api-file" id="file-Core_Dom_Class_js">
+<h2 class="file-title"><code>Core/Dom_Class.js</code></h2>
+
+<article class="api-entry" id="api-dom">
+<h3><span class="kind">Clase</span> <code>dom</code> <span class="badge">interno</span></h3>
+<p>Utilidades de manipulación del DOM de la interfaz.</p>
+<p>Encadena la jerarquía dom_table -&gt; dom_form -&gt; dom_fields y añade helpers
+para mostrar/ocultar elementos, mensajes de error y selects de columnas.</p></article>
+
+<article class="api-entry" id="api-constructor">
+<h3><span class="kind">Método</span> <code>constructor()</code></h3>
+<p>Inicializa la cadena de herencia de utilidades DOM.</p></article>
+
+<article class="api-entry" id="api-show_element">
+<h3><span class="kind">Método</span> <code>show_element(id)</code></h3>
+<p>pone visible block el elemento con el id proporcionado</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>id de un elemento html</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-hide_element">
+<h3><span class="kind">Método</span> <code>hide_element(id)</code></h3>
+<p>pone la propiedad style.display del elemento id a none</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>String</td><td></td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-mostrar_error_campo">
+<h3><span class="kind">Método</span> <code>mostrar_error_campo(id, codigoerror)</code></h3>
+<p>Modifica el aspecto del campo en función de si tiene un error. Borde rojo y mensaje de error si tiene error</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>es el id del campo del formulario al cual se va mostrar el error</td></tr><tr><td><code>codigoerror</code></td><td>string</td><td>es el código del error a mostrar para ese campo del formulario</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-mostrar_exito_campo">
+<h3><span class="kind">Método</span> <code>mostrar_exito_campo(id, codigoerror)</code></h3>
+<p>Modifica el aspecto del campo en función de si no tiene un error. Borde verde si correcto</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>es el id del campo del formulario al cual se va mostrar el error</td></tr><tr><td><code>codigoerror</code></td><td>string</td><td>es el código del error a mostrar para ese campo del formulario</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-abrirModalError">
+<h3><span class="kind">Método</span> <code>abrirModalError(errorMsg)</code></h3>
+<p>abrir el modal de error de accion indicando el codigo de error</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>errorMsg</code></td><td>*</td><td></td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-cerrarModalError">
+<h3><span class="kind">Método</span> <code>cerrarModalError()</code></h3>
+<p>cerrar el modal de error de accion</p></article>
+
+<article class="api-entry" id="api-vaciarDiv">
+<h3><span class="kind">Método</span> <code>vaciarDiv(iddiv)</code></h3>
+<p>vacia el contenido de un div</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>iddiv</code></td><td>string</td><td>id del un contenedor div</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-colocarelemento">
+<h3><span class="kind">Método</span> <code>colocarelemento(elemento, divdestino)</code></h3>
+<p>coloca el elemento en el contenedor con el div indicado</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>elemento</code></td><td>object</td><td>elemento DOM a colocar</td></tr><tr><td><code>divdestino</code></td><td>string</td><td>id del contenedor donde se va colocar el elemento</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-crearSeleccionablecolumnas">
+<h3><span class="kind">Método</span> <code>crearSeleccionablecolumnas(columnasamostrar, atributos)</code></h3>
+<p>Redibuja el select en funcion del contenido de columnasamostrar</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>columnasamostrar</code></td><td>*</td><td></td></tr><tr><td><code>atributos</code></td><td>*</td><td></td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-mostrarocultarcolumnas">
+<h3><span class="kind">Método</span> <code>mostrarocultarcolumnas()</code></h3>
+<p>muestra o no las columnas de la tabla segun indique columnasamostrar</p></article>
+
+<article class="api-entry" id="api-switch_display_mode">
+<h3><span class="kind">Función</span> <code>switch_display_mode(id, mode, ponerestado)</code> <span class="badge">interno</span></h3>
+<p>if id and mode switch the state of display of html element(id) to 'none' or 'block'/'inline'
+if 'on'/'off' force html element (id) to show or hide</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>id of html element to show/hide</td></tr><tr><td><code>mode</code></td><td>string</td><td>'block'/'inline'</td></tr><tr><td><code>ponerestado</code></td><td>string</td><td>'on'/'off'</td></tr></tbody></table></article>
+</section>
+
+<section class="api-file" id="file-Core_Dom_fields_Class_js">
+<h2 class="file-title"><code>Core/Dom_fields_Class.js</code></h2>
+
+<article class="api-entry" id="api-dom_fields">
+<h3><span class="kind">Clase</span> <code>dom_fields</code> <span class="badge">interno</span></h3>
+<p class="extends">Extiende <code>dom_form</code>.</p>
+<p>Utilidades sobre campos de formulario HTML.</p>
+<p>Crea inputs, selecciona ficheros y rellena valores de elementos del DOM.</p></article>
+
+<article class="api-entry" id="api-constructor">
+<h3><span class="kind">Método</span> <code>constructor()</code></h3>
+<p>Inicializa la clase de campos de formulario.</p></article>
+
+<article class="api-entry" id="api-crearElementoHtml">
+<h3><span class="kind">Método</span> <code>crearElementoHtml(contenedor, tag, tipo, nombrecampo, valores, extra)</code></h3>
+<p>crea un elemento del DOM y lo devuelve</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>contenedor</code></td><td>string</td><td>componente donde esta colocado o debe colocarse el elemento a tratar</td></tr><tr><td><code>tag</code></td><td>string</td><td>html a crear</td></tr><tr><td><code>tipo</code></td><td>string</td><td>del tag si corresponde</td></tr><tr><td><code>nombrecampo</code></td><td>string</td><td>name e id del tag html a crear</td></tr><tr><td><code>valores</code></td><td>object</td><td>objeto con los valores a colocar en el tad</td></tr><tr><td><code>extra</code></td><td>object</td><td>objeto opcional con los valores que se consideren necesarios para crear o manipular objetos hmtl</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>—</code> void</p></article>
+
+<article class="api-entry" id="api-createInput">
+<h3><span class="kind">Método</span> <code>createInput(nombre, tipo)</code></h3>
+<p>crea un elemento input proporcionandole su nombre y su tipo</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>nombre</code></td><td>string</td><td>nombre el elemento input, se usa tambien como id</td></tr><tr><td><code>tipo</code></td><td>string</td><td>del input</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>—</code> elemento input creado</p></article>
+
+<article class="api-entry" id="api-fillElementValue">
+<h3><span class="kind">Método</span> <code>fillElementValue(elemento, valor)</code></h3>
+<p>rellena el valor de un objeto simple del DOM</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>elemento</code></td><td>object</td><td>se le pasa el objeto del DOM</td></tr><tr><td><code>valor</code></td><td>string</td><td>valor a colocar en el objeto DOM</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-fillElementFile">
+<h3><span class="kind">Método</span> <code>fillElementFile(elemento, valores)</code></h3>
+<p>Rellena el valor de un objeto file para ponerselo a un elemento DOM input file</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>elemento</code></td><td>*</td><td>elemento input file DOM</td></tr><tr><td><code>valores</code></td><td>*</td><td>del fichero que se incluye en el elemento.</td></tr></tbody></table></article>
+</section>
+
+<section class="api-file" id="file-Core_Dom_form_Class_js">
+<h2 class="file-title"><code>Core/Dom_form_Class.js</code></h2>
+
+<article class="api-entry" id="api-dom_form">
+<h3><span class="kind">Clase</span> <code>dom_form</code> <span class="badge">interno</span></h3>
+<p class="extends">Extiende <code>dom</code>.</p>
+<p>Utilidades sobre formularios HTML.</p>
+<p>Coloca validaciones y botones en un formulario, rellena valores desde una
+fila de datos y gestiona campos de solo lectura.</p></article>
+
+<article class="api-entry" id="api-constructor">
+<h3><span class="kind">Método</span> <code>constructor()</code></h3>
+<p>Inicializa la clase de formularios.</p></article>
+
+<article class="api-entry" id="api-colocarvalidaciones">
+<h3><span class="kind">Método</span> <code>colocarvalidaciones(accion)</code></h3>
+<p>Coloca en el formulario para cada elemento de entrada un evento (dependiente
+del tipo de elemento) al cual enlaza la validacion de ese campo para la accion
+que se le indica</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>accion</code></td><td>String</td><td>accion a realizar en el formulario</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-rellenarvaloresform">
+<h3><span class="kind">Método</span> <code>rellenarvaloresform(parametros)</code></h3>
+<p>rellena cada elemento del formulario con el valor que viene en la fila</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>parametros</code></td><td>Object</td><td>el objeto con la información de la fila trae por cada atributo su id y su valor</td></tr></tbody></table></article>
+</section>
+
+<section class="api-file" id="file-Core_Dom_table_Class_js">
+<h2 class="file-title"><code>Core/Dom_table_Class.js</code></h2>
+
+<article class="api-entry" id="api-dom_table">
+<h3><span class="kind">Clase</span> <code>dom_table</code> <span class="badge">interno</span></h3>
+<p>Construcción de tablas HTML a partir de arrays de objetos.</p></article>
+
+<article class="api-entry" id="api-constructor">
+<h3><span class="kind">Método</span> <code>constructor()</code></h3>
+<p>Inicializa la clase de tablas del DOM.</p></article>
+
+<article class="api-entry" id="api-filadatos">
+<h3><span class="kind">Constante</span> <code>filadatos</code></h3>
+<p>Recibe datos en un objeto con clave asociativa lo recorre para construir las columnas de la fila
+recibe un parametro tag para saber si utilizar un th o un td en el tr</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>datosfila</code></td><td>object</td><td></td></tr><tr><td><code>tag</code></td><td>string</td><td></td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-filadatos">
+<h3><span class="kind">Constante</span> <code>filadatos</code></h3>
+<p>Construye una fila &lt;tr&gt; con celdas th/td a partir de un objeto de datos.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>datosfila</code></td><td>Object</td><td>Valores de la fila.</td></tr><tr><td><code>tag</code></td><td>string</td><td>'th' o 'td'.</td></tr><tr><td><code>marked</code></td><td>Object</td><td>Celdas a resaltar.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>HTMLTableRowElement</code> Fila construida.</p></article>
+
+<article class="api-entry" id="api-misdatos">
+<h3><span class="kind">Constante</span> <code>misdatos</code></h3>
+<p>Vuelca los datos en la cabecera y el cuerpo de la tabla.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>datos</code></td><td>Array&lt;Object&gt;</td><td>Filas a mostrar.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+</section>
+
+<section class="api-file" id="file-Core_ExternalAccess_class_js">
+<h2 class="file-title"><code>Core/ExternalAccess_class.js</code></h2>
+
+<article class="api-entry" id="api-ExternalAccess">
+<h3><span class="kind">Clase</span> <code>ExternalAccess</code> <span class="badge">interno</span></h3>
+<p>Acceso HTTP al backend.</p>
+<p>Envía peticiones POST con `FormData` (controlador + acción) al `index.php`
+del backend y devuelve la respuesta JSON.</p></article>
+
+<article class="api-entry" id="api-peticionBackGeneral">
+<h3><span class="kind">Método</span> <code>peticionBackGeneral(formulario, controlador, action, datosextra=null)</code></h3>
+<p>Realiza una petición al backend.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>formulario</code></td><td>string</td><td>Id del formulario a enviar, o '' para enviar solo datos.</td></tr><tr><td><code>controlador</code></td><td>string</td><td>Nombre de la entidad/controlador del backend.</td></tr><tr><td><code>action</code></td><td>string</td><td>Acción a ejecutar (ADD, EDIT, DELETE, SEARCH, ...).</td></tr><tr><td><code>datosextra=null</code> <em>(opcional)</em></td><td>Object|null</td><td>Campos adicionales de la petición.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;Object&gt;</code> Respuesta JSON del backend.</p></article>
+</section>
+
+<section class="api-file" id="file-Core_Validations_Class_js">
+<h2 class="file-title"><code>Core/Validations_Class.js</code></h2>
+
+<article class="api-entry" id="api-Validations">
+<h3><span class="kind">Clase</span> <code>Validations</code> <span class="badge">interno</span></h3>
+<p>Utilidades de validación de campos de formulario.</p>
+<p>Cada método recibe el id del elemento HTML y el criterio a comprobar y
+devuelve true/false (o undefined si el tipo de elemento no aplica).</p></article>
+
+<article class="api-entry" id="api-min_size">
+<h3><span class="kind">Método</span> <code>min_size(id, minsize)</code></h3>
+<p>Comprueba que el valor del campo tiene al menos `minsize` caracteres.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>Id del elemento del formulario.</td></tr><tr><td><code>minsize</code></td><td>number</td><td>Longitud mínima.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>boolean|undefined</code> true si cumple, false si no; undefined para tipos no soportados.</p></article>
+
+<article class="api-entry" id="api-max_size">
+<h3><span class="kind">Método</span> <code>max_size(id, maxsize)</code></h3>
+<p>Comprueba que el valor del campo no supera `maxsize` caracteres.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>Id del elemento del formulario.</td></tr><tr><td><code>maxsize</code></td><td>number</td><td>Longitud máxima.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>boolean|undefined</code> true si cumple, false si no; undefined para tipos no soportados.</p></article>
+
+<article class="api-entry" id="api-format">
+<h3><span class="kind">Método</span> <code>format(id, exprreg)</code></h3>
+<p>Comprueba el valor del campo contra una expresión regular.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>Id del elemento HTML.</td></tr><tr><td><code>exprreg</code></td><td>string</td><td>Expresión regular de comprobación.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>boolean</code> Resultado de la comprobación.</p></article>
+
+<article class="api-entry" id="api-exist_file">
+<h3><span class="kind">Método</span> <code>exist_file(id)</code></h3>
+<p>Comprueba si el input de fichero tiene un fichero seleccionado.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>Id del input de tipo file.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>boolean</code> true si hay fichero.</p></article>
+
+<article class="api-entry" id="api-max_size_file">
+<h3><span class="kind">Método</span> <code>max_size_file(id, maxsize)</code></h3>
+<p>Comprueba que el fichero seleccionado no supera el tamaño máximo.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>Id del input de tipo file.</td></tr><tr><td><code>maxsize</code></td><td>number</td><td>Tamaño máximo en bytes.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>boolean</code> true si cumple.</p></article>
+
+<article class="api-entry" id="api-type_file">
+<h3><span class="kind">Método</span> <code>type_file(id, array_tipos)</code></h3>
+<p>Comprueba que el tipo MIME del fichero está entre los permitidos.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>Id del input de tipo file.</td></tr><tr><td><code>array_tipos</code></td><td>Array&lt;string&gt;</td><td>Tipos MIME permitidos.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>boolean</code> true si el tipo es válido.</p></article>
+
+<article class="api-entry" id="api-format_name_file">
+<h3><span class="kind">Método</span> <code>format_name_file(id, exprreg)</code></h3>
+<p>Comprueba el nombre del fichero seleccionado contra una expresión regular.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>Id del input de tipo file.</td></tr><tr><td><code>exprreg</code></td><td>string</td><td>Expresión regular del nombre.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>boolean</code> true si el nombre es válido.</p></article>
+</section>
+
+<section class="api-file" id="file-ET3_Datos_IU262727_js">
+<h2 class="file-title"><code>ET3_Datos_IU262727.js</code></h2>
+
+<article class="api-entry" id="api-def_datos_IU262727">
+<h3><span class="kind">Constante</span> <code>def_datos_IU262727</code></h3>
+<p class="type">Tipo: <code>{Array&lt;{entrega: string, nombre: string, dni: string, horas: number}&gt;}</code></p>
+<p>Datos del equipo para la entrega ET3.</p>
+<p>Cada alumno del grupo declara: entrega, nombre, DNI y horas dedicadas.
+El index.html lee este array y lo muestra dinámicamente (no estático).</p>
+<p>OJO :o los valores de abajo son un esqueleto: hay que rellenarlos con los
+datos reales del grupo antes de entregar (el enunciado lo exige).</p></article>
+</section>
+
+<section class="api-file" id="file-locale_idioma_js">
+<h2 class="file-title"><code>locale/idioma.js</code></h2>
+
+<article class="api-entry" id="api-normalizarTraduccion">
+<h3><span class="kind">Función</span> <code>normalizarTraduccion(textos, lang)</code> <span class="badge">interno</span></h3>
+<p>Normaliza un diccionario de textos aceptando claves con sufijo de idioma.</p>
+<p>Convención del enunciado: un código de error puede declararse como
+`codigo-ES` o `codigo-EN`. Para el idioma activo se registra también la
+clave base (`codigo`) y la variante con sufijo, de modo que cualquier
+búsqueda existente sigue funcionando.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>textos</code></td><td>Object&lt;string, string&gt;</td><td>Diccionario original.</td></tr><tr><td><code>lang</code></td><td>string</td><td>Idioma activo ('ES' o 'EN').</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Object&lt;string, string&gt;</code> Diccionario normalizado.</p></article>
+
+<article class="api-entry" id="api-setLang">
+<h3><span class="kind">Función</span> <code>setLang(lang)</code> <span class="badge">interno</span></h3>
+<p>funcion de idioma
+Si no hay idioma establecido lo establece por defecto
+crea la cookie del idioma seleccionado
+carga la variable de traducciones correspondiente al idioma seleccionado
+recorre todos los elementos buscando un class que exista en las traducciones
+para aplicar el texto de idioma</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>lang</code></td><td>String</td><td>Indicación del idioma mediante dos letras (ES, EN, GA..)</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-setCookie">
+<h3><span class="kind">Función</span> <code>setCookie(name, value, days)</code> <span class="badge">interno</span></h3>
+<p>Establece una cookie.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>name</code></td><td>string</td><td>Nombre de la cookie.</td></tr><tr><td><code>value</code></td><td>string</td><td>Valor.</td></tr><tr><td><code>days</code></td><td>number</td><td>Días de vigencia.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-getCookie">
+<h3><span class="kind">Función</span> <code>getCookie(name)</code> <span class="badge">interno</span></h3>
+<p>Lee una cookie por nombre.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>name</code></td><td>string</td><td>Nombre de la cookie.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Valor de la cookie, o '' si no existe.</p></article>
+</section>
+
+<footer>Generado por <code>generar_api.js</code> a partir del JSDoc del proyecto · ET3 · IU 2026-27</footer>
+</body>
+</html>

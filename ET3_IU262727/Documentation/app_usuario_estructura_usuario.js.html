@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: app/usuario/estructura_usuario.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: app/usuario/estructura_usuario.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * Entidad 'usuario'.
+ * Añade `validarLetraDNI` (DNI/NIE mod 23), activada por `personalized: 'validarLetraDNI'`.
+ * `id_rol` es clave foránea a `rol` (`referenceEntity`, `optionLabel: 'rol_name'`).
+ * @memberof usuario
+ */
+
+const estructura_usuario = {
+    entity: "usuario",
+    attributes: {
+        dni: {
+            html: { tag: "input", label: "DNI", type: "text" },
+            db: { is_pk: true, type: ["int"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
+            rules: {
+                validations: {
+                    ADD: {
+                        min_size: [9],
+                        max_size: [9],
+                        exp_reg: ["^([0-9]{8}[A-Za-z]|[XYZxyz][0-9]{7}[A-Za-z])$"],
+                        personalized: ["validarLetraDNI"]
+                    },
+                    EDIT: {
+                        min_size: [9],
+                        max_size: [9],
+                        exp_reg: ["^([0-9]{8}[A-Za-z]|[XYZxyz][0-9]{7}[A-Za-z])$"],
+                        personalized: ["validarLetraDNI"]
+                    },
+                    SEARCH: { max_size: [9], exp_reg: ["^[0-9]{0,8}[A-Za-z]?$"], personalized: ["validarLetraDNI"] }
+                }
+            }
+        },
+        usuario: {
+            html: { tag: "input", label: "Usuario", type: "text" },
+            db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
+            rules: {
+                validations: {
+                    ADD: { min_size: [3], max_size: [45], exp_reg: ["^[a-zA-Z0-9]+$"] },
+                    EDIT: { min_size: [3], max_size: [45], exp_reg: ["^[a-zA-Z0-9]+$"] },
+                    SEARCH: { max_size: [45], exp_reg: ["^[a-zA-Z0-9]*$"] }
+                }
+            }
+        },
+        id_rol: {
+            html: { tag: "select", label: "Rol Asignado", options: [] },
+            db: {
+                is_fk: true,
+                reference_entity: "rol",
+                option_label: "rol_name",
+                type: ["int"],
+                is_null: { ADD: false, EDIT: false, SEARCH: true }
+            },
+            rules: {
+                validations: {
+                    ADD: { min_size: [1], max_size: [11], exp_reg: ["^[0-9]+$"] },
+                    EDIT: { min_size: [1], max_size: [11], exp_reg: ["^[0-9]+$"] },
+                    SEARCH: { max_size: [11] }
+                }
+            }
+        },
+        contrasena: {
+            html: { tag: "input", label: "Contrasena", type: "password" },
+            db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
+            rules: {
+                validations: {
+                    ADD: { min_size: [8], max_size: [45], exp_reg: ["^[a-zA-Z0-9]+$"] },
+                    EDIT: { min_size: [8], max_size: [45], exp_reg: ["^[a-zA-Z0-9]+$"] },
+                    SEARCH: { max_size: [45], exp_reg: ["^[a-zA-Z0-9]*$"] }
+                }
+            }
+        }
+    },
+    columnasamostrar: ["dni", "usuario", "id_rol"],
+    mostrarespecial: []
+};
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#activarPestanaNuevaClase">activarPestanaNuevaClase</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#crearEditorNuevaClase">crearEditorNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerFicherosNuevaClase">obtenerFicherosNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

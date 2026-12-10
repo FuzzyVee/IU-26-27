@@ -1,7 +1,8 @@
 # Documentación de la interfaz
 
-Esta página resume el papel de las piezas principales del código. El resto se puede
-consultar en las clases y en la sección Global.
+Esta página resume el papel de las piezas principales del código. Cada entidad se
+reparte en `estructura_<entidad>.js` (la definición de datos) y `<entidad>_Class.js`
+(la clase). El resto se puede consultar en las clases y en la sección Global.
 
 ## General_Entity_Class
 
@@ -12,6 +13,8 @@ declara su estructura y hereda de aquí todo el funcionamiento.
   `entity` y `attributes`) y también el formato antiguo basado en `fields`.
 - `fromEstructura()` traduce `attributes` al esquema interno: `html` (control),
   `db` (PK, autoincremento, FK, tipo) y `rules.validations` (reglas por acción).
+- `formatearEstructura()` serializa las estructuras en formato compacto (claves
+  sin comillas, arrays y objetos pequeños en línea) sin cambiar los datos.
 - Conserva la definición original en `entidad.attributes` y la versión interna en
   `entidad.fields`.
 - Conecta `EntityHelper`, que es quien aporta formularios, validaciones y acciones.
@@ -44,12 +47,12 @@ Dibuja el fondo animado de puntos sobre un canvas.
 
 Es el registro global de clases de entidad y el cargador del menú.
 
-- Lee `app/indice_entidades.js` (generado por `generar_indice.js`) y carga los
-  `_Class.js`, además de sus `_tests.js`.
+- Lee `app/indice_entidades.js` (generado por `generar_indice.js`): carga primero
+  `estructura_<entidad>.js`, después `<entidad>_Class.js` y, si existe, su `_tests.js`.
+- Registra cada clase en el menú automáticamente: ningún fichero de entidad se
+  registra a mano.
 - Construye los botones del menú: las 7 entidades principales se ven siempre y el
   resto queda tras **Mostrar más**.
-- `registrarEstructura()` crea una clase al vuelo a partir de una estructura
-  oficial, sin escribir la clase a mano.
 - **F1** abre esta documentación.
 
 ## Relacion_Class
@@ -70,8 +73,9 @@ Panel de creación de clases en caliente (botón **+ Nueva clase** del menú).
 
 - Genera el código inicial a partir de la estructura de la entidad actual.
 - Usa CodeMirror como editor, con autocompletado, sangría automática y resaltado.
-- Permite descargar el `.js` o cargarlo en tiempo real: `new Function` evalúa el código y
-  `RegistroEntidades` registra la clase resultante.
+- Permite descargar la estructura y la clase como dos ficheros `.js` separados, o
+  cargarlo todo en tiempo real: `new Function` evalúa el código y `RegistroEntidades`
+  registra la clase resultante.
 - No necesita WebAssembly: una clase JS debe crearse en JS para poder extender
   `General_Entity_Class` y registrarse en el menú.
 

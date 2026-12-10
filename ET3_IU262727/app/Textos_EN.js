@@ -112,59 +112,59 @@ var textos_EN = {
 	// ADD/EDIT
 
 	// dni
-	'dni_min_size_ko': 'ID number too short. Must have 8 numbers and 1 alphabetical character',
-    'dni_max_size_ko': 'ID number too long. Must have 8 numbers and 1 alphabetical character',
-    'dni_format_ko': 'Incorrect ID/foreign ID format. ID number 8 digits 1 letter, foreign ID number 1 letter 7 digits 1 letter',
-    'dni_personalized_ko': 'The DNI/NIE checksum letter is incorrect.',
+	'dni_min_size_ko-EN': 'ID number too short. Must have 8 numbers and 1 alphabetical character',
+    'dni_max_size_ko-EN': 'ID number too long. Must have 8 numbers and 1 alphabetical character',
+    'dni_format_ko-EN': 'Incorrect ID/foreign ID format. ID number 8 digits 1 letter, foreign ID number 1 letter 7 digits 1 letter',
+    'dni_personalized_ko-EN': 'The DNI/NIE checksum letter is incorrect.',
 
     // nombre_persona
-    'nombre_persona_min_size_ko': 'Name too short. Must have more than 4 alphabetical characters',
-    'nombre_persona_max_size_ko': 'Name too long. Must have less than 15 alphabetic characters',
-    'nombre_persona_format_ko': 'Incorrect name. Only alphabetic characters are allowed',
+    'nombre_persona_min_size_ko-EN': 'Name too short. Must have more than 4 alphabetical characters',
+    'nombre_persona_max_size_ko-EN': 'Name too long. Must have less than 15 alphabetic characters',
+    'nombre_persona_format_ko-EN': 'Incorrect name. Only alphabetic characters are allowed',
 
     // apellidos_persona
-    'apellidos_persona_min_size_ko': 'Last name too short. Must have more than 4 alphabetic characters or spaces',
-    'apellidos_persona_max_size_ko': 'Last name too long. Must have less than 20 alphabetic characters or spaces',
-    'apellidos_persona_format_ko': 'Last name incorrect. Only alphabetic characters and spaces are allowed',
+    'apellidos_persona_min_size_ko-EN': 'Last name too short. Must have more than 4 alphabetic characters or spaces',
+    'apellidos_persona_max_size_ko-EN': 'Last name too long. Must have less than 20 alphabetic characters or spaces',
+    'apellidos_persona_format_ko-EN': 'Last name incorrect. Only alphabetic characters and spaces are allowed',
 
     //fechaNacimiento_persona
-    'fechaNacimiento_persona_max_size_ko': 'Date is too long. Must be 10 characters at most.',
-    'fechaNacimiento_persona_format_ko': 'Date is incorrect. Must be in dd/mm/yyyy format',
-    'fechaNacimiento_persona_personalized_ko': 'Date is invalid. The date must exist',
+    'fechaNacimiento_persona_max_size_ko-EN': 'Date is too long. Must be 10 characters at most.',
+    'fechaNacimiento_persona_format_ko-EN': 'Date is incorrect. Must be in dd/mm/yyyy format',
+    'fechaNacimiento_persona_personalized_ko-EN': 'Date is invalid. The date must exist',
 
 	//direccion_persona
-	'direccion_persona_min_size_ko': 'Address too short. Must be 10 characters at the least.',
-	'direccion_persona_max_size_ko': 'Address too long. Must be 200 characters at most.',
-	'direccion_persona_format_ko': 'Invalid address. It can only contain letters, numbers, dots, dashes, slashes, spaces or semicolons.',
+	'direccion_persona_min_size_ko-EN': 'Address too short. Must be 10 characters at the least.',
+	'direccion_persona_max_size_ko-EN': 'Address too long. Must be 200 characters at most.',
+	'direccion_persona_format_ko-EN': 'Invalid address. It can only contain letters, numbers, dots, dashes, slashes, spaces or semicolons.',
 
 	// email persona
-	'email_persona_min_size_ko': 'Email too short. It has to be at least 4 characters.',
-	'email_persona_max_size_ko': 'Email too long. It has to be at most 45 characters.',
-	'email_persona_format_ko': 'Invalid email. Check the format.',
-	'email_persona_personalized_ko': 'Invalid email. Check the domain and its suffix.',
+	'email_persona_min_size_ko-EN': 'Email too short. It has to be at least 4 characters.',
+	'email_persona_max_size_ko-EN': 'Email too long. It has to be at most 45 characters.',
+	'email_persona_format_ko-EN': 'Invalid email. Check the format.',
+	'email_persona_personalized_ko-EN': 'Invalid email. Check the domain and its suffix.',
 
 	// telefono persona
-	'telefono_persona_min_size_ko': 'The phone number is too short. It must be 9 characters.',
-	'telefono_persona_max_size_ko': 'The phone number is too long. It must be 9 characters.',
-	'telefono_persona_format_ko': 'The phone number must only be numbers.',
-	'telefono_persona_personalized_ko': 'The phone number must have 9 digits and start with 6, 7, 8, or 9.',
+	'telefono_persona_min_size_ko-EN': 'The phone number is too short. It must be 9 characters.',
+	'telefono_persona_max_size_ko-EN': 'The phone number is too long. It must be 9 characters.',
+	'telefono_persona_format_ko-EN': 'The phone number must only be numbers.',
+	'telefono_persona_personalized_ko-EN': 'The phone number must have 9 digits and start with 6, 7, 8, or 9.',
 
 	// nuevo foto persona
-	'nuevo_foto_persona_exist_file_ko': 'The file does not exist. A photo in \'.jpg\' or \'.jpeg\' format must be uploaded.',
-	'nuevo_foto_persona_max_size_file_ko': 'The file is too big. It has to be smaller than 2MB.',
-	'nuevo_foto_persona_type_file_ko': 'The file is of an incorrect type. It has to have a \'.jpg\' or a \'.jpeg\' extension.',
-	'nuevo_foto_persona_format_name_file_ko': 'The file has an invalid name.',
-	'nuevo_foto_persona_min_size_ko': 'The name of the file is too short. It has to be at least 3 characters.',
-	'nuevo_foto_persona_max_size_ko': 'The name of the file is too long. It has to be at most 15 characters.',
+	'nuevo_foto_persona_exist_file_ko-EN': 'The file does not exist. A photo in \'.jpg\' or \'.jpeg\' format must be uploaded.',
+	'nuevo_foto_persona_max_size_file_ko-EN': 'The file is too big. It has to be smaller than 2MB.',
+	'nuevo_foto_persona_type_file_ko-EN': 'The file is of an incorrect type. It has to have a \'.jpg\' or a \'.jpeg\' extension.',
+	'nuevo_foto_persona_format_name_file_ko-EN': 'The file has an invalid name.',
+	'nuevo_foto_persona_min_size_ko-EN': 'The name of the file is too short. It has to be at least 3 characters.',
+	'nuevo_foto_persona_max_size_ko-EN': 'The name of the file is too long. It has to be at most 15 characters.',
 
 	//SEARCH
 	// foto persona
-	'foto_persona_max_size_ko': 'The name of the file is too long. It has to be at most 15 characters.',
-	'foto_persona_format_ko': 'The name of the file is invalid. Check the format.',
+	'foto_persona_max_size_ko-EN': 'The name of the file is too long. It has to be at most 15 characters.',
+	'foto_persona_format_ko-EN': 'The name of the file is invalid. Check the format.',
 
 	//errores acciones
 	'RECORDSET_VACIO' : 'There are not results for your search',
-	'dni_es_nulo_ko': 'DNI can not be empty',
+	'dni_es_nulo_ko-EN': 'DNI can not be empty',
 
-	'admin_no_se_puede_modificar_ko': 'El admin no se puede modificar',
+	'admin_no_se_puede_modificar_ko-EN': 'El admin no se puede modificar',
 };

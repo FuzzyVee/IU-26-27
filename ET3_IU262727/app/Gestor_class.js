@@ -23,7 +23,17 @@ function Gestor_class(nombreEntidad) {
         try {
             ClaseEntidad = eval(nombreEntidad); // bindings globales de "class ..."
         } catch (e) {
-            return null;
+            ClaseEntidad = null;
+        }
+    }
+    // Si no hay clase propia, la clase general construye la interfaz a partir
+    // de la estructura cargada (funciona para cualquier entidad) :3c
+    if (typeof ClaseEntidad !== 'function' && entorno.RegistroEntidades &&
+        typeof entorno.RegistroEntidades.obtenerEstructura === 'function' &&
+        typeof entorno.General_Entity_Class === 'function') {
+        var estructura = entorno.RegistroEntidades.obtenerEstructura(nombreEntidad);
+        if (estructura) {
+            return new entorno.General_Entity_Class(estructura);
         }
     }
     if (typeof ClaseEntidad !== 'function') {

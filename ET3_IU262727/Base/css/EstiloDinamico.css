@@ -1566,6 +1566,23 @@ nav.bordeado {
   margin-bottom: 10px;
 }
 .nueva-clase-resultado { margin-top: 10px; color: var(--accent); font-size: 0.85rem; }
+.nueva-clase-tabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.nueva-clase-tab {
+  border: 1px solid var(--line);
+  background: var(--panel-bg);
+  color: var(--text-muted);
+  border-radius: 8px 8px 0 0;
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+.nueva-clase-tab.activa {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 700;
+}
+.nueva-clase-panel { margin-bottom: 10px; }
 
 /* =================================================================
    ET3 FORMS — ADD / SHOWCURRENT / DELETE (+ shared actions)
