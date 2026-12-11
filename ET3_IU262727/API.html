@@ -68,8 +68,10 @@ directamente desde los comentarios JSDoc del código (<code>node generar_api.js<
 }</code></pre></li>
   <li>Si quieres probarla con el botón TEST, añade <code>&lt;entidad&gt;_tests.js</code> con
       <code>&lt;entidad&gt;_def_tests</code> y <code>&lt;entidad&gt;_pruebas</code>.</li>
-  <li>Ejecuta <code>node generar_indice.js</code>: el menú y el manifiesto se actualizan solos,
-      sin tocar <code>index.html</code>.</li>
+  <li>Arranca con <code>npm start</code> (o <code>node servidor_et3.js</code>): sirve la pagina y
+      el manifiesto se regenera solo al crear o borrar carpetas en <code>app/</code>
+      (su botón aparece o desaparece al recargar), sin tocar <code>index.html</code> ni ejecutar
+      nada a mano. Sin servidor, <code>node generar_indice.js --watch</code> hace lo mismo en disco.</li>
 </ol>
 
 <h2>Qué es cada pieza</h2>
@@ -80,7 +82,8 @@ directamente desde los comentarios JSDoc del código (<code>node generar_api.js<
       <code>rules.validations</code> (reglas por acción ADD/EDIT/SEARCH).</li>
   <li><code>&lt;entidad&gt;_Class.js</code>: la clase concreta. Solo llama a
       <code>super(estructura, esTest)</code>; puede añadir validaciones personalizadas
-      (<code>personalize_&lt;campo&gt;</code>).</li>
+      como métodos dentro de la clase (<code>personalized_&lt;campo&gt;()</code>;
+      <code>specialized_&lt;campo&gt;()</code> también vale).</li>
   <li><code>&lt;entidad&gt;_tests.js</code>: batería de pruebas que ejecuta el botón TEST.</li>
   <li><code>General_Entity_Class</code>: motor común. Adapta la estructura, conecta el helper
       y ofrece la base de todas las entidades.</li>
@@ -93,7 +96,7 @@ directamente desde los comentarios JSDoc del código (<code>node generar_api.js<
       declararse como <code>codigo-ES</code> / <code>codigo-EN</code>.</li>
 </ul>
 
-<h2>Referencia por fichero (78 ficheros · 252 elementos)</h2>
+<h2>Referencia por fichero (50 ficheros · 234 elementos)</h2>
 
 <section class="api-file" id="file-app_accion_accion_Class_js">
 <h2 class="file-title"><code>app/accion/accion_Class.js</code></h2>
@@ -132,7 +135,20 @@ directamente desde los comentarios JSDoc del código (<code>node generar_api.js<
 <article class="api-entry" id="api-alumnograduacion">
 <h3><span class="kind">Clase</span> <code>alumnograduacion</code></h3>
 <p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `alumnograduacion`.</p></article>
+<p>Entidad `alumnograduacion`.</p>
+<p>Las validaciones personalizadas van DENTRO de la clase, como métodos
+`personalized_&lt;campo&gt;()` (EntityHelper también los acepta como
+`specialized_&lt;campo&gt;()`, por eso cada uno tiene su alias justo debajo).</p></article>
+
+<article class="api-entry" id="api-personalized_alumnograduacion_dni">
+<h3><span class="kind">Método</span> <code>personalized_alumnograduacion_dni()</code></h3>
+<p>Validates the checksum letter of a Spanish DNI.
+La estructura lo activa con `personalized: ["personalized_alumnograduacion_dni"]`;
+EntityHelper también lo encuentra como `specialized_alumnograduacion_dni`.</p><p class="returns"><strong>Devuelve</strong> <code>boolean|string</code> True when valid or empty/partial (SEARCH); otherwise the DNI error code.</p></article>
+
+<article class="api-entry" id="api-specialized_alumnograduacion_dni">
+<h3><span class="kind">Método</span> <code>specialized_alumnograduacion_dni()</code></h3>
+<p>Alias de personalized_alumnograduacion_dni().</p></article>
 </section>
 
 <section class="api-file" id="file-app_alumnograduacion_estructura_alumnograduacion_js">
@@ -141,138 +157,6 @@ directamente desde los comentarios JSDoc del código (<code>node generar_api.js<
 <article class="api-entry" id="api-estructura_alumnograduacion">
 <h3><span class="kind">Constante</span> <code>estructura_alumnograduacion</code></h3>
 <p>`alumnograduacion` — Alumnado de graduación: datos de acceso, datos personales y foto del acto.</p></article>
-</section>
-
-<section class="api-file" id="file-app_analysis_preparation_analysis_preparation_Class_js">
-<h2 class="file-title"><code>app/analysis_preparation/analysis_preparation_Class.js</code></h2>
-
-<article class="api-entry" id="api-analysis_preparation">
-<h3><span class="kind">Clase</span> <code>analysis_preparation</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `analysis_preparation`.</p></article>
-</section>
-
-<section class="api-file" id="file-app_analysis_preparation_estructura_analysis_preparation_js">
-<h2 class="file-title"><code>app/analysis_preparation/estructura_analysis_preparation.js</code></h2>
-
-<article class="api-entry" id="api-estructura_analysis_preparation">
-<h3><span class="kind">Constante</span> <code>estructura_analysis_preparation</code></h3>
-<p>`analysis_preparation` — Preparación de análisis: datos descriptivos y fichero adjunto.</p></article>
-</section>
-
-<section class="api-file" id="file-app_area_area_Class_js">
-<h2 class="file-title"><code>app/area/area_Class.js</code></h2>
-
-<article class="api-entry" id="api-area">
-<h3><span class="kind">Clase</span> <code>area</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `area`.</p></article>
-</section>
-
-<section class="api-file" id="file-app_area_estructura_area_js">
-<h2 class="file-title"><code>app/area/estructura_area.js</code></h2>
-
-<article class="api-entry" id="api-estructura_area">
-<h3><span class="kind">Constante</span> <code>estructura_area</code></h3>
-<p>`area` — Área: agrupación simple con identificador y nombre.</p></article>
-</section>
-
-<section class="api-file" id="file-app_articulo_articulo_Class_js">
-<h2 class="file-title"><code>app/articulo/articulo_Class.js</code></h2>
-
-<article class="api-entry" id="api-articulo">
-<h3><span class="kind">Clase</span> <code>articulo</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `articulo`.</p></article>
-</section>
-
-<section class="api-file" id="file-app_articulo_estructura_articulo_js">
-<h2 class="file-title"><code>app/articulo/estructura_articulo.js</code></h2>
-
-<article class="api-entry" id="api-estructura_articulo">
-<h3><span class="kind">Constante</span> <code>estructura_articulo</code></h3>
-<p>`articulo` — Artículos: metadatos de publicación y PDF del artículo.</p></article>
-</section>
-
-<section class="api-file" id="file-app_characteristic_characteristic_Class_js">
-<h2 class="file-title"><code>app/characteristic/characteristic_Class.js</code></h2>
-
-<article class="api-entry" id="api-characteristic">
-<h3><span class="kind">Clase</span> <code>characteristic</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `characteristic`.</p></article>
-</section>
-
-<section class="api-file" id="file-app_characteristic_estructura_characteristic_js">
-<h2 class="file-title"><code>app/characteristic/estructura_characteristic.js</code></h2>
-
-<article class="api-entry" id="api-estructura_characteristic">
-<h3><span class="kind">Constante</span> <code>estructura_characteristic</code></h3>
-<p>`characteristic` — Características de los programas y su documentación adjunta.</p></article>
-</section>
-
-<section class="api-file" id="file-app_entidad_estructura_js">
-<h2 class="file-title"><code>app/entidad_estructura.js</code></h2>
-
-<article class="api-entry" id="api-_sin_nombre_">
-<h3><span class="kind">Documentación</span> <code>(sin nombre)</code></h3>
-<p>Plantilla oficial de definición de una entidad.</p>
-<p>Una entidad de la interfaz se reparte en dos ficheros dentro de `app/&lt;entidad&gt;/`:</p>
-<p>  - `estructura_&lt;entidad&gt;.js`: declara los datos de la entidad con la forma
-    descrita en `EstructuraEntidad` (entity + attributes, y opcionalmente
-    columnasamostrar / mostrarespecial).
-  - `&lt;entidad&gt;_Class.js`: declara la clase que extiende la clase general de
-    entidad y le pasa la estructura al constructor.
-  - `&lt;entidad&gt;_tests.js` (opcional): pruebas de la entidad. Declara
-    `&lt;entidad&gt;_def_tests` y `&lt;entidad&gt;_pruebas`, que alimentan la batería
-    de tests del botón TEST.</p>
-<p>Para añadir una entidad nueva:</p>
-<p>  1. Crea `app/&lt;entidad&gt;/estructura_&lt;entidad&gt;.js` con
-     `const estructura_&lt;entidad&gt; = { ... };`.
-  2. Crea `app/&lt;entidad&gt;/&lt;entidad&gt;_Class.js` con la clase:
-     `class &lt;entidad&gt; extends General_Entity_Class { constructor(esTest = 'no') { super(estructura_&lt;entidad&gt;, esTest); } }`.
-  3. Si quieres tests, crea `app/&lt;entidad&gt;/&lt;entidad&gt;_tests.js`.
-  4. Ejecuta `node generar_indice.js`: el manifest y el menú se actualizan
-     solos, no hay que tocar `index.html`.</p>
-<p>El motor de la interfaz adapta esta definición a su esquema interno
-(html -&gt; control, db -&gt; clave/tipo, rules -&gt; validaciones por acción).</p>
-<p>La estructura oficial no se modifica: solo se usa tal cual para describir la
-entidad. La clase general resuelve entidades fuertes; si una entidad es débil
-o necesita un manejo propio, se refactoriza (override) el método necesario en
-su clase específica, manteniendo el comportamiento general intacto.</p></article>
-
-<article class="api-entry" id="api-EstructuraEntidad">
-<h3><span class="kind">Tipo</span> <code>EstructuraEntidad</code></h3>
-<p>Estructura completa de una entidad.</p><table class="api-table"><thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entity</code></td><td>string</td><td>Nombre de la entidad (obligatorio). Se usa como nombre de clase, en los formularios, en el backend y en la tabla.</td></tr><tr><td><code>attributes</code></td><td>Object&lt;string, Atributo&gt;</td><td>Descripción de cada atributo de la entidad (obligatorio). La clave es el nombre del atributo.</td></tr><tr><td><code>columnasamostrar</code></td><td>Array&lt;string&gt;</td><td>Atributos que se muestran como columnas de la tabla. Por defecto, todos.</td></tr><tr><td><code>mostrarespecial</code></td><td>Array&lt;string&gt;</td><td>Atributos con representación especial (por ejemplo, la miniatura de un fichero subido).</td></tr></tbody></table></article>
-
-<article class="api-entry" id="api-Atributo">
-<h3><span class="kind">Tipo</span> <code>Atributo</code></h3>
-<p>Descripción de un atributo de la entidad.</p><table class="api-table"><thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>html</code></td><td>Html</td><td>Cómo se dibuja el control en el formulario.</td></tr><tr><td><code>db</code></td><td>Db</td><td>Qué representa el atributo en la base de datos.</td></tr><tr><td><code>rules</code></td><td>Rules</td><td>Reglas de validación por acción.</td></tr></tbody></table></article>
-
-<article class="api-entry" id="api-Html">
-<h3><span class="kind">Tipo</span> <code>Html</code></h3>
-<p>Representación HTML del atributo.</p><table class="api-table"><thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>tag</code></td><td>string</td><td>Etiqueta del control: `input`, `select`, `textarea`...</td></tr><tr><td><code>label</code></td><td>string</td><td>Etiqueta visible del campo. Por defecto, el nombre del atributo.</td></tr><tr><td><code>type</code></td><td>string</td><td>Tipo del `input`: `text`, `file`, `date`, `number`, `password`... Obligatorio cuando el tag es `input`.</td></tr><tr><td><code>options</code></td><td>Array&lt;string|Object&gt;</td><td>Valores del enumerado. Obligatorio cuando el tag es un `select` de enumerado (cada opción puede ser un valor o `{ value, label }`).</td></tr><tr><td><code>rows</code></td><td>number</td><td>Filas del `textarea`. Obligatorio con `textarea`.</td></tr><tr><td><code>columns</code></td><td>number</td><td>Columnas del `textarea`. Obligatorio con `textarea`.</td></tr><tr><td><code>multiple</code></td><td>boolean</td><td>Si el control admite varios valores (select múltiple, input file múltiple, checkbox múltiple...).</td></tr><tr><td><code>component_visible_size</code></td><td>number</td><td>Tamaño visible del campo.</td></tr><tr><td><code>default_value</code></td><td>*</td><td>Valor inicial del campo cuando está vacío (normalmente en la acción ADD).</td></tr></tbody></table></article>
-
-<article class="api-entry" id="api-Db">
-<h3><span class="kind">Tipo</span> <code>Db</code></h3>
-<p>Información del atributo en la base de datos.</p><table class="api-table"><thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>is_pk</code></td><td>boolean</td><td>Si el atributo es clave primaria.</td></tr><tr><td><code>is_autoincrement</code></td><td>boolean</td><td>Si el atributo es autoincremental.</td></tr><tr><td><code>is_null</code></td><td>Object&lt;string, boolean&gt;</td><td>Si el atributo admite nulo en cada acción (`ADD`, `EDIT`, `SEARCH`...). `false` significa "obligatorio".</td></tr><tr><td><code>type</code></td><td>Array&lt;string&gt;</td><td>Tipo básico del dato en el gestor: `int`, `real`, `string`, `boolean`, `date`, `datetime`... Un enumerado suele declararse como `string`.</td></tr><tr><td><code>is_fk</code></td><td>boolean</td><td>Si el atributo es clave foránea.</td></tr><tr><td><code>reference_entity</code></td><td>string</td><td>Entidad a la que apunta la FK.</td></tr><tr><td><code>reference_key</code></td><td>string</td><td>Clave de la entidad referenciada.</td></tr><tr><td><code>option_label</code></td><td>string</td><td>Atributo de la entidad referenciada que se muestra en las opciones del select.</td></tr></tbody></table></article>
-
-<article class="api-entry" id="api-Rules">
-<h3><span class="kind">Tipo</span> <code>Rules</code></h3>
-<p>Reglas de validación del atributo.</p><table class="api-table"><thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>validations</code></td><td>Object&lt;string, Validations&gt;</td><td>Validaciones por acción (`ADD`, `EDIT`, `SEARCH`). No hace falta declarar una acción sin reglas.</td></tr></tbody></table></article>
-
-<article class="api-entry" id="api-Validations">
-<h3><span class="kind">Tipo</span> <code>Validations</code></h3>
-<p>Conjunto de reglas atómicas de una acción.</p>
-<p>Cada regla es un array `[parámetro, códigoError]`: el primer elemento es el
-valor que se comprueba y el segundo (opcional) el código de error que se
-muestra si no se cumple.</p><table class="api-table"><thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>min_size</code></td><td>Array</td><td>Tamaño mínimo del valor.</td></tr><tr><td><code>max_size</code></td><td>Array</td><td>Tamaño máximo del valor.</td></tr><tr><td><code>exp_reg</code></td><td>Array</td><td>Formato del valor (expresión regular).</td></tr><tr><td><code>exist_file</code></td><td>Array</td><td>Comprueba que el fichero existe.</td></tr><tr><td><code>max_size_file</code></td><td>Array</td><td>Tamaño máximo del fichero subido.</td></tr><tr><td><code>type_file</code></td><td>Array</td><td>Tipo mime admitido para el fichero.</td></tr><tr><td><code>format_name_file</code></td><td>Array</td><td>Formato del nombre del fichero.</td></tr><tr><td><code>personalized</code></td><td>Array</td><td>Activa una validación propia de la clase de la entidad. El primer elemento es el método a invocar: un string con su nombre (`['validarLetraDNI']`) o `true` para usar `personalize_&lt;atributo&gt;`. El segundo (opcional) es el código de error. El método no recibe argumentos: lee el campo del DOM y devuelve `true` si es válido o el código de error si no. Se aplica en ADD, EDIT y SEARCH.</td></tr></tbody></table><pre class="api-example"><code>&lt;caption&gt;Clase de la entidad&lt;/caption&gt;
-// app/usuario/usuario_Class.js
-class usuario extends General_Entity_Class {
-    constructor(esTest = 'no') {
-        super(estructura_usuario, esTest);
-    }
-}</code></pre></article>
 </section>
 
 <section class="api-file" id="file-app_Entity_Dom_fields_Class_js">
@@ -325,7 +209,9 @@ presentación de resultados en la ventana emergente.</p></article>
  - provee formularios ADD/EDIT/SEARCH/DELETE/SHOWCURRENT (`CreateFormal`, `manual_form_creation`...),
  - `crearTablaDatos`, formateo `dd/mm/yyyy`, resolución de claves foráneas (`Relaciones`),
  - SEARCH/ADD/EDIT/DELETE, idiomas, etc.
-Las validaciones propias se activan con la flag `personalized` de la estructura (no por nombre).</p>
+Las validaciones propias se activan con la flag `personalized` de la estructura.
+El método se busca en la clase de la entidad por convención:
+`personalized_&lt;campo&gt;` o su alias `specialized_&lt;campo&gt;` (ver resolverPersonalized).</p>
 <p>Flujo típico: la entidad se construye -&gt; el helper prepara dom, validaciones y
 métodos -&gt; SEARCH pide datos al backend -&gt; se pinta la tabla o la matriz.</p></article>
 
@@ -333,6 +219,26 @@ métodos -&gt; SEARCH pide datos al backend -&gt; se pinta la tabla o la matriz.
 <h3><span class="kind">Método</span> <code>constructor(entidad)</code></h3>
 <p>Connects an entity's field definitions to shared UI, validation, backend,
 and table behavior.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entidad</code></td><td>Object</td><td>Entity instance managed by this helper.</td></tr></tbody></table></article>
+
+<article class="api-entry" id="api-obtenerIdInstancia">
+<h3><span class="kind">Método</span> <code>obtenerIdInstancia()</code></h3>
+<p>Identificador único de esta instancia de entidad. El formulario
+compartido (#form_iu) se marca con él al crearse: así SEARCH solo
+consume un formulario si lo creó ESTA instancia, nunca el que haya
+quedado de la entidad anterior al cambiar de clase.</p><p class="returns"><strong>Devuelve</strong> <code>number</code> Id de instancia.</p></article>
+
+<article class="api-entry" id="api-esEntidadActual">
+<h3><span class="kind">Método</span> <code>esEntidadActual()</code></h3>
+<p>true si esta sigue siendo la entidad activa en la página. Las
+respuestas async (SEARCH, FK…) de una instancia anterior a un cambio
+de entidad se descartan con esto en vez de sobrescribir el DOM.</p><p class="returns"><strong>Devuelve</strong> <code>boolean</code> true si es la entidad actual (o no hay ninguna marcada).</p></article>
+
+<article class="api-entry" id="api-limpiarFormularioAnterior">
+<h3><span class="kind">Método</span> <code>limpiarFormularioAnterior()</code></h3>
+<p>Vacía el contenedor compartido de formularios. Se usa al cambiar de
+entidad y antes de preparar un ADD/SEARCH: si la preparación falla,
+nunca queda visible el formulario anterior (p. ej. un EDIT con la
+clave en solo lectura) haciéndose pasar por el nuevo.</p><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
 
 <article class="api-entry" id="api-bindEntityMethods">
 <h3><span class="kind">Método</span> <code>bindEntityMethods()</code></h3>
@@ -347,7 +253,8 @@ Other actions are sent once with the supplied form data.</p><table class="api-ta
 <h3><span class="kind">Método</span> <code>convertirFechasParaBackend(formulario)</code></h3>
 <p>Convierte temporalmente las fechas del calendario (dd/mm/aaaa) al formato
 de la base de datos (aaaa-mm-dd) antes de enviar el formulario.
-`persona` se excluye porque su backend ya hace la conversión.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>formulario</code></td><td>string</td><td>Id del formulario, o ''.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Function</code> Restaura los valores originales del formulario.</p></article>
+Las entidades cuyo backend ya convierte las fechas lo declaran con
+`convertirFechasBackend: false` en su estructura (o en la clase).</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>formulario</code></td><td>string</td><td>Id del formulario, o ''.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Function</code> Restaura los valores originales del formulario.</p></article>
 
 <article class="api-entry" id="api-setupEnterKeyListener">
 <h3><span class="kind">Método</span> <code>setupEnterKeyListener()</code></h3>
@@ -485,6 +392,21 @@ Muestra las relaciones existentes y un formulario para añadir una nueva.</p><ta
 <article class="api-entry" id="api-generateValidationMethods">
 <h3><span class="kind">Método</span> <code>generateValidationMethods()</code></h3>
 <p>Creates per-field validation methods from the entity's configured rules.</p><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+
+<article class="api-entry" id="api-resolverPersonalized">
+<h3><span class="kind">Método</span> <code>resolverPersonalized(entidad, fieldName, personalizedFlag)</code></h3>
+<p>Resuelve el método de validación personalizada de un campo EXACTAMENTE
+como lo especifica la estructura (especificación ET3):
+  - Si la estructura indica un nombre (string), se busca ESE nombre
+    tal cual en la clase: sin alias de prefijo ni convenciones extra.
+    P. ej. `personalized: ['personalized_dni']` exige un método
+    `personalized_dni()` definido dentro de la clase.
+  - Si la estructura pone `true` (`personalized: [true, codigo]`), se
+    busca por convención `personalized_&lt;campo&gt;()` y, como alias,
+    `specialized_&lt;campo&gt;()`.
+Ojo: el método debe definirse dentro de la clase de la entidad; una
+asignación suelta fuera de ella (`personalized_dni = function() {...}`)
+crea un global y esta búsqueda no lo encuentra.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entidad</code></td><td>Object</td><td>Instancia de la entidad.</td></tr><tr><td><code>fieldName</code></td><td>string</td><td>Nombre del campo.</td></tr><tr><td><code>personalizedFlag</code></td><td>*</td><td>Valor de la regla `personalized` ya mapeada por General_Entity_Class (true o string); se acepta también el array oficial `[valor, codigoError]` sin mapear.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string|null</code> Nombre del método encontrado o null si no hay ninguno.</p></article>
 
 <article class="api-entry" id="api-showValidationError">
 <h3><span class="kind">Método</span> <code>showValidationError(fieldName, ruleName)</code></h3>
@@ -650,57 +572,6 @@ mueve rápido entre dos frames.</p></article>
 <p>Inicializa el canvas, los eventos y la animación del fondo.</p></article>
 </section>
 
-<section class="api-file" id="file-app_etiqueta_estructura_etiqueta_js">
-<h2 class="file-title"><code>app/etiqueta/estructura_etiqueta.js</code></h2>
-
-<article class="api-entry" id="api-estructura_etiqueta">
-<h3><span class="kind">Constante</span> <code>estructura_etiqueta</code></h3>
-<p>`etiqueta` — Etiqueta: agrupación simple con identificador y nombre.</p></article>
-</section>
-
-<section class="api-file" id="file-app_etiqueta_etiqueta_Class_js">
-<h2 class="file-title"><code>app/etiqueta/etiqueta_Class.js</code></h2>
-
-<article class="api-entry" id="api-etiqueta">
-<h3><span class="kind">Clase</span> <code>etiqueta</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `etiqueta`.</p></article>
-</section>
-
-<section class="api-file" id="file-app_field_entity_estructura_field_entity_js">
-<h2 class="file-title"><code>app/field_entity/estructura_field_entity.js</code></h2>
-
-<article class="api-entry" id="api-estructura_field_entity">
-<h3><span class="kind">Constante</span> <code>estructura_field_entity</code></h3>
-<p>`field_entity` — Campos de un formulario de entidad, con su tipo y longitud.</p></article>
-</section>
-
-<section class="api-file" id="file-app_field_entity_field_entity_Class_js">
-<h2 class="file-title"><code>app/field_entity/field_entity_Class.js</code></h2>
-
-<article class="api-entry" id="api-field_entity">
-<h3><span class="kind">Clase</span> <code>field_entity</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `field_entity`.</p></article>
-</section>
-
-<section class="api-file" id="file-app_form_entity_estructura_form_entity_js">
-<h2 class="file-title"><code>app/form_entity/estructura_form_entity.js</code></h2>
-
-<article class="api-entry" id="api-estructura_form_entity">
-<h3><span class="kind">Constante</span> <code>estructura_form_entity</code></h3>
-<p>`form_entity` — Formularios de entidad registrados en el sistema.</p></article>
-</section>
-
-<section class="api-file" id="file-app_form_entity_form_entity_Class_js">
-<h2 class="file-title"><code>app/form_entity/form_entity_Class.js</code></h2>
-
-<article class="api-entry" id="api-form_entity">
-<h3><span class="kind">Clase</span> <code>form_entity</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `form_entity`.</p></article>
-</section>
-
 <section class="api-file" id="file-app_funcionalidad_accion_estructura_funcionalidad_accion_js">
 <h2 class="file-title"><code>app/funcionalidad_accion/estructura_funcionalidad_accion.js</code></h2>
 
@@ -828,6 +699,12 @@ No cambia los datos, solo su representación.</p><table class="api-table"><thead
 <p>Genera los ficheros de una entidad nueva respetando la separación oficial:
 estructura en `estructura_&lt;nombre&gt;.js` y clase en `&lt;nombre&gt;_Class.js`.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entidadActual</code></td><td>string</td><td>Entidad de partida (solo informativa).</td></tr><tr><td><code>nombreNueva='mi_entidad'</code> <em>(opcional)</em></td><td>string</td><td>Nombre de la entidad nueva.</td></tr><tr><td><code>fieldsEjemplo=null</code> <em>(opcional)</em></td><td>Array&lt;Object&gt;|null</td><td>Campos de ejemplo.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Array&lt;{nombre: string, codigo: string</code> &gt;} Ficheros generados.</p></article>
 
+<article class="api-entry" id="api-constructor">
+<h3><span class="kind">Método</span> <code>constructor(esTest='no')</code></h3>
+<p>Crea la entidad con su estructura. super(...) conecta la estructura con
+el motor comun (formularios, tabla, validaciones y backend) y, salvo
+que se pase 'test', hace el SEARCH inicial al construirla.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>esTest='no'</code> <em>(opcional)</em></td><td>string</td><td>Pasar 'test' para saltar el SEARCH inicial (solo tiene sentido al ejecutarla desde los tests).</td></tr></tbody></table></article>
+
 <article class="api-entry" id="api-generarCodigoNuevaClase">
 <h3><span class="kind">Método</span> <code>generarCodigoNuevaClase(entidadActual, nombreNueva='mi_entidad', fieldsEjemplo=null)</code></h3>
 <p>Devuelve el código de los dos ficheros en un único texto con marcadores
@@ -841,75 +718,9 @@ estructura en `estructura_&lt;nombre&gt;.js` y clase en `&lt;nombre&gt;_Class.js
 <h3><span class="kind">Función</span> <code>Gestor_class(nombreEntidad)</code></h3>
 <p>Gestor_class.js — instancia la entidad seleccionada desde el menú dinámico.
 Usa el RegistroEntidades si está disponible; si no, resuelve el binding
-global (window/globalThis) y, como último recurso, eval directo.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>nombreEntidad</code></td><td>string</td><td>Nombre de la clase de entidad a instanciar</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>object|null</code> instancia de la entidad o null si la clase no existe</p></article>
-</section>
-
-<section class="api-file" id="file-app_Montse_aportacion_estructura_Montse_aportacion_js">
-<h2 class="file-title"><code>app/Montse_aportacion/estructura_Montse_aportacion.js</code></h2>
-
-<article class="api-entry" id="api-estructura_Montse_aportacion">
-<h3><span class="kind">Constante</span> <code>estructura_Montse_aportacion</code></h3>
-<p>`Montse_aportacion` — Aportaciones asociadas a un proceso y a una ubicación.</p></article>
-</section>
-
-<section class="api-file" id="file-app_Montse_aportacion_Montse_aportacion_Class_js">
-<h2 class="file-title"><code>app/Montse_aportacion/Montse_aportacion_Class.js</code></h2>
-
-<article class="api-entry" id="api-Montse_aportacion">
-<h3><span class="kind">Clase</span> <code>Montse_aportacion</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `Montse_aportacion`.</p></article>
-</section>
-
-<section class="api-file" id="file-app_Montse_proceso_estructura_Montse_proceso_js">
-<h2 class="file-title"><code>app/Montse_proceso/estructura_Montse_proceso.js</code></h2>
-
-<article class="api-entry" id="api-estructura_Montse_proceso">
-<h3><span class="kind">Constante</span> <code>estructura_Montse_proceso</code></h3>
-<p>`Montse_proceso` — Procesos con documentación adjunta y fecha de aprobación.</p></article>
-</section>
-
-<section class="api-file" id="file-app_Montse_proceso_Montse_proceso_Class_js">
-<h2 class="file-title"><code>app/Montse_proceso/Montse_proceso_Class.js</code></h2>
-
-<article class="api-entry" id="api-Montse_proceso">
-<h3><span class="kind">Clase</span> <code>Montse_proceso</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `Montse_proceso`.</p></article>
-</section>
-
-<section class="api-file" id="file-app_Montse_ubicacion_estructura_Montse_ubicacion_js">
-<h2 class="file-title"><code>app/Montse_ubicacion/estructura_Montse_ubicacion.js</code></h2>
-
-<article class="api-entry" id="api-estructura_Montse_ubicacion">
-<h3><span class="kind">Constante</span> <code>estructura_Montse_ubicacion</code></h3>
-<p>`Montse_ubicacion` — Ubicaciones con coordenadas y cuatro fotografías orientadas.</p></article>
-</section>
-
-<section class="api-file" id="file-app_Montse_ubicacion_Montse_ubicacion_Class_js">
-<h2 class="file-title"><code>app/Montse_ubicacion/Montse_ubicacion_Class.js</code></h2>
-
-<article class="api-entry" id="api-Montse_ubicacion">
-<h3><span class="kind">Clase</span> <code>Montse_ubicacion</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `Montse_ubicacion`.</p></article>
-</section>
-
-<section class="api-file" id="file-app_Montse_usuario_estructura_Montse_usuario_js">
-<h2 class="file-title"><code>app/Montse_usuario/estructura_Montse_usuario.js</code></h2>
-
-<article class="api-entry" id="api-estructura_Montse_usuario">
-<h3><span class="kind">Constante</span> <code>estructura_Montse_usuario</code></h3>
-<p>`Montse_usuario` — Usuarios del módulo Montse con datos personales y de acceso.</p></article>
-</section>
-
-<section class="api-file" id="file-app_Montse_usuario_Montse_usuario_Class_js">
-<h2 class="file-title"><code>app/Montse_usuario/Montse_usuario_Class.js</code></h2>
-
-<article class="api-entry" id="api-Montse_usuario">
-<h3><span class="kind">Clase</span> <code>Montse_usuario</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `Montse_usuario`.</p></article>
+global (window/globalThis) y, como último recurso, eval directo.</p>
+<p>  el constructor falla: el mensaje indica la estructura esperada
+  (`estructura_&lt;entidad&gt;`) para que se vea el aviso en vez de un fallo mudo.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>nombreEntidad</code></td><td>string</td><td>Nombre de la clase de entidad a instanciar</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>object|null</code> instancia de la entidad o null si la clase no existe</p></article>
 </section>
 
 <section class="api-file" id="file-app_NuevaClase_js">
@@ -976,7 +787,8 @@ constructores JS).</p><p class="returns"><strong>Devuelve</strong> <code>Functio
 <article class="api-entry" id="api-estructura_persona">
 <h3><span class="kind">Constante</span> <code>estructura_persona</code></h3>
 <p>Entidad 'persona'.
-Añade validaciones personalizadas `personalize_*` (activadas por flag `personalized`):
+Añade validaciones personalizadas `personalized_&lt;campo&gt;` (activadas por flag
+`personalized`; EntityHelper también las encuentra como `specialized_&lt;campo&gt;`):
 DNI (mod 23), fecha real, teléfono, email.</p></article>
 </section>
 
@@ -986,23 +798,45 @@ DNI (mod 23), fecha real, teléfono, email.</p></article>
 <article class="api-entry" id="api-persona">
 <h3><span class="kind">Clase</span> <code>persona</code></h3>
 <p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `persona`.</p></article>
+<p>Entidad `persona`.</p>
+<p>Las validaciones personalizadas van DENTRO de la clase, como métodos
+`personalized_&lt;campo&gt;()` (EntityHelper también los acepta como
+`specialized_&lt;campo&gt;()`, por eso cada uno tiene su alias justo debajo).
+Nada de asignaciones fuera de la clase: basta copiar este patrón en
+cualquier clase nueva y declararlo en la estructura con
+`personalized: ["personalized_&lt;campo&gt;"]` o `personalized: [true, codigo]`.</p></article>
 
-<article class="api-entry" id="api-persona_personalize_fechaNacimiento_persona">
-<h3><span class="kind">Método</span> <code>persona.personalize_fechaNacimiento_persona()</code></h3>
+<article class="api-entry" id="api-personalized_fechaNacimiento_persona">
+<h3><span class="kind">Método</span> <code>personalized_fechaNacimiento_persona()</code></h3>
 <p>Validates that the entered birth date is a real date in dd/mm/yyyy format.</p><p class="returns"><strong>Devuelve</strong> <code>boolean|string</code> True when valid or empty; otherwise the date error code.</p></article>
 
-<article class="api-entry" id="api-persona_personalize_dni">
-<h3><span class="kind">Método</span> <code>persona.personalize_dni()</code></h3>
+<article class="api-entry" id="api-specialized_fechaNacimiento_persona">
+<h3><span class="kind">Método</span> <code>specialized_fechaNacimiento_persona()</code></h3>
+<p>Alias de personalized_fechaNacimiento_persona().</p></article>
+
+<article class="api-entry" id="api-personalized_dni">
+<h3><span class="kind">Método</span> <code>personalized_dni()</code></h3>
 <p>Validates the checksum letter of a Spanish DNI.</p><p class="returns"><strong>Devuelve</strong> <code>boolean|string</code> True when valid or empty; otherwise the DNI error code.</p></article>
 
-<article class="api-entry" id="api-persona_personalize_telefono_persona">
-<h3><span class="kind">Método</span> <code>persona.personalize_telefono_persona()</code></h3>
+<article class="api-entry" id="api-specialized_dni">
+<h3><span class="kind">Método</span> <code>specialized_dni()</code></h3>
+<p>Alias de personalized_dni().</p></article>
+
+<article class="api-entry" id="api-personalized_telefono_persona">
+<h3><span class="kind">Método</span> <code>personalized_telefono_persona()</code></h3>
 <p>Validates that a Spanish phone number starts with 6–9.</p><p class="returns"><strong>Devuelve</strong> <code>boolean|string</code> True when valid or empty; otherwise the phone error code.</p></article>
 
-<article class="api-entry" id="api-persona_personalize_email_persona">
-<h3><span class="kind">Método</span> <code>persona.personalize_email_persona()</code></h3>
+<article class="api-entry" id="api-specialized_telefono_persona">
+<h3><span class="kind">Método</span> <code>specialized_telefono_persona()</code></h3>
+<p>Alias de personalized_telefono_persona().</p></article>
+
+<article class="api-entry" id="api-personalized_email_persona">
+<h3><span class="kind">Método</span> <code>personalized_email_persona()</code></h3>
 <p>Validates the email address with stricter local-part and domain rules.</p><p class="returns"><strong>Devuelve</strong> <code>boolean|string</code> True when valid or empty; otherwise the email error code.</p></article>
+
+<article class="api-entry" id="api-specialized_email_persona">
+<h3><span class="kind">Método</span> <code>specialized_email_persona()</code></h3>
+<p>Alias de personalized_email_persona().</p></article>
 </section>
 
 <section class="api-file" id="file-app_persona_persona_tests_js">
@@ -1036,38 +870,12 @@ DNI (mod 23), fecha real, teléfono, email.</p></article>
 <p>Entidad `programa_area`.</p></article>
 </section>
 
-<section class="api-file" id="file-app_programa_etiqueta_estructura_programa_etiqueta_js">
-<h2 class="file-title"><code>app/programa_etiqueta/estructura_programa_etiqueta.js</code></h2>
-
-<article class="api-entry" id="api-estructura_programa_etiqueta">
-<h3><span class="kind">Constante</span> <code>estructura_programa_etiqueta</code></h3>
-<p>`programa_etiqueta` — Relación N:M entre programas y etiquetas.</p></article>
-</section>
-
-<section class="api-file" id="file-app_programa_etiqueta_programa_etiqueta_Class_js">
-<h2 class="file-title"><code>app/programa_etiqueta/programa_etiqueta_Class.js</code></h2>
-
-<article class="api-entry" id="api-programa_etiqueta">
-<h3><span class="kind">Clase</span> <code>programa_etiqueta</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `programa_etiqueta`.</p></article>
-</section>
-
 <section class="api-file" id="file-app_programa_estructura_programa_js">
 <h2 class="file-title"><code>app/programa/estructura_programa.js</code></h2>
 
 <article class="api-entry" id="api-estructura_programa">
 <h3><span class="kind">Constante</span> <code>estructura_programa</code></h3>
 <p>`programa` — Programas de intervención/evaluación con imagen y fichero asociados.</p></article>
-</section>
-
-<section class="api-file" id="file-app_programa_programa_Class_js">
-<h2 class="file-title"><code>app/programa/programa_Class.js</code></h2>
-
-<article class="api-entry" id="api-programa">
-<h3><span class="kind">Clase</span> <code>programa</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `programa`.</p></article>
 </section>
 
 <section class="api-file" id="file-app_project_estructura_project_js">
@@ -1097,7 +905,16 @@ DNI (mod 23), fecha real, teléfono, email.</p></article>
 (extends AbstractEntidad, con fields/nombreentidad) se registra sola al
 cargarse y aparece como botón en el menú. No hace falta editar index.html
 ni un manifiesto: basta con añadir el &lt;script&gt; de la clase (o dejar que
-cargue el propio registro con cargarClase()).</p></article>
+cargue el propio registro con cargarClase()).</p>
+<p>Además, la sola carpeta en app/ genera botón: generar_indice.js incluye
+toda carpeta de primer nivel en el manifiesto, y construirBotones() pinta
+también esas entidades aunque no se haya cargado ni clase ni estructura
+(al pulsarlas, seleccionarEntidad muestra el error de entidad sin clase
+ni estructura en el modal de error). Con el
+arranque normal (`npm start` / `node servidor_et3.js`) o con
+`node generar_indice.js --watch` el manifiesto se regenera solo al crear
+o borrar carpetas en app/, así que el botón aparece o desaparece con la
+carpeta sin regenerar nada a mano.</p></article>
 
 <article class="api-entry" id="api-estructurasCargadas">
 <h3><span class="kind">Constante</span> <code>estructurasCargadas</code></h3>
@@ -1105,6 +922,13 @@ cargue el propio registro con cargarClase()).</p></article>
 <p>Estructuras de entidad cargadas, indexadas por nombre.
 Permiten que la clase general construya la interfaz de una entidad
 aunque no exista una clase específica para ella.</p></article>
+
+<article class="api-entry" id="api-nombresIndice">
+<h3><span class="kind">Constante</span> <code>nombresIndice</code></h3>
+<p class="type">Tipo: <code>{string[]}</code></p>
+<p>Nombres de entidad del último manifiesto cargado (cargarDesdeIndice).
+Incluye las entidades cuya carpeta existe en app/ pero sin clase ni
+estructura cargada: esas también reciben botón en el menú.</p></article>
 
 <article class="api-entry" id="api-registrar">
 <h3><span class="kind">Función</span> <code>registrar(nombre, Clase)</code></h3>
@@ -1137,6 +961,15 @@ Convención: app/&lt;nombre&gt;/&lt;nombre&gt;_Class.js, o un archivo explícito
 <p>Carga el fichero *_tests.js de una entidad si el manifiesto lo conoce.
 El botón TEST evalúa `persona_def_tests` / `persona_pruebas`, que viven en
 ese fichero, así que deben cargarse junto a la clase.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>nombre</code></td><td>string</td><td>Nombre de la entidad.</td></tr><tr><td><code>manifest</code> <em>(opcional)</em></td><td>Object</td><td>Manifiesto del índice (por defecto el global).</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;boolean&gt;</code> true si el fichero se cargó o ya estaba.</p></article>
+
+<article class="api-entry" id="api-descubrirCarpetas">
+<h3><span class="kind">Función</span> <code>descubrirCarpetas()</code></h3>
+<p>Descubre las carpetas que existen AHORA en app/ pidiendo su listado
+al servidor (python -m http.server y servidor_et3.js lo devuelven).
+Es lo que hace el alta/baja automático en el uso normal por HTTP:
+una carpeta recién creada aparece y una borrada desaparece sin tocar
+el manifiesto generado. Si el listado no está disponible (p. ej. la
+página abierta con file://), devuelve null y se usa el manifiesto.</p><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;string[]|null&gt;</code> Carpetas de app/ o null si no se pudo.</p></article>
 
 <article class="api-entry" id="api-indice">
 <h3><span class="kind">Constante</span> <code>indice</code></h3>
@@ -1198,15 +1031,6 @@ resolver la etiqueta visible de una clave foránea.</p></article>
 <p>Entidad 'rol'.</p></article>
 </section>
 
-<section class="api-file" id="file-app_rol_rol_Class_js">
-<h2 class="file-title"><code>app/rol/rol_Class.js</code></h2>
-
-<article class="api-entry" id="api-rol">
-<h3><span class="kind">Clase</span> <code>rol</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `rol`.</p></article>
-</section>
-
 <section class="api-file" id="file-app_rol_rol_tests_js">
 <h2 class="file-title"><code>app/rol/rol_tests.js</code></h2>
 
@@ -1264,9 +1088,9 @@ resolver la etiqueta visible de una clave foránea.</p></article>
 <p>Comprueba si un texto coincide con la consulta por subcadena o por palabras.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>targetText</code></td><td>string</td><td>Texto donde buscar.</td></tr><tr><td><code>queryStr</code></td><td>string</td><td>Texto buscado.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>boolean</code> true si hay coincidencia (o la consulta está vacía).</p></article>
 
 <article class="api-entry" id="api-attachSelectAutocomplete">
-<h3><span class="kind">Función</span> <code>attachSelectAutocomplete(selectId, placeholderText='Escribe DNI o Nombre...')</code> <span class="badge">interno</span></h3>
+<h3><span class="kind">Función</span> <code>attachSelectAutocomplete(selectId, placeholderText='Escribe para buscar...')</code> <span class="badge">interno</span></h3>
 <p>Sustituye un &lt;select&gt; por un campo de autocompletado con sugerencias
-dinámicas, manteniendo el select original oculto para las validaciones.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>selectId</code></td><td>string</td><td>Id del select a transformar.</td></tr><tr><td><code>placeholderText='Escribe DNI o Nombre...'</code> <em>(opcional)</em></td><td>string</td><td>Texto de ayuda.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
+dinámicas, manteniendo el select original oculto para las validaciones.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>selectId</code></td><td>string</td><td>Id del select a transformar.</td></tr><tr><td><code>placeholderText='Escribe para buscar...'</code> <em>(opcional)</em></td><td>string</td><td>Texto de ayuda.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
 </section>
 
 <section class="api-file" id="file-app_Textos_EN_js">
@@ -1289,30 +1113,14 @@ Cada clave es el código usado como clase HTML o como código de error.</p></art
 Cada clave es el código usado como clase HTML o como código de error.</p></article>
 </section>
 
-<section class="api-file" id="file-app_ubicacion_estructura_ubicacion_js">
-<h2 class="file-title"><code>app/ubicacion/estructura_ubicacion.js</code></h2>
-
-<article class="api-entry" id="api-estructura_ubicacion">
-<h3><span class="kind">Constante</span> <code>estructura_ubicacion</code></h3>
-<p>`ubicacion` — Ubicaciones con coordenadas, proveedor y cuatro fotografías orientadas.</p></article>
-</section>
-
-<section class="api-file" id="file-app_ubicacion_ubicacion_Class_js">
-<h2 class="file-title"><code>app/ubicacion/ubicacion_Class.js</code></h2>
-
-<article class="api-entry" id="api-ubicacion">
-<h3><span class="kind">Clase</span> <code>ubicacion</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `ubicacion`.</p></article>
-</section>
-
 <section class="api-file" id="file-app_usuario_estructura_usuario_js">
 <h2 class="file-title"><code>app/usuario/estructura_usuario.js</code></h2>
 
 <article class="api-entry" id="api-estructura_usuario">
 <h3><span class="kind">Constante</span> <code>estructura_usuario</code></h3>
 <p>Entidad 'usuario'.
-Añade `validarLetraDNI` (DNI/NIE mod 23), activada por `personalized: 'validarLetraDNI'`.
+Añade `personalized_dni` (DNI/NIE mod 23; alias `specialized_dni`), activada
+por `personalized: ["personalized_dni"]` en la clase `usuario`.
 `id_rol` es clave foránea a `rol` (`referenceEntity`, `optionLabel: 'rol_name'`).</p></article>
 </section>
 
@@ -1322,11 +1130,18 @@ Añade `validarLetraDNI` (DNI/NIE mod 23), activada por `personalized: 'validarL
 <article class="api-entry" id="api-usuario">
 <h3><span class="kind">Clase</span> <code>usuario</code></h3>
 <p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `usuario`.</p></article>
+<p>Entidad `usuario`.</p>
+<p>Las validaciones personalizadas van DENTRO de la clase, como métodos
+`personalized_&lt;campo&gt;()` (EntityHelper también los acepta como
+`specialized_&lt;campo&gt;()`, por eso cada uno tiene su alias justo debajo).</p></article>
 
-<article class="api-entry" id="api-usuario_validarLetraDNI">
-<h3><span class="kind">Método</span> <code>usuario.validarLetraDNI()</code></h3>
+<article class="api-entry" id="api-personalized_dni">
+<h3><span class="kind">Método</span> <code>personalized_dni()</code></h3>
 <p>Validates the checksum letter and structure of a Spanish DNI or NIE.</p><p class="returns"><strong>Devuelve</strong> <code>boolean|string</code> True when valid or empty; otherwise the DNI error code.</p></article>
+
+<article class="api-entry" id="api-specialized_dni">
+<h3><span class="kind">Método</span> <code>specialized_dni()</code></h3>
+<p>Alias de personalized_dni().</p></article>
 </section>
 
 <section class="api-file" id="file-app_usuario_usuario_tests_js">
@@ -1627,6 +1442,46 @@ para aplicar el texto de idioma</p><table class="api-table"><thead><tr><th>Pará
 <article class="api-entry" id="api-getCookie">
 <h3><span class="kind">Función</span> <code>getCookie(name)</code> <span class="badge">interno</span></h3>
 <p>Lee una cookie por nombre.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>name</code></td><td>string</td><td>Nombre de la cookie.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Valor de la cookie, o '' si no existe.</p></article>
+</section>
+
+<section class="api-file" id="file-servidor_et3_js">
+<h2 class="file-title"><code>servidor_et3.js</code></h2>
+
+<article class="api-entry" id="api-fs">
+<h3><span class="kind">Constante</span> <code>fs</code></h3>
+<p>servidor_et3.js — arranque normal de la interfaz ET3.</p>
+<p>Sirve esta carpeta por HTTP (sin dependencias: solo la librería estándar
+de Node) y, mientras está en marcha, mantiene el manifiesto de entidades
+sincronizado con las carpetas de app/ AUTOMÁTICAMENTE:</p>
+<p>  - Al arrancar regenera el manifiesto.
+  - Cada 500 ms comprueba app/ y reescribe el manifiesto solo si cambió.
+  - Al servir app/indice_entidades.js o app/estructura_entidades.json
+    genera el contenido en el acto desde el disco, así que el menú de la
+    página siempre refleja las carpetas que existen en ese momento.</p>
+<p>Crear o borrar una carpeta en app/ (p. ej. app/area/) hace que su botón
+aparezca o desaparezca al recargar la página, sin ejecutar ningún
+generador a mano ni editar index.html. Además, el menú descubre las
+carpetas en el navegador pidiendo el listado de app/ (este servidor lo
+sirve, igual que `python -m http.server`), así que el alta/baja también
+funciona con un servidor estático sin regenerar el manifiesto.</p>
+<p>Uso:
+  node servidor_et3.js            (puerto 8000, o el de $PORT)
+  node servidor_et3.js --port 8765
+  npm start                       (equivalente, ver package.json)
+  ./iniciar.sh                    (lanzador directo)</p>
+<p>Si el puerto pedido esta ocupado, no sale con error: escucha en un
+puerto libre y imprime la URL real (http://localhost:PUERTO/).</p>
+<p>Para abrir la página sin servidor sigue valiendo index.html tal cual, y
+`node generar_indice.js --watch` mantiene el manifiesto en disco.</p></article>
+
+<article class="api-entry" id="api-sincronizarManifest">
+<h3><span class="kind">Función</span> <code>sincronizarManifest()</code></h3>
+<p>Reconstruye el manifiesto desde las carpetas actuales de app/ y lo
+escribe en disco solo si cambió. Devuelve el manifest construido.</p><p class="returns"><strong>Devuelve</strong> <code>Object|null</code> Manifest actual o null si hubo un error.</p></article>
+
+<article class="api-entry" id="api-servirManifest">
+<h3><span class="kind">Función</span> <code>servirManifest(ruta, res)</code></h3>
+<p>Responde el manifiesto recién generado para las rutas del indice.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>ruta</code></td><td>string</td><td>URL pedida.</td></tr><tr><td><code>res</code></td><td>import('http').ServerResponse</td><td>Respuesta HTTP.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>boolean</code> true si la ruta era del manifiesto y ya se respondió.</p></article>
 </section>
 
 <footer>Generado por <code>generar_api.js</code> a partir del JSDoc del proyecto · ET3 · IU 2026-27</footer>

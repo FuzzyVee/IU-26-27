@@ -5,6 +5,9 @@
 
 const estructura_rolaccionfuncionalidad = {
     entity: "rolaccionfuncionalidad",
+    // Matriz especifica declarada por la propia clase (el motor no hardcodea
+    // nombres de entidad): filas/columnas/rol por reference_entity de cada FK.
+    matrizRelacion: { tipo: "asignacion-rol", filas: "funcionalidad", columnas: "accion", rol: "rol" },
     attributes: {
         id_funcionalidad: {
             html: { tag: "select", label: "ID Funcionalidad", options: [] },
@@ -59,5 +62,4 @@ const estructura_rolaccionfuncionalidad = {
         }
     },
     columnasamostrar: ["id_funcionalidad", "id_accion", "id_rol"],
-    mostrarespecial: []
 };

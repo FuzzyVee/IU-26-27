@@ -68,15 +68,15 @@ const estructura_alumnograduacion = {
                         min_size: [9],
                         max_size: [9],
                         exp_reg: ["^[0-9]{8}[A-Za-z]$"],
-                        personalized: ["personalize_dni"]
+                        personalized: ["personalized_alumnograduacion_dni"]
                     },
                     EDIT: {
                         min_size: [9],
                         max_size: [9],
                         exp_reg: ["^[0-9]{8}[A-Za-z]$"],
-                        personalized: ["personalize_dni"]
+                        personalized: ["personalized_alumnograduacion_dni"]
                     },
-                    SEARCH: { max_size: [9], exp_reg: ["^[0-9]{0,8}[A-Za-z]?$"], personalized: ["personalize_dni"] }
+                    SEARCH: { max_size: [9], exp_reg: ["^[0-9]{0,8}[A-Za-z]?$"], personalized: ["personalized_alumnograduacion_dni"] }
                 }
             }
         },
@@ -92,7 +92,7 @@ const estructura_alumnograduacion = {
             }
         },
         alumnograduacion_direccion: {
-            html: { tag: "textarea", label: "Dirección" },
+            html: { tag: "textarea", label: "Dirección", rows: 2, columns: 50 },
             db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
             rules: {
                 validations: {
@@ -151,5 +151,4 @@ const estructura_alumnograduacion = {
         "alumnograduacion_apellidos",
         "alumnograduacion_fotoacto"
     ],
-    mostrarespecial: ["alumnograduacion_fotoacto"]
 };

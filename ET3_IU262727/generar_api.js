@@ -282,8 +282,10 @@ directamente desde los comentarios JSDoc del código (<code>node generar_api.js<
 }</code></pre></li>
   <li>Si quieres probarla con el botón TEST, añade <code>&lt;entidad&gt;_tests.js</code> con
       <code>&lt;entidad&gt;_def_tests</code> y <code>&lt;entidad&gt;_pruebas</code>.</li>
-  <li>Ejecuta <code>node generar_indice.js</code>: el menú y el manifiesto se actualizan solos,
-      sin tocar <code>index.html</code>.</li>
+  <li>Arranca con <code>npm start</code> (o <code>node servidor_et3.js</code>): sirve la pagina y
+      el manifiesto se regenera solo al crear o borrar carpetas en <code>app/</code>
+      (su botón aparece o desaparece al recargar), sin tocar <code>index.html</code> ni ejecutar
+      nada a mano. Sin servidor, <code>node generar_indice.js --watch</code> hace lo mismo en disco.</li>
 </ol>
 
 <h2>Qué es cada pieza</h2>
@@ -294,7 +296,8 @@ directamente desde los comentarios JSDoc del código (<code>node generar_api.js<
       <code>rules.validations</code> (reglas por acción ADD/EDIT/SEARCH).</li>
   <li><code>&lt;entidad&gt;_Class.js</code>: la clase concreta. Solo llama a
       <code>super(estructura, esTest)</code>; puede añadir validaciones personalizadas
-      (<code>personalize_&lt;campo&gt;</code>).</li>
+      como métodos dentro de la clase (<code>personalized_&lt;campo&gt;()</code>;
+      <code>specialized_&lt;campo&gt;()</code> también vale).</li>
   <li><code>&lt;entidad&gt;_tests.js</code>: batería de pruebas que ejecuta el botón TEST.</li>
   <li><code>General_Entity_Class</code>: motor común. Adapta la estructura, conecta el helper
       y ofrece la base de todas las entidades.</li>

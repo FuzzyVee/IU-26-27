@@ -20,6 +20,10 @@ class dom_table {
 	showData(idcomponente, test_result, marked=null){
 		
 		switch_display_mode(idcomponente,'block','on');
+		// Sin la clase anterior: si el contenedor venía de un RECORDSET_VACIO,
+		// su clase es una clave de traducción y setLang() sobrescribiría
+		// esta tabla con el mensaje de vacío.
+		document.getElementById(idcomponente).className = '';
 		document.getElementById(idcomponente).innerHTML = '';
 
 		var mitabla = document.createElement('table');

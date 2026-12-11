@@ -76,8 +76,6 @@ var textos_EN = {
     'text_menu_funcionalidad': 'Functionality Management',
     'text_menu_funcionalidad_accion': 'Functionality-Action Management',
     'text_menu_rolaccionfuncionalidad': 'Role-Action-Functionality Management',
-	'text_menu_show_more': 'Show more',
-	'text_menu_show_less': 'Show less',
 
     // textos entidad persona
 	'text_titulo_page_persona' : 'Personal Data Management',

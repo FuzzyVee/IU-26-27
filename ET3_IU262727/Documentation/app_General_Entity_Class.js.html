@@ -60,6 +60,15 @@ class General_Entity_Class extends AbstractEntidad {
         // entienden EntityHelper y las clases Dom.
         if (nombreentidad &amp;&amp; typeof nombreentidad === 'object') {
             const estructura = nombreentidad;
+            // Aviso si la estructura esta mal nombrada: su entity deberia
+            // coincidir con la clase que la pasa a super().
+            const nombreClase = this.constructor &amp;&amp; this.constructor.name;
+            if (nombreClase &amp;&amp; nombreClase !== 'General_Entity_Class' &amp;&amp;
+                estructura.entity &amp;&amp; estructura.entity !== nombreClase) {
+                console.error(`[estructura] ${nombreClase}: la estructura pasada a super() tiene ` +
+                    `entity "${estructura.entity}" y deberia ser "${nombreClase}" ` +
+                    `(const estructura_${nombreClase}).`);
+            }
             if (typeof fields === 'string') esTest = fields;
             const adaptada = General_Entity_Class.fromEstructura(estructura);
             nombreentidad = adaptada.nombreentidad;
@@ -164,6 +173,30 @@ class General_Entity_Class extends AbstractEntidad {
             };
 
             if (Array.isArray(html.options)) field.options = html.options.slice();
+
+            // Avisos de estructura incompleta: faltan elementos html/db/rules
+            // que la plantilla de entidad_estructura.js declara obligatorios.
+            // Se avisa en consola pero se sigue con los valores por defecto.
+            const avisoEstructura = (mensaje) => console.error(
+                `[estructura] ${nombreentidad}.${nombreAtributo}: ${mensaje}`);
+            if (!atributo.html) {
+                avisoEstructura('falta el bloque html (tag, type/options segun el control).');
+            } else {
+                if (!html.tag) avisoEstructura('falta html.tag; se asume "input".');
+                if (tag === 'input' &amp;&amp; !html.type) avisoEstructura('falta html.type en un input; se asume "text".');
+                if (tag === 'select' &amp;&amp; !field.isFK &amp;&amp; !Array.isArray(html.options)) {
+                    avisoEstructura('falta html.options en un select que no es clave foranea.');
+                }
+                if (tag === 'textarea' &amp;&amp; (html.rows === undefined || html.columns === undefined)) {
+                    avisoEstructura('faltan html.rows/html.columns en un textarea.');
+                }
+            }
+            if (!atributo.db || !Array.isArray(db.type)) {
+                avisoEstructura('falta db.type (p. ej. ["string"], ["int"], ["date"]).');
+            }
+            if (!atributo.rules || !validaciones || Object.keys(validaciones).length === 0) {
+                avisoEstructura('falta rules.validations (al menos una accion ADD/EDIT/SEARCH).');
+            }
 
             ['ADD', 'EDIT', 'SEARCH'].forEach((accion) => {
                 const reglas = validaciones[accion];
@@ -480,16 +513,18 @@ class ${nombreNueva} extends General_Entity_Class {
         // Las relaciones FK se resuelven automáticamente a partir de
         // db.is_fk / db.reference_entity de la estructura.
     }
-}
 
-/* Ejemplo de validación personalizada (se activa en la estructura con
-   personalized: [true, '&lt;campo>_personalized_ko']):
-${nombreNueva}.prototype.personalize_&lt;campo> = function () {
-    const input = document.getElementById('&lt;campo>');
-    if (!input || !input.value) return true;
-    return &lt;condición> ? true : '&lt;campo>_personalized_ko';
-};
-*/
+    // Ejemplo de validación personalizada: descomenta el método, adapta la
+    // condición y decláralo en la estructura con
+    // personalized: ["personalized_&lt;campo>"] (o [true, '&lt;campo>_personalized_ko']).
+    // Va DENTRO de la clase, sin asignaciones fuera; llamarlo
+    // specialized_&lt;campo>() también vale.
+    // personalized_&lt;campo>() {
+    //     const input = document.getElementById('&lt;campo>');
+    //     if (!input || !input.value) return true;
+    //     return &lt;condición> ? true : '&lt;campo>_personalized_ko';
+    // }
+}
 
 `;
 
@@ -528,7 +563,7 @@ if (typeof module !== 'undefined' &amp;&amp; module.exports) module.exports = Ge
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#activarPestanaNuevaClase">activarPestanaNuevaClase</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#crearEditorNuevaClase">crearEditorNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerFicherosNuevaClase">obtenerFicherosNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#activarPestanaNuevaClase">activarPestanaNuevaClase</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#crearEditorNuevaClase">crearEditorNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerFicherosNuevaClase">obtenerFicherosNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
 </nav>
 
 <br class="clear">

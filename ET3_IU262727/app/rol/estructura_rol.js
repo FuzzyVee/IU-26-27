@@ -29,7 +29,7 @@ const estructura_rol = {
             }
         },
         rol_description: {
-            html: { tag: "textarea", label: "Descripcion Rol" },
+            html: { tag: "textarea", label: "Descripcion Rol", rows: 4, columns: 60 },
             db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
             rules: {
                 validations: {
@@ -41,5 +41,4 @@ const estructura_rol = {
         }
     },
     columnasamostrar: ["id_rol", "rol_name", "rol_description"],
-    mostrarespecial: []
 };
