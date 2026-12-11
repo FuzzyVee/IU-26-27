@@ -29,12 +29,40 @@ function recorrer(dir, out = []) {
     for (const entrada of fs.readdirSync(dir, { withFileTypes: true })) {
         const ruta = path.join(dir, entrada.name);
         if (entrada.isDirectory()) {
-            if (!SKIP_DIRS.has(entrada.name)) recorrer(ruta, out);
+            // Las carpetas de copia/backup no forman parte de la API.
+            if (!SKIP_DIRS.has(entrada.name) && !/\.(old|bak|orig)$/i.test(entrada.name)) {
+                recorrer(ruta, out);
+            }
         } else if (entrada.name.endsWith('.js') && !SKIP_FILES.has(entrada.name)) {
             out.push(ruta);
         }
     }
     return out;
+}
+
+/**
+ * Entidades originales de la interfaz. La API solo detalla estas; el resto de
+ * entidades del backend se documenta en el sitio de JSDoc.
+ * @type {Set<string>}
+ */
+const ENTIDADES_ORIGINALES = new Set([
+    'persona',
+    'usuario',
+    'rol',
+    'accion',
+    'funcionalidad',
+    'funcionalidad_accion',
+    'rolaccionfuncionalidad'
+]);
+
+/**
+ * Devuelve la entidad a la que pertenece un fichero de su carpeta, o null.
+ * @param {string} relativo Ruta relativa al proyecto.
+ * @returns {string|null} Nombre de la entidad.
+ */
+function entidadDeFichero(relativo) {
+    const m = relativo.match(/^app\/([^/]+)\/(?:estructura_\1|\1_Class|\1_tests)\.js$/);
+    return m ? m[1] : null;
 }
 
 /**
@@ -257,10 +285,14 @@ const ficheros = recorrer(ROOT).sort((a, b) => a.localeCompare(b));
 const secciones = [];
 let totalEntradas = 0;
 for (const fichero of ficheros) {
+    const relativo = path.relative(ROOT, fichero).split(path.sep).join('/');
+    const nombreEntidad = entidadDeFichero(relativo);
+    // Solo se detallan las 7 entidades originales de la interfaz.
+    if (nombreEntidad && !ENTIDADES_ORIGINALES.has(nombreEntidad)) continue;
+
     const entradas = parsearFichero(fichero);
     if (!entradas.length) continue;
     totalEntradas += entradas.length;
-    const relativo = path.relative(ROOT, fichero).split(path.sep).join('/');
     secciones.push({ relativo, entradas });
 }
 
@@ -268,6 +300,8 @@ const introduccion = `
 <h1>API de la interfaz ET3</h1>
 <p class="lead">Referencia de las clases, funciones y métodos del proyecto, generada
 directamente desde los comentarios JSDoc del código (<code>node generar_api.js</code>).</p>
+<p class="lead">Solo se detallan las 7 entidades originales de la interfaz; el resto del
+proyecto se documenta en el sitio de JSDoc.</p>
 
 <h2>Cómo definir una entidad nueva</h2>
 <ol class="pasos">

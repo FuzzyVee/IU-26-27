@@ -1,0 +1,10 @@
+{
+    "name": "et3-iu262727",
+    "private": true,
+    "description": "Interfaz ET3 IU 2026-27. Sin dependencias: solo Node (libreria estandar).",
+    "scripts": {
+        "start": "node servidor_et3.js",
+        "watch": "node generar_indice.js --watch",
+        "indice": "node generar_indice.js"
+    }
+}

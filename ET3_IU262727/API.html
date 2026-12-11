@@ -54,6 +54,8 @@
 <h1>API de la interfaz ET3</h1>
 <p class="lead">Referencia de las clases, funciones y métodos del proyecto, generada
 directamente desde los comentarios JSDoc del código (<code>node generar_api.js</code>).</p>
+<p class="lead">Solo se detallan las 7 entidades originales de la interfaz; el resto del
+proyecto se documenta en el sitio de JSDoc.</p>
 
 <h2>Cómo definir una entidad nueva</h2>
 <ol class="pasos">
@@ -96,7 +98,7 @@ directamente desde los comentarios JSDoc del código (<code>node generar_api.js<
       declararse como <code>codigo-ES</code> / <code>codigo-EN</code>.</li>
 </ul>
 
-<h2>Referencia por fichero (50 ficheros · 234 elementos)</h2>
+<h2>Referencia por fichero (43 ficheros · 223 elementos)</h2>
 
 <section class="api-file" id="file-app_accion_accion_Class_js">
 <h2 class="file-title"><code>app/accion/accion_Class.js</code></h2>
@@ -127,36 +129,6 @@ directamente desde los comentarios JSDoc del código (<code>node generar_api.js<
 <article class="api-entry" id="api-estructura_accion">
 <h3><span class="kind">Constante</span> <code>estructura_accion</code></h3>
 <p>Entidad 'accion'.</p></article>
-</section>
-
-<section class="api-file" id="file-app_alumnograduacion_alumnograduacion_Class_js">
-<h2 class="file-title"><code>app/alumnograduacion/alumnograduacion_Class.js</code></h2>
-
-<article class="api-entry" id="api-alumnograduacion">
-<h3><span class="kind">Clase</span> <code>alumnograduacion</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `alumnograduacion`.</p>
-<p>Las validaciones personalizadas van DENTRO de la clase, como métodos
-`personalized_&lt;campo&gt;()` (EntityHelper también los acepta como
-`specialized_&lt;campo&gt;()`, por eso cada uno tiene su alias justo debajo).</p></article>
-
-<article class="api-entry" id="api-personalized_alumnograduacion_dni">
-<h3><span class="kind">Método</span> <code>personalized_alumnograduacion_dni()</code></h3>
-<p>Validates the checksum letter of a Spanish DNI.
-La estructura lo activa con `personalized: ["personalized_alumnograduacion_dni"]`;
-EntityHelper también lo encuentra como `specialized_alumnograduacion_dni`.</p><p class="returns"><strong>Devuelve</strong> <code>boolean|string</code> True when valid or empty/partial (SEARCH); otherwise the DNI error code.</p></article>
-
-<article class="api-entry" id="api-specialized_alumnograduacion_dni">
-<h3><span class="kind">Método</span> <code>specialized_alumnograduacion_dni()</code></h3>
-<p>Alias de personalized_alumnograduacion_dni().</p></article>
-</section>
-
-<section class="api-file" id="file-app_alumnograduacion_estructura_alumnograduacion_js">
-<h2 class="file-title"><code>app/alumnograduacion/estructura_alumnograduacion.js</code></h2>
-
-<article class="api-entry" id="api-estructura_alumnograduacion">
-<h3><span class="kind">Constante</span> <code>estructura_alumnograduacion</code></h3>
-<p>`alumnograduacion` — Alumnado de graduación: datos de acceso, datos personales y foto del acto.</p></article>
 </section>
 
 <section class="api-file" id="file-app_Entity_Dom_fields_Class_js">
@@ -645,15 +617,16 @@ declara su estructura (formato de entidad_estructura.js) y aquí se conecta
 todo lo demás: validaciones por campo y acción, envío de formularios,
 formularios ADD/EDIT/SEARCH/DELETE/SHOWCURRENT, tabla de datos, relaciones…</p>
 <p>La forma recomendada de definir una entidad es:</p>
-<p>  const estructura_miEntidad = { entity: 'miEntidad', attributes: { ... } };</p>
-<p>  class miEntidad extends General_Entity_Class {
+<p>  Inisde Its own folder : estructura_miEntidad.js
+  const estructura_miEntidad = { entity: 'miEntidad', attributes: { ... } }; </p>
+<p>  Inisde Its own folder : miEntidad_Class.js
+  class miEntidad extends General_Entity_Class {
       constructor(esTest = 'no') {
           super(estructura_miEntidad, esTest);
       }
   }</p>
-<p>También se acepta el formato antiguo (nombre, fields, columnas, especiales,
-esTest) para no romper las clases que aún no se han migrado.</p>
-<p>El trabajo pesado lo hace EntityHelper, que se crea en el constructor.</p></article>
+<p>También se acepta un formato antiguo (nombre, fields, columnas, especiales,
+esTest) Porque no me da el tiempo para quitar la logica</p></article>
 
 <article class="api-entry" id="api-fromEstructura">
 <h3><span class="kind">Método</span> <code>fromEstructura(estructura)</code></h3>
@@ -853,48 +826,6 @@ cualquier clase nueva y declararlo en la estructura con
 <p>Batería de pruebas de persona: valores de entrada y resultado esperado por caso.</p></article>
 </section>
 
-<section class="api-file" id="file-app_programa_area_estructura_programa_area_js">
-<h2 class="file-title"><code>app/programa_area/estructura_programa_area.js</code></h2>
-
-<article class="api-entry" id="api-estructura_programa_area">
-<h3><span class="kind">Constante</span> <code>estructura_programa_area</code></h3>
-<p>`programa_area` — Relación N:M entre programas y áreas.</p></article>
-</section>
-
-<section class="api-file" id="file-app_programa_area_programa_area_Class_js">
-<h2 class="file-title"><code>app/programa_area/programa_area_Class.js</code></h2>
-
-<article class="api-entry" id="api-programa_area">
-<h3><span class="kind">Clase</span> <code>programa_area</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `programa_area`.</p></article>
-</section>
-
-<section class="api-file" id="file-app_programa_estructura_programa_js">
-<h2 class="file-title"><code>app/programa/estructura_programa.js</code></h2>
-
-<article class="api-entry" id="api-estructura_programa">
-<h3><span class="kind">Constante</span> <code>estructura_programa</code></h3>
-<p>`programa` — Programas de intervención/evaluación con imagen y fichero asociados.</p></article>
-</section>
-
-<section class="api-file" id="file-app_project_estructura_project_js">
-<h2 class="file-title"><code>app/project/estructura_project.js</code></h2>
-
-<article class="api-entry" id="api-estructura_project">
-<h3><span class="kind">Constante</span> <code>estructura_project</code></h3>
-<p>`project` — Proyectos con fechas, responsable y documento adjunto.</p></article>
-</section>
-
-<section class="api-file" id="file-app_project_project_Class_js">
-<h2 class="file-title"><code>app/project/project_Class.js</code></h2>
-
-<article class="api-entry" id="api-project">
-<h3><span class="kind">Clase</span> <code>project</code></h3>
-<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
-<p>Entidad `project`.</p></article>
-</section>
-
 <section class="api-file" id="file-app_RegistroEntidades_js">
 <h2 class="file-title"><code>app/RegistroEntidades.js</code></h2>
 
@@ -1029,6 +960,15 @@ resolver la etiqueta visible de una clave foránea.</p></article>
 <article class="api-entry" id="api-estructura_rol">
 <h3><span class="kind">Constante</span> <code>estructura_rol</code></h3>
 <p>Entidad 'rol'.</p></article>
+</section>
+
+<section class="api-file" id="file-app_rol_rol_Class_js">
+<h2 class="file-title"><code>app/rol/rol_Class.js</code></h2>
+
+<article class="api-entry" id="api-rol">
+<h3><span class="kind">Clase</span> <code>rol</code></h3>
+<p class="extends">Extiende <code>General_Entity_Class</code>.</p>
+<p>Entidad `rol`.</p></article>
 </section>
 
 <section class="api-file" id="file-app_rol_rol_tests_js">
@@ -1442,46 +1382,6 @@ para aplicar el texto de idioma</p><table class="api-table"><thead><tr><th>Pará
 <article class="api-entry" id="api-getCookie">
 <h3><span class="kind">Función</span> <code>getCookie(name)</code> <span class="badge">interno</span></h3>
 <p>Lee una cookie por nombre.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>name</code></td><td>string</td><td>Nombre de la cookie.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Valor de la cookie, o '' si no existe.</p></article>
-</section>
-
-<section class="api-file" id="file-servidor_et3_js">
-<h2 class="file-title"><code>servidor_et3.js</code></h2>
-
-<article class="api-entry" id="api-fs">
-<h3><span class="kind">Constante</span> <code>fs</code></h3>
-<p>servidor_et3.js — arranque normal de la interfaz ET3.</p>
-<p>Sirve esta carpeta por HTTP (sin dependencias: solo la librería estándar
-de Node) y, mientras está en marcha, mantiene el manifiesto de entidades
-sincronizado con las carpetas de app/ AUTOMÁTICAMENTE:</p>
-<p>  - Al arrancar regenera el manifiesto.
-  - Cada 500 ms comprueba app/ y reescribe el manifiesto solo si cambió.
-  - Al servir app/indice_entidades.js o app/estructura_entidades.json
-    genera el contenido en el acto desde el disco, así que el menú de la
-    página siempre refleja las carpetas que existen en ese momento.</p>
-<p>Crear o borrar una carpeta en app/ (p. ej. app/area/) hace que su botón
-aparezca o desaparezca al recargar la página, sin ejecutar ningún
-generador a mano ni editar index.html. Además, el menú descubre las
-carpetas en el navegador pidiendo el listado de app/ (este servidor lo
-sirve, igual que `python -m http.server`), así que el alta/baja también
-funciona con un servidor estático sin regenerar el manifiesto.</p>
-<p>Uso:
-  node servidor_et3.js            (puerto 8000, o el de $PORT)
-  node servidor_et3.js --port 8765
-  npm start                       (equivalente, ver package.json)
-  ./iniciar.sh                    (lanzador directo)</p>
-<p>Si el puerto pedido esta ocupado, no sale con error: escucha en un
-puerto libre y imprime la URL real (http://localhost:PUERTO/).</p>
-<p>Para abrir la página sin servidor sigue valiendo index.html tal cual, y
-`node generar_indice.js --watch` mantiene el manifiesto en disco.</p></article>
-
-<article class="api-entry" id="api-sincronizarManifest">
-<h3><span class="kind">Función</span> <code>sincronizarManifest()</code></h3>
-<p>Reconstruye el manifiesto desde las carpetas actuales de app/ y lo
-escribe en disco solo si cambió. Devuelve el manifest construido.</p><p class="returns"><strong>Devuelve</strong> <code>Object|null</code> Manifest actual o null si hubo un error.</p></article>
-
-<article class="api-entry" id="api-servirManifest">
-<h3><span class="kind">Función</span> <code>servirManifest(ruta, res)</code></h3>
-<p>Responde el manifiesto recién generado para las rutas del indice.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>ruta</code></td><td>string</td><td>URL pedida.</td></tr><tr><td><code>res</code></td><td>import('http').ServerResponse</td><td>Respuesta HTTP.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>boolean</code> true si la ruta era del manifiesto y ya se respondió.</p></article>
 </section>
 
 <footer>Generado por <code>generar_api.js</code> a partir del JSDoc del proyecto · ET3 · IU 2026-27</footer>

@@ -7,19 +7,20 @@
  * formularios ADD/EDIT/SEARCH/DELETE/SHOWCURRENT, tabla de datos, relaciones…
  *
  * La forma recomendada de definir una entidad es:
+ *  
+ *   Inisde Its own folder : estructura_miEntidad.js
+ *   const estructura_miEntidad = { entity: 'miEntidad', attributes: { ... } }; 
  *
- *   const estructura_miEntidad = { entity: 'miEntidad', attributes: { ... } };
- *
+ *   Inisde Its own folder : miEntidad_Class.js
  *   class miEntidad extends General_Entity_Class {
  *       constructor(esTest = 'no') {
  *           super(estructura_miEntidad, esTest);
  *       }
  *   }
  *
- * También se acepta el formato antiguo (nombre, fields, columnas, especiales,
- * esTest) para no romper las clases que aún no se han migrado.
+ * También se acepta un formato antiguo (nombre, fields, columnas, especiales,
+ * esTest) Porque no me da el tiempo para quitar la logica
  *
- * El trabajo pesado lo hace EntityHelper, que se crea en el constructor.
  */
 class General_Entity_Class extends AbstractEntidad {
     constructor(nombreentidad, fields = [], columnasamostrar = [], mostrarespecial = [], esTest = 'no') {
@@ -28,12 +29,12 @@ class General_Entity_Class extends AbstractEntidad {
         // Hay dos formas de construir una entidad:
         //  - super(estructura_area, esTest): el formato oficial de entidad_estructura.js.
         //  - super('area', fields, columnas, especiales, esTest): el formato antiguo.
-        // Si llega la estructura oficial, la traducimos a `fields`, que es lo que
+        // Si llega la estructura actual, la traducimos a `fields`, que es lo que
         // entienden EntityHelper y las clases Dom.
         if (nombreentidad && typeof nombreentidad === 'object') {
             const estructura = nombreentidad;
             // Aviso si la estructura esta mal nombrada: su entity deberia
-            // coincidir con la clase que la pasa a super().
+            // coincidir con la clase que la pasa a super(). :v
             const nombreClase = this.constructor && this.constructor.name;
             if (nombreClase && nombreClase !== 'General_Entity_Class' &&
                 estructura.entity && estructura.entity !== nombreClase) {
@@ -482,9 +483,9 @@ class General_Entity_Class extends AbstractEntidad {
         // tras abrir attributes, listo para copiar a cualquier atributo.
         const textoAtributosConEjemplo = textoAtributos.includes('\n')
             ? textoAtributos.replace('\n',
-                '\n    // Ejemplo de validacion personalizada (copia la linea personalized en el\n' +
-                '    // rules.validations de cualquier atributo, p. ej. ' + primerCampo + ', y define\n' +
-                '    // el metodo dentro de la clase ' + nombreNueva + '):\n' +
+                '\n    // Ejemplo de validacion personalizada : copia la linea personalized en el\n' +
+                '    // rules.validations de cualquier atributo, por ejemplo. ' + primerCampo + ', y define\n' +
+                '    // el metodo dentro de la clase ' + nombreNueva + '\n' +
                 '    // ADD: { personalized: ["personalized_' + primerCampo + '"] },\n')
             : textoAtributos;
 
@@ -535,7 +536,7 @@ const ${nombreEstructura} = {
 `;
 
         const codigoClase = `/**
- * Entidad \`${nombreNueva}\` — clase de la entidad.
+ * Entidad \`${nombreNueva}\` — clase de la entidad. (Definicion Opcional)
  *
  * Que es este fichero: la clase concreta de la entidad. En la estructura
  * (estructura_${nombreNueva}.js) van los datos y las reglas; aqui solo se
