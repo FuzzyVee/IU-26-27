@@ -29,7 +29,7 @@ const estructura_funcionalidad = {
             }
         },
         descrip_funcionalidad: {
-            html: { tag: "textarea", label: "Descripcion Funcionalidad" },
+            html: { tag: "textarea", label: "Descripcion Funcionalidad", rows: 4, columns: 60 },
             db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
             rules: {
                 validations: {
@@ -41,5 +41,4 @@ const estructura_funcionalidad = {
         }
     },
     columnasamostrar: ["id_funcionalidad", "nombre_funcionalidad", "descrip_funcionalidad"],
-    mostrarespecial: []
 };

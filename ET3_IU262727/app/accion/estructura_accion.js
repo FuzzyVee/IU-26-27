@@ -29,7 +29,7 @@ const estructura_accion = {
             }
         },
         descrip_accion: {
-            html: { tag: "textarea", label: "Descripcion Accion" },
+            html: { tag: "textarea", label: "Descripcion Accion", rows: 4, columns: 60 },
             db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
             rules: {
                 validations: {
@@ -40,6 +40,4 @@ const estructura_accion = {
             }
         }
     },
-    columnasamostrar: ["id_accion", "nombre_accion", "descrip_accion"],
-    mostrarespecial: []
 };

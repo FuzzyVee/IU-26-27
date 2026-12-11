@@ -1,6 +1,7 @@
 /**
  * Entidad 'usuario'.
- * Añade `validarLetraDNI` (DNI/NIE mod 23), activada por `personalized: 'validarLetraDNI'`.
+ * Añade `personalized_dni` (DNI/NIE mod 23; alias `specialized_dni`), activada
+ * por `personalized: ["personalized_dni"]` en la clase `usuario`.
  * `id_rol` es clave foránea a `rol` (`referenceEntity`, `optionLabel: 'rol_name'`).
  * @memberof usuario
  */
@@ -17,15 +18,15 @@ const estructura_usuario = {
                         min_size: [9],
                         max_size: [9],
                         exp_reg: ["^([0-9]{8}[A-Za-z]|[XYZxyz][0-9]{7}[A-Za-z])$"],
-                        personalized: ["validarLetraDNI"]
+                        personalized: ["personalized_dni"]
                     },
                     EDIT: {
                         min_size: [9],
                         max_size: [9],
                         exp_reg: ["^([0-9]{8}[A-Za-z]|[XYZxyz][0-9]{7}[A-Za-z])$"],
-                        personalized: ["validarLetraDNI"]
+                        personalized: ["personalized_dni"]
                     },
-                    SEARCH: { max_size: [9], exp_reg: ["^[0-9]{0,8}[A-Za-z]?$"], personalized: ["validarLetraDNI"] }
+                    SEARCH: { max_size: [9], exp_reg: ["^[0-9]{0,8}[A-Za-z]?$"], personalized: ["personalized_dni"] }
                 }
             }
         },
@@ -70,5 +71,4 @@ const estructura_usuario = {
         }
     },
     columnasamostrar: ["dni", "usuario", "id_rol"],
-    mostrarespecial: []
 };

@@ -131,7 +131,7 @@
     <div id="modal_action_overlay"></div>
     <div id="error_action_modal">
         <span id="error_action_msg"></span>
-        <button onclick="entidad.dom.cerrarModalError()">X</button>
+        <button onclick="cerrarErrorEntidad()">X</button>
     </div>
     <div id="IU_Test_result_nofile"></div>
 
@@ -148,9 +148,79 @@
             menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
         }
 
+        /** Cierra el modal de error sin depender de la entidad activa. */
+        function cerrarErrorEntidad() {
+            var modal = document.getElementById('error_action_modal');
+            var overlay = document.getElementById('modal_action_overlay');
+            var mensaje = document.getElementById('error_action_msg');
+            if (modal) modal.style.display = 'none';
+            if (overlay) overlay.style.display = 'none';
+            if (mensaje) {
+                mensaje.removeAttribute('class');
+                mensaje.textContent = '';
+            }
+        }
+
+        // Escape cierra el modal de error aunque no haya entidad activa
+        // (con una carpeta vacía no se crea ninguna entidad ni su listener).
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape' && event.keyCode !== 27) return;
+            var modal = document.getElementById('error_action_modal');
+            if (modal && modal.style.display === 'block') {
+                cerrarErrorEntidad();
+                event.preventDefault();
+            }
+        });
+
+        /**
+         * Muestra el error de una entidad sin clase ni estructura
+         * (carpeta vacía o incompleta, p. ej. vacio/) en el modal de error.
+         * @param {string} nombreEntidad Entidad que no se pudo abrir.
+         * @param {string} [detalle] Mensaje concreto (p. ej. estructura mal nombrada).
+         */
+        function mostrarErrorEntidad(nombreEntidad, detalle) {
+            var mensaje = detalle ||
+                ('Error: la entidad "' + nombreEntidad + '" no tiene clase ni estructura ' +
+                '(carpeta vacía o incompleta en app/).');
+            console.error(mensaje);
+            var msg = document.getElementById('error_action_msg');
+            var modal = document.getElementById('error_action_modal');
+            var overlay = document.getElementById('modal_action_overlay');
+            if (msg) msg.textContent = mensaje;
+            if (overlay) overlay.style.display = 'block';
+            if (modal) modal.style.display = 'block';
+        }
+
         /** Instancia una entidad y muestra su título en la página. */
         function seleccionarEntidad(nombreEntidad) {
-            window.entidad = Gestor_class(nombreEntidad);
+            // Al cambiar de entidad se descarta lo anterior (tabla y
+            // formulario compartidos): si no, la búsqueda nueva lee el
+            // formulario de la entidad anterior y su respuesta tardía
+            // puede repintar encima (carga vacía / DNI bloqueado aparente).
+            window.entidad = null;
+            cerrarErrorEntidad();
+            var contenedorForm = document.getElementById('contenedor_IU_form');
+            if (contenedorForm && contenedorForm.replaceChildren) contenedorForm.replaceChildren();
+            var modalForm = document.getElementById('Div_IU_form');
+            if (modalForm) modalForm.style.display = 'none';
+            var tabla = document.getElementById('IU_manage_table');
+            if (tabla) { tabla.innerHTML = ''; tabla.style.display = 'none'; tabla.className = ''; }
+            var gestion = document.getElementById('IU_manage_entity');
+            if (gestion) gestion.style.display = 'none';
+
+            try {
+                window.entidad = Gestor_class(nombreEntidad);
+            } catch (error) {
+                window.entidad = null;
+                mostrarErrorEntidad(nombreEntidad, error.message);
+                return;
+            }
+            if (!window.entidad) {
+                // Sin clase ni estructura no hay nada que abrir: error visible
+                // y no se toca el menú ni el título.
+                mostrarErrorEntidad(nombreEntidad);
+                return;
+            }
             var titulo = document.getElementById('text_title_page');
             if (titulo) {
                 titulo.textContent = 'titulo de pagina de entidad ' + nombreEntidad;

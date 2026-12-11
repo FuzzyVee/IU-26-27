@@ -98,7 +98,7 @@ const estructura_programa = {
             }
         },
         requisitos_programa: {
-            html: { tag: "textarea", label: "Requisitos" },
+            html: { tag: "textarea", label: "Requisitos", rows: 4, columns: 60 },
             db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
             rules: {
                 validations: {
@@ -168,7 +168,7 @@ const estructura_programa = {
             }
         },
         descrip_interp_programa: {
-            html: { tag: "textarea", label: "Descripción e interpretación" },
+            html: { tag: "textarea", label: "Descripción e interpretación", rows: 4, columns: 60 },
             db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
             rules: {
                 validations: {
@@ -278,5 +278,4 @@ const estructura_programa = {
         }
     },
     columnasamostrar: ["id_programa", "nombre_programa", "acronimo_programa", "autor_programa", "imagen_programa"],
-    mostrarespecial: ["fichero_programa", "imagen_programa"]
 };

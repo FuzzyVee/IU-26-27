@@ -76,8 +76,6 @@ var textos_ES = {
     'text_menu_funcionalidad': 'Gestionar funcionalidad',
     'text_menu_funcionalidad_accion': 'Gestionar funcionalidad-acción',
     'text_menu_rolaccionfuncionalidad': 'Gestionar rol-acción-funcionalidad',
-	'text_menu_show_more': 'Mostrar más',
-	'text_menu_show_less': 'Mostrar menos',
 
     // textos entidad persona
 	'text_titulo_page_persona' : 'Gestión de Datos Personales',

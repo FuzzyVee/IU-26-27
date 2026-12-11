@@ -32,6 +32,15 @@ class General_Entity_Class extends AbstractEntidad {
         // entienden EntityHelper y las clases Dom.
         if (nombreentidad && typeof nombreentidad === 'object') {
             const estructura = nombreentidad;
+            // Aviso si la estructura esta mal nombrada: su entity deberia
+            // coincidir con la clase que la pasa a super().
+            const nombreClase = this.constructor && this.constructor.name;
+            if (nombreClase && nombreClase !== 'General_Entity_Class' &&
+                estructura.entity && estructura.entity !== nombreClase) {
+                console.error(`[estructura] ${nombreClase}: la estructura pasada a super() tiene ` +
+                    `entity "${estructura.entity}" y deberia ser "${nombreClase}" ` +
+                    `(const estructura_${nombreClase}).`);
+            }
             if (typeof fields === 'string') esTest = fields;
             const adaptada = General_Entity_Class.fromEstructura(estructura);
             nombreentidad = adaptada.nombreentidad;
@@ -39,6 +48,7 @@ class General_Entity_Class extends AbstractEntidad {
             columnasamostrar = adaptada.columnasamostrar;
             mostrarespecial = adaptada.mostrarespecial;
             // La definición oficial se conserva accesible en la entidad.
+            this.mostrarespecialDeclarado = adaptada.mostrarespecialDeclarado === true;
             this.estructura = estructura;
             this.attributes = estructura.attributes || {};
         }
@@ -85,6 +95,10 @@ class General_Entity_Class extends AbstractEntidad {
         const columnasamostrar = Array.isArray(estructura.columnasamostrar)
             ? estructura.columnasamostrar.slice()
             : nombresAtributos.slice();
+        // mostrarespecial es OPCIONAL en la estructura: si no se declara, se
+        // deriva mas abajo (campos foto/file y contrapartidas nuevo_<campo>).
+        const mostrarespecialDeclarado =
+            Object.prototype.hasOwnProperty.call(estructura, 'mostrarespecial');
         const mostrarespecial = Array.isArray(estructura.mostrarespecial)
             ? estructura.mostrarespecial.slice()
             : [];
@@ -137,6 +151,30 @@ class General_Entity_Class extends AbstractEntidad {
 
             if (Array.isArray(html.options)) field.options = html.options.slice();
 
+            // Avisos de estructura incompleta: faltan elementos html/db/rules
+            // que la plantilla de entidad_estructura.js declara obligatorios.
+            // Se avisa en consola pero se sigue con los valores por defecto.
+            const avisoEstructura = (mensaje) => console.error(
+                `[estructura] ${nombreentidad}.${nombreAtributo}: ${mensaje}`);
+            if (!atributo.html) {
+                avisoEstructura('falta el bloque html (tag, type/options segun el control).');
+            } else {
+                if (!html.tag) avisoEstructura('falta html.tag; se asume "input".');
+                if (tag === 'input' && !html.type) avisoEstructura('falta html.type en un input; se asume "text".');
+                if (tag === 'select' && !field.isFK && !Array.isArray(html.options)) {
+                    avisoEstructura('falta html.options en un select que no es clave foranea.');
+                }
+                if (tag === 'textarea' && (html.rows === undefined || html.columns === undefined)) {
+                    avisoEstructura('faltan html.rows/html.columns en un textarea.');
+                }
+            }
+            if (!atributo.db || !Array.isArray(db.type)) {
+                avisoEstructura('falta db.type (p. ej. ["string"], ["int"], ["date"]).');
+            }
+            if (!atributo.rules || !validaciones || Object.keys(validaciones).length === 0) {
+                avisoEstructura('falta rules.validations (al menos una accion ADD/EDIT/SEARCH).');
+            }
+
             ['ADD', 'EDIT', 'SEARCH'].forEach((accion) => {
                 const reglas = validaciones[accion];
                 if (reglas) field.rules[accion] = General_Entity_Class.fromValidations(reglas);
@@ -169,7 +207,19 @@ class General_Entity_Class extends AbstractEntidad {
             }
         });
 
-        return { nombreentidad, fields, columnasamostrar, mostrarespecial };
+        if (!mostrarespecialDeclarado) {
+            // Sin declaración: son especiales los campos de foto/fichero
+            // (por nombre o por tener su nuevo_<campo> de tipo file, ya
+            // añadido en el bucle anterior).
+            nombresAtributos.forEach((nombreAtributo) => {
+                if (!/^nuevo_/.test(nombreAtributo) && /foto|file/i.test(nombreAtributo) &&
+                    !mostrarespecial.includes(nombreAtributo)) {
+                    mostrarespecial.push(nombreAtributo);
+                }
+            });
+        }
+
+        return { nombreentidad, fields, columnasamostrar, mostrarespecial, mostrarespecialDeclarado };
     }
 
     /**
@@ -426,25 +476,81 @@ class General_Entity_Class extends AbstractEntidad {
                 .filter((almacenado) => fields.some((field) => field.name === almacenado))
         };
         const nombreEstructura = `estructura_${nombreNueva}`;
-        const textoEstructura = General_Entity_Class.formatearEstructura(estructura);
+        const primerCampo = fields.length ? fields[0].name : '<campo>';
+        const textoAtributos = General_Entity_Class.formatearEstructura(estructura.attributes);
+        // Ejemplo de personalized comentado dentro de la estructura: va justo
+        // tras abrir attributes, listo para copiar a cualquier atributo.
+        const textoAtributosConEjemplo = textoAtributos.includes('\n')
+            ? textoAtributos.replace('\n',
+                '\n    // Ejemplo de validacion personalizada (copia la linea personalized en el\n' +
+                '    // rules.validations de cualquier atributo, p. ej. ' + primerCampo + ', y define\n' +
+                '    // el metodo dentro de la clase ' + nombreNueva + '):\n' +
+                '    // ADD: { personalized: ["personalized_' + primerCampo + '"] },\n')
+            : textoAtributos;
 
         const codigoEstructura = `/**
- * ${nombreNueva} — definición de la estructura de la entidad.
+ * ${nombreNueva} — definicion de la estructura de la entidad.
  *
- * Formato oficial de la estructura de una entidad: entity + attributes con
- * html, db y rules.validations por atributo y acción.
+ * Que es cada cosa:
+ *  - entity: nombre de la entidad (OBLIGATORIO). Debe coincidir con la carpeta
+ *    app/${nombreNueva}/, con la clase ${nombreNueva} y con este fichero
+ *    estructura_${nombreNueva}.js (si no coincide, se avisa al generarla).
+ *  - attributes: un bloque por cada campo de la entidad. Cada campo tiene:
+ *      html: como se dibuja en el formulario.
+ *        - tag (obligatorio): tipo de control, p. ej. "input", "select", "textarea".
+ *        - type: obligatorio si tag es "input" (text, date, file, password...).
+ *        - options: obligatorias si tag es "select" y NO es clave foranea
+ *          (si es FK, las opciones se cargan de la entidad referenciada).
+ *        - rows / columns: obligatorias si tag es "textarea".
+ *        - label: texto visible de la etiqueta del campo.
+ *      db: como se guarda en la base de datos.
+ *        - type (obligatorio): tipo basico, p. ej. ["int"], ["string"], ["date"].
+ *        - is_pk / is_autoincremental: clave primaria / id autoincremental.
+ *        - is_fk con reference_entity / reference_key / option_label: clave
+ *          foranea hacia otra entidad (con eso se cargan sus opciones).
+ *        - is_null por accion (ADD/EDIT/SEARCH): false = obligatorio.
+ *      rules.validations: validaciones por accion (ADD, EDIT, SEARCH). Cada
+ *        regla es [valor, codigoError?]: min_size, max_size, exp_reg
+ *        (formato), exist_file / max_size_file / type_file /
+ *        format_name_file (ficheros) y personalized (metodo de la clase,
+ *        ver el ejemplo comentado dentro de attributes).
+ *  - columnasamostrar / mostrarespecial: OPCIONALES, comentadas al final.
  */
-const ${nombreEstructura} = ${textoEstructura};
+const ${nombreEstructura} = {
+    // Nombre de la entidad (obligatorio): carpeta, clase y este fichero.
+    entity: ${JSON.stringify(nombreNueva)},
+
+    // Atributos de la entidad: un bloque html/db/rules por campo.
+    attributes: ${textoAtributosConEjemplo},
+
+    // columnasamostrar: OPCIONAL. Columnas que se muestran en la tabla de
+    // resultados. Si se omite esta linea, se muestran todos los atributos.
+    columnasamostrar: ${JSON.stringify(estructura.columnasamostrar)},
+
+    // mostrarespecial: OPCIONAL. Campos con representacion especial en la
+    // tabla: la miniatura de la foto/fichero subido con su campo
+    // nuevo_<campo> de tipo file. Si no hay ninguno, dejala vacia: [].
+    mostrarespecial: ${JSON.stringify(estructura.mostrarespecial)}
+};
 `;
 
         const codigoClase = `/**
- * Entidad \`${nombreNueva}\`.
+ * Entidad \`${nombreNueva}\` — clase de la entidad.
+ *
+ * Que es este fichero: la clase concreta de la entidad. En la estructura
+ * (estructura_${nombreNueva}.js) van los datos y las reglas; aqui solo se
+ * le pasa esa estructura a la clase general y, si hacen falta, los metodos
+ * de validacion personalizada personalized_<campo>() / specialized_<campo>().
  * @class
  * @extends General_Entity_Class
  */
 class ${nombreNueva} extends General_Entity_Class {
     /**
-     * @param {string} [esTest='no'] Pasar 'test' para saltar el SEARCH inicial.
+     * Crea la entidad con su estructura. super(...) conecta la estructura con
+     * el motor comun (formularios, tabla, validaciones y backend) y, salvo
+     * que se pase 'test', hace el SEARCH inicial al construirla.
+     * @param {string} [esTest='no'] Pasar 'test' para saltar el SEARCH inicial
+     *   (solo tiene sentido al ejecutarla desde los tests).
      */
     constructor(esTest = 'no') {
         super(${nombreEstructura}, esTest);
@@ -452,16 +558,19 @@ class ${nombreNueva} extends General_Entity_Class {
         // Las relaciones FK se resuelven automáticamente a partir de
         // db.is_fk / db.reference_entity de la estructura.
     }
-}
 
-/* Ejemplo de validación personalizada (se activa en la estructura con
-   personalized: [true, '<campo>_personalized_ko']):
-${nombreNueva}.prototype.personalize_<campo> = function () {
-    const input = document.getElementById('<campo>');
-    if (!input || !input.value) return true;
-    return <condición> ? true : '<campo>_personalized_ko';
-};
-*/
+    // Ejemplo de validación personalizada para el campo "${primerCampo}":
+    // descomenta el método, adapta la condición y activalo en la estructura
+    // descomentando la línea "personalized" de ejemplo de ese campo (o con
+    // personalized: [true, '${primerCampo}_personalized_ko']).
+    // Va DENTRO de la clase, sin asignaciones fuera; llamarlo
+    // specialized_${primerCampo}() también vale.
+    // personalized_${primerCampo}() {
+    //     const input = document.getElementById('${primerCampo}');
+    //     if (!input || !input.value) return true;
+    //     return <condicion> ? true : '${primerCampo}_personalized_ko';
+    // }
+}
 
 `;
 

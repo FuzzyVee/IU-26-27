@@ -30,6 +30,10 @@
  * Entidad `usuario`.
  * @class
  * @extends General_Entity_Class
+ *
+ * Las validaciones personalizadas van DENTRO de la clase, como métodos
+ * `personalized_&lt;campo>()` (EntityHelper también los acepta como
+ * `specialized_&lt;campo>()`, por eso cada uno tiene su alias justo debajo).
  */
 
 class usuario extends General_Entity_Class {
@@ -39,45 +43,51 @@ class usuario extends General_Entity_Class {
     constructor(esTest = 'no') {
         super(estructura_usuario, esTest);
     }
-}
-/**
- * Validates the checksum letter and structure of a Spanish DNI or NIE.
- * @returns {boolean|string} True when valid or empty; otherwise the DNI error code.
- */
-usuario.prototype.validarLetraDNI = function() {
-    const input = document.getElementById('dni');
-    if (!input || !input.value) return true;
 
-    const valor = input.value.trim().toUpperCase();
+    /**
+     * Validates the checksum letter and structure of a Spanish DNI or NIE.
+     * @returns {boolean|string} True when valid or empty; otherwise the DNI error code.
+     */
+    personalized_dni() {
+        const input = document.getElementById('dni');
+        if (!input || !input.value) return true;
 
-    if (valor.length !== 9) {
+        const valor = input.value.trim().toUpperCase();
+
+        if (valor.length !== 9) {
+            return true;
+        }
+
+        // Validar estructura: DNI NIE
+        const regexNIF = /^([0-9]{8}[A-Z]|[XYZ][0-9]{7}[A-Z])$/;
+        if (!regexNIF.test(valor)) {
+            return 'dni_format_ko';
+        }
+
+        // Convertir la letra inicial del NIE a su número equivalente
+        let numeroStr = valor.substring(0, 8)
+            .replace(/^X/, '0')
+            .replace(/^Y/, '1')
+            .replace(/^Z/, '2');
+
+        // Algoritmo Módulo 23 DNI
+        const letras = "TRWAGMYFPDXBNJZSQVHLCKE";
+        const numero = parseInt(numeroStr, 10);
+        const letraCalculada = letras.charAt(numero % 23);
+
+        // Comprobar si la letra final coincide
+        if (valor.charAt(8) !== letraCalculada) {
+            return 'dni_personalized_ko';
+        }
+
         return true;
     }
 
-    // Validar estructura: DNI NIE
-    const regexNIF =/^([0-9]{8}[A-Z]|[XYZ][0-9]{7}[A-Z])$/;
-    if (!regexNIF.test(valor)) {
-        return 'dni_format_ko';
+    /** Alias de personalized_dni(). */
+    specialized_dni() {
+        return this.personalized_dni();
     }
-
-    // Convertir la letra inicial del NIE a su número equivalente
-    let numeroStr = valor.substring(0, 8)
-        .replace(/^X/, '0')
-        .replace(/^Y/, '1')
-        .replace(/^Z/, '2');
-
-    // Algoritmo Módulo 23 DNI
-    const letras = "TRWAGMYFPDXBNJZSQVHLCKE";
-    const numero = parseInt(numeroStr, 10);
-    const letraCalculada = letras.charAt(numero % 23);
-
-    // Comprobar si la letra final coincide
-    if (valor.charAt(8) !== letraCalculada) {
-        return 'dni_personalized_ko';
-    }
-
-    return true;
-};
+}
 </code></pre>
         </article>
     </section>
@@ -88,7 +98,7 @@ usuario.prototype.validarLetraDNI = function() {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#activarPestanaNuevaClase">activarPestanaNuevaClase</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#crearEditorNuevaClase">crearEditorNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerFicherosNuevaClase">obtenerFicherosNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#activarPestanaNuevaClase">activarPestanaNuevaClase</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#crearEditorNuevaClase">crearEditorNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerFicherosNuevaClase">obtenerFicherosNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
 </nav>
 
 <br class="clear">

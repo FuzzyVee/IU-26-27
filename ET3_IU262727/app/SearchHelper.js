@@ -31,11 +31,11 @@ function flexibleMatch(targetText, queryStr) {
  * Sustituye un <select> por un campo de autocompletado con sugerencias
  * dinámicas, manteniendo el select original oculto para las validaciones.
  * @param {string} selectId Id del select a transformar.
- * @param {string} [placeholderText='Escribe DNI o Nombre...'] Texto de ayuda.
+ * @param {string} [placeholderText='Escribe para buscar...'] Texto de ayuda.
  * @returns {void}
  * @ignore
  */
-function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nombre...") {
+function attachSelectAutocomplete(selectId, placeholderText = "Escribe para buscar...") {
    
     const select = document.getElementById(selectId);
     if (!select || select.tagName !== 'SELECT') return;
@@ -138,6 +138,8 @@ function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nom
             // Al elegir una sugerencia se sincronizan input visible y select oculto.
             item.addEventListener('click', (e) => {
                 e.stopPropagation();
+                const comodin = select.querySelector('option[data-comodin="1"]');
+                if (comodin && comodin !== opt) comodin.remove();
                 input.value = opt.text;       // Texto visible en el input
                 select.value = opt.value;     // Valor real (DNI/ID) asignado al select oculto
                 listContainer.hidden = true;
@@ -152,6 +154,8 @@ function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nom
     };
 
     const selectOption = (opt) => {
+        const comodin = select.querySelector('option[data-comodin="1"]');
+        if (comodin && comodin !== opt) comodin.remove();
         input.value = opt.text;
         select.value = opt.value;
         listContainer.hidden = true;
@@ -166,10 +170,29 @@ function attachSelectAutocomplete(selectId, placeholderText = "Escribe DNI o Nom
 
         // Intentar hacer match exacto si el usuario escribió el DNI completo a mano
         // Si lo escrito coincide exactamente con una opción, se selecciona.
-        const exactMatch = Array.from(select.options).find(opt => 
-            opt.value.toLowerCase() === input.value.trim().toLowerCase()
+        // Si NO existe como opción, se mantiene una opción comodín con lo
+        // tecleado: el select es la fuente de verdad para las validaciones,
+        // y asignarle un valor inexistente lo vaciaba (fallaba por requerida
+        // antes de llegar a la validación personalizada del campo).
+        const typed = input.value.trim();
+        const exactMatch = Array.from(select.options).find(opt =>
+            opt.dataset.comodin !== '1' && opt.value.toLowerCase() === typed.toLowerCase()
         );
-        select.value = exactMatch ? exactMatch.value : input.value.trim();
+        if (exactMatch) {
+            select.value = exactMatch.value;
+        } else if (typed) {
+            let comodin = select.querySelector('option[data-comodin="1"]');
+            if (!comodin) {
+                comodin = document.createElement('option');
+                comodin.dataset.comodin = '1';
+                select.appendChild(comodin);
+            }
+            comodin.value = typed;
+            comodin.textContent = typed;
+            select.value = typed;
+        } else {
+            select.value = '';
+        }
     });
 
     input.addEventListener('keydown', (e) => {

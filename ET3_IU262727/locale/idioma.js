@@ -76,13 +76,16 @@ function setLang(lang=''){
        
    //**Se recorre el array de traducciones buscando coincidencias una por una*/
    // Por cada clave se buscan elementos cuyo class coincida con el código.
+   // Las colecciones por etiqueta se consultan UNA vez (antes se pedían por
+   // cada clave, y setLang se llama en cada validación: era muy lento).
+   var etiquetas = document.getElementsByTagName('label');
+   var inputs = document.getElementsByTagName('input');
+   var imgs = document.getElementsByTagName('img');
+   var options = document.getElementsByTagName('option');
    for(var clave in traduccion) {
 
  		var elementos = document.getElementsByClassName(clave);
-        var etiquetas =document.getElementsByTagName('label');
-        var inputs = document.getElementsByTagName('input');
-        var imgs = document.getElementsByTagName('img');
-        var options = document.getElementsByTagName('option');
+
 
         for (var elem in elementos) {
             elementos[elem].innerHTML = traduccion[clave];

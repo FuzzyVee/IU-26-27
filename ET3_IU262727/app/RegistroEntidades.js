@@ -6,22 +6,21 @@
  * cargarse y aparece como botón en el menú. No hace falta editar index.html
  * ni un manifiesto: basta con añadir el <script> de la clase (o dejar que
  * cargue el propio registro con cargarClase()).
+ *
+ * Además, la sola carpeta en app/ genera botón: generar_indice.js incluye
+ * toda carpeta de primer nivel en el manifiesto, y construirBotones() pinta
+ * también esas entidades aunque no se haya cargado ni clase ni estructura
+ * (al pulsarlas, seleccionarEntidad muestra el error de entidad sin clase
+ * ni estructura en el modal de error). Con el
+ * arranque normal (`npm start` / `node servidor_et3.js`) o con
+ * `node generar_indice.js --watch` el manifiesto se regenera solo al crear
+ * o borrar carpetas en app/, así que el botón aparece o desaparece con la
+ * carpeta sin regenerar nada a mano.
  */
 (function () {
     'use strict';
 
     var REGISTRO_KEY = '__ET3_ENTIDADES__';
-
-    // Entidades que se muestran siempre en el menú; el resto queda tras "Mostrar más".
-    var ENTIDADES_PRINCIPALES = [
-        'persona',
-        'usuario',
-        'rol',
-        'accion',
-        'funcionalidad',
-        'funcionalidad_accion',
-        'rolaccionfuncionalidad'
-    ];
 
     var entorno = (typeof window !== 'undefined') ? window : globalThis;
     if (!entorno[REGISTRO_KEY]) entorno[REGISTRO_KEY] = {};
@@ -35,6 +34,14 @@
      * @type {Object<string, Object>}
      */
     var estructurasCargadas = {};
+
+    /**
+     * Nombres de entidad del último manifiesto cargado (cargarDesdeIndice).
+     * Incluye las entidades cuya carpeta existe en app/ pero sin clase ni
+     * estructura cargada: esas también reciben botón en el menú.
+     * @type {string[]}
+     */
+    var nombresIndice = [];
 
     /**
      * Registra una clase de entidad. La clase debe tener un constructor
@@ -69,13 +76,29 @@
      */
     function loadScript(src) {
         if (typeof document === 'undefined') return Promise.resolve(false);
-        return new Promise(function (resolve) {
-            var script = document.createElement('script');
-            script.src = src;
-            script.onload = function () { resolve(true); };
-            script.onerror = function () { resolve(false); };
-            document.head.appendChild(script);
-        });
+        var cargar = function () {
+            return new Promise(function (resolve) {
+                var script = document.createElement('script');
+                script.src = src;
+                // Timeout: si el servidor no responde nunca, que no se quede
+                // toda la cadena de carga esperando a este script.
+                var temporizador = setTimeout(function () { resolve(false); }, 10000);
+                script.onload = function () { clearTimeout(temporizador); resolve(true); };
+                script.onerror = function () { clearTimeout(temporizador); resolve(false); };
+                document.head.appendChild(script);
+            });
+        };
+        // Si el fichero no existe (carpeta vacia o en construccion) no se
+        // inyecta el <script>: asi el navegador no muestra el 404 en consola
+        // como error de la pagina. Con file:// el fetch falla y se carga
+        // como hasta ahora.
+        if (typeof fetch === 'undefined') return cargar();
+        return fetch(src, { method: 'HEAD', cache: 'no-store' })
+            .then(function (respuesta) {
+                if (respuesta.ok || respuesta.status === 405 || respuesta.status === 501) return cargar();
+                return false;
+            })
+            .catch(function () { return cargar(); });
     }
 
     /**
@@ -164,6 +187,34 @@
     }
 
     /**
+     * Descubre las carpetas que existen AHORA en app/ pidiendo su listado
+     * al servidor (python -m http.server y servidor_et3.js lo devuelven).
+     * Es lo que hace el alta/baja automático en el uso normal por HTTP:
+     * una carpeta recién creada aparece y una borrada desaparece sin tocar
+     * el manifiesto generado. Si el listado no está disponible (p. ej. la
+     * página abierta con file://), devuelve null y se usa el manifiesto.
+     * @returns {Promise<string[]|null>} Carpetas de app/ o null si no se pudo.
+     */
+    function descubrirCarpetas() {
+        if (typeof fetch === 'undefined' || typeof document === 'undefined') {
+            return Promise.resolve(null);
+        }
+        return fetch('./app/', { cache: 'no-store' })
+            .then(function (respuesta) { return respuesta.ok ? respuesta.text() : null; })
+            .then(function (texto) {
+                if (!texto) return null;
+                var nombres = [];
+                var coincidencia;
+                var patron = /href="([A-Za-z_$][\w$]*)\/"/g;
+                while ((coincidencia = patron.exec(texto)) !== null) {
+                    if (nombres.indexOf(coincidencia[1]) === -1) nombres.push(coincidencia[1]);
+                }
+                return nombres.length > 0 ? nombres : null;
+            })
+            .catch(function () { return null; });
+    }
+
+    /**
      * Descubre y carga TODAS las clases de entidad listadas en el índice
      * generado por generar_indice.js, sin editar index.html.
      * @returns {Promise<string[]>} Nombres de entidades disponibles.
@@ -175,16 +226,45 @@
             var lista = datos.entidades || [];
             var archivos = datos.archivos || {};
             var estructuras = datos.estructuras || {};
-            var chain = Promise.resolve();
-            lista.forEach(function (nombre) {
-                chain = chain
-                    .then(function () { return cargarEstructura(nombre, estructuras[nombre]); })
-                    .then(function () { return cargarClase(nombre, archivos[nombre]); })
-                    .then(function () { return cargarTests(nombre, datos); });
+            // Se recuerdan para que construirBotones() pinte botón incluso de
+            // las entidades sin clase ni estructura (carpeta vacía en app/).
+            var delManifiesto = lista.filter(function (nombre) {
+                return typeof nombre === 'string' && /^[A-Za-z_$][\w$]*$/.test(nombre);
             });
-            return chain.then(function () {
+
+            return descubrirCarpetas().then(function (descubiertas) {
+                var aCargar = lista;
+                if (descubiertas && descubiertas.length > 0) {
+                    // El disco manda: las carpetas que existen ahora son las
+                    // que tienen botón, aunque el manifiesto no se haya
+                    // regenerado (alta) o aún liste una carpeta borrada (baja).
+                    nombresIndice = descubiertas.slice();
+                    aCargar = lista.slice();
+                    descubiertas.forEach(function (nombre) {
+                        if (aCargar.indexOf(nombre) === -1) aCargar.push(nombre);
+                    });
+                } else {
+                    nombresIndice = delManifiesto;
+                }
+
+                // Botones YA: el menu no espera a que carguen todos los scripts.
                 construirBotones('botones_entidades');
-                return nombres();
+
+                // Cargas en paralelo por entidad (estructura -> clase ->
+                // tests dentro de cada una). Antes era una cadena serial de
+                // ~3 peticiones por entidad: con latencia, el arranque era
+                // lentisimo y un fallo a mitad lo dejaba sin botones.
+                var cargas = aCargar.map(function (nombre) {
+                    return cargarEstructura(nombre, estructuras[nombre])
+                        .then(function () { return cargarClase(nombre, archivos[nombre]); })
+                        .then(function () { return cargarTests(nombre, datos); })
+                        .catch(function () { return false; });
+                });
+                var alTerminar = function () {
+                    construirBotones('botones_entidades');
+                    return nombres();
+                };
+                return Promise.all(cargas).then(alTerminar, alTerminar);
             });
         }
 
@@ -220,68 +300,26 @@
             return boton;
         };
 
-        // Primero las entidades de siempre; el resto, escondido tras el botón.
+        // Todas las entidades se muestran directamente en el menú, sin
+        // distinción entre principales y secundarias ni botón "Mostrar más".
         var todas = nombres();
         // Una entidad puede existir solo como estructura (sin clase): la clase
         // general la levanta igualmente, así que también va al menú.
         Object.keys(estructurasCargadas).forEach(function (nombre) {
             if (todas.indexOf(nombre) === -1) todas.push(nombre);
         });
+        // Y una entidad puede venir solo del manifiesto porque su carpeta
+        // existe en app/ sin clase ni estructura todavía (carpeta vacía o en
+        // construcción): el botón se genera igualmente; al pulsarlo,
+        // seleccionarEntidad muestra el error de entidad sin clase ni estructura.
+        nombresIndice.forEach(function (nombre) {
+            if (todas.indexOf(nombre) === -1) todas.push(nombre);
+        });
         todas.sort();
-        var principales = ENTIDADES_PRINCIPALES.filter(function (nombre) {
-            return todas.indexOf(nombre) !== -1;
-        });
-        var extra = todas.filter(function (nombre) {
-            return principales.indexOf(nombre) === -1;
-        });
 
-        principales.forEach(function (nombre) {
+        todas.forEach(function (nombre) {
             contenedor.appendChild(crearBoton(nombre));
         });
-
-        if (extra.length > 0) {
-            var textoTraducido = function (clave, fallback) {
-                return (entorno.traduccion && entorno.traduccion[clave])
-                    ? entorno.traduccion[clave]
-                    : fallback;
-            };
-
-            var toggle = document.createElement('button');
-            toggle.type = 'button';
-            toggle.id = 'botonMostrarMasEntidades';
-            toggle.className = 'boton-entidad boton-mostrar-mas text_menu_show_more';
-            toggle.setAttribute('aria-expanded', 'false');
-            toggle.setAttribute('aria-controls', 'botones_entidades_extra');
-            toggle.textContent = textoTraducido('text_menu_show_more', 'Mostrar más');
-
-            var extraContainer = document.createElement('div');
-            extraContainer.id = 'botones_entidades_extra';
-            extraContainer.style.display = 'none';
-            extraContainer.style.flexWrap = 'wrap';
-            extraContainer.style.gap = '10px';
-            extraContainer.style.width = '100%';
-            extra.forEach(function (nombre) {
-                extraContainer.appendChild(crearBoton(nombre));
-            });
-
-            toggle.addEventListener('click', function () {
-                var expandido = toggle.getAttribute('aria-expanded') === 'true';
-                var nuevoExpandido = !expandido;
-                var clave = nuevoExpandido ? 'text_menu_show_less' : 'text_menu_show_more';
-
-                toggle.setAttribute('aria-expanded', String(nuevoExpandido));
-                extraContainer.style.display = nuevoExpandido ? 'flex' : 'none';
-                toggle.className = 'boton-entidad boton-mostrar-mas ' + clave;
-                toggle.textContent = textoTraducido(
-                    clave,
-                    nuevoExpandido ? 'Mostrar menos' : 'Mostrar más'
-                );
-                if (typeof window.setLang === 'function') window.setLang();
-            });
-
-            contenedor.appendChild(toggle);
-            contenedor.appendChild(extraContainer);
-        }
 
         // Botón "+" NUEVA CLASE siempre al final de #botones_entidades (estilo API).
         var nuevaClase = document.createElement('button');
@@ -320,6 +358,8 @@
     var api = {
         registrar: registrar,
         nombres: nombres,
+        nombresDelIndice: function () { return nombresIndice.slice(); },
+        descubrirCarpetas: descubrirCarpetas,
         obtener: obtener,
         cargarEstructura: cargarEstructura,
         obtenerEstructura: obtenerEstructura,

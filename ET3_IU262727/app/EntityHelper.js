@@ -8,7 +8,9 @@
  *  - provee formularios ADD/EDIT/SEARCH/DELETE/SHOWCURRENT (`CreateFormal`, `manual_form_creation`...),
  *  - `crearTablaDatos`, formateo `dd/mm/yyyy`, resolución de claves foráneas (`Relaciones`),
  *  - SEARCH/ADD/EDIT/DELETE, idiomas, etc.
- * Las validaciones propias se activan con la flag `personalized` de la estructura (no por nombre).
+ * Las validaciones propias se activan con la flag `personalized` de la estructura.
+ * El método se busca en la clase de la entidad por convención:
+ * `personalized_<campo>` o su alias `specialized_<campo>` (ver resolverPersonalized).
  *
  * Flujo típico: la entidad se construye -> el helper prepara dom, validaciones y
  * métodos -> SEARCH pide datos al backend -> se pinta la tabla o la matriz.
@@ -32,10 +34,21 @@ class EntityHelper {
         if (!entidad.columnasamostrar || entidad.columnasamostrar.length === 0) {
             entidad.columnasamostrar = (entidad.fields || []).map((field) => field.name);
         }
-        if (!entidad.mostrarespecial) {
-            entidad.mostrarespecial = (entidad.fields || [])
-                .filter((field) => field.name.includes('foto') || field.name.includes('file'))
+        // mostrarespecial es opcional: si la clase no lo declara (ni en la
+        // estructura ni como propiedad), se deriva de los campos foto/file
+        // y de las contrapartidas nuevo_<campo> de tipo file. Un [] declarado
+        // a proposito (mostrarespecialDeclarado) se respeta tal cual.
+        if (!Array.isArray(entidad.mostrarespecial) ||
+            (entidad.mostrarespecial.length === 0 && !entidad.mostrarespecialDeclarado)) {
+            const camposEntidad = entidad.fields || [];
+            const derivadas = camposEntidad
+                .filter((field) => !/^nuevo_/.test(field.name) && (/foto|file/i.test(field.name) ||
+                    camposEntidad.some((otro) => otro.type === 'file' && otro.name === `nuevo_${field.name}`)))
                 .map((field) => field.name);
+            entidad.mostrarespecial = Array.from(new Set([
+                ...(Array.isArray(entidad.mostrarespecial) ? entidad.mostrarespecial : []),
+                ...derivadas
+            ]));
         }
 
         // El helper completa lo que la entidad no haya definido y conecta las
@@ -47,11 +60,50 @@ class EntityHelper {
         entidad.access_functions = new ExternalAccess();
 
         // Set up the reusable behavior once the entity has its default properties.
+        this.obtenerIdInstancia();
         this.generateValidationMethods();
         this.generateSubmitHandlers();
         this.bindEntityMethods();
         this.setupEscKeyListener();
         this.setupEnterKeyListener();
+    }
+
+    /**
+     * Identificador único de esta instancia de entidad. El formulario
+     * compartido (#form_iu) se marca con él al crearse: así SEARCH solo
+     * consume un formulario si lo creó ESTA instancia, nunca el que haya
+     * quedado de la entidad anterior al cambiar de clase.
+     * @returns {number} Id de instancia.
+     */
+    obtenerIdInstancia() {
+        if (this._instanciaId === undefined) {
+            EntityHelper._contadorInstancias = (EntityHelper._contadorInstancias || 0) + 1;
+            this._instanciaId = EntityHelper._contadorInstancias;
+            this.entidad._et3InstanceId = this._instanciaId;
+        }
+        return this._instanciaId;
+    }
+
+    /**
+     * true si esta sigue siendo la entidad activa en la página. Las
+     * respuestas async (SEARCH, FK…) de una instancia anterior a un cambio
+     * de entidad se descartan con esto en vez de sobrescribir el DOM.
+     * @returns {boolean} true si es la entidad actual (o no hay ninguna marcada).
+     */
+    esEntidadActual() {
+        return typeof window === 'undefined' || !window.entidad || window.entidad === this.entidad;
+    }
+
+    /**
+     * Vacía el contenedor compartido de formularios. Se usa al cambiar de
+     * entidad y antes de preparar un ADD/SEARCH: si la preparación falla,
+     * nunca queda visible el formulario anterior (p. ej. un EDIT con la
+     * clave en solo lectura) haciéndose pasar por el nuevo.
+     * @returns {void}
+     */
+    limpiarFormularioAnterior() {
+        const contenedor = document.getElementById('contenedor_IU_form');
+        if (contenedor) contenedor.replaceChildren();
     }
 
     /**
@@ -153,12 +205,17 @@ class EntityHelper {
     /**
      * Convierte temporalmente las fechas del calendario (dd/mm/aaaa) al formato
      * de la base de datos (aaaa-mm-dd) antes de enviar el formulario.
-     * `persona` se excluye porque su backend ya hace la conversión.
+     * Las entidades cuyo backend ya convierte las fechas lo declaran con
+     * `convertirFechasBackend: false` en su estructura (o en la clase).
      * @param {string} formulario Id del formulario, o ''.
      * @returns {Function} Restaura los valores originales del formulario.
      */
     convertirFechasParaBackend(formulario) {
-        if (!formulario || this.entidad.nombreentidad === 'persona') return () => {};
+        const convertirFechas = this.entidad.convertirFechasBackend !== undefined
+            ? this.entidad.convertirFechasBackend
+            : (this.entidad.estructura && this.entidad.estructura.convertirFechasBackend !== undefined
+                ? this.entidad.estructura.convertirFechasBackend : true);
+        if (!formulario || convertirFechas === false) return () => {};
 
         // El calendario trabaja en dd/mm/aaaa, pero la base de datos espera
         // aaaa-mm-dd. Se cambia temporalmente y se restaura al terminar.
@@ -385,12 +442,13 @@ class EntityHelper {
             for (const clave in misdatos[i]) {
                 const valorOriginal = misdatos[i][clave];
                 if (typeof valorOriginal === 'object') continue;
-                // 1) Fechas en formato latino dd/mm/yyyy
-                if (/fecha/i.test(clave)) {
+                // 1) Fechas en formato latino dd/mm/yyyy: segun el campo declarado
+                // en la estructura (datePicker), no por el nombre de la clave.
+                const campo = campos.find(f => f.name === clave);
+                if ((campo && campo.datePicker) || (!campo && /fecha/i.test(clave))) {
                     misdatos[i][clave] = this.formatearFechaLatina(valorOriginal);
                 }
                 // 2) Claves foráneas: mostrar la etiqueta (nombre), no la clave cruda
-                const campo = campos.find(f => f.name === clave);
                 if (campo && campo.isFK) {
                     misdatos[i][clave] = this.resolverEtiquetaFK(campo, valorOriginal);
                 }
@@ -594,7 +652,9 @@ class EntityHelper {
             return true;
         } catch (error) {
             console.error(`No se pudieron cargar las claves foráneas de ${this.entidad.nombreentidad}.`, error);
-            this.entidad.dom.abrirModalError(error.message || 'No se pudieron cargar las opciones relacionadas.');
+            if (this.esEntidadActual()) {
+                this.entidad.dom.abrirModalError(error.message || 'No se pudieron cargar las opciones relacionadas.');
+            }
             return false;
         }
     }
@@ -668,15 +728,31 @@ class EntityHelper {
      */
     async renderRelationMatrix(searchFilters = {}) {
 
-        // Las tablas de relación sin matriz específica usan la matriz dinámica
-        // construida a partir de sus claves foráneas.
-        if (!['funcionalidad_accion', 'rolaccionfuncionalidad'].includes(this.entidad.nombreentidad)) {
+        // La matriz especifica se declara en la estructura de cada clase
+        // (matrizRelacion: {tipo, filas, columnas, rol?}, por reference_entity
+        // de sus FK). Sin esa declaracion se usa la matriz dinamica generica:
+        // el motor no hardcodea nombres de entidad.
+        const config = this.entidad.estructura && this.entidad.estructura.matrizRelacion;
+        if (!config) {
             return this.renderDynamicRelationMatrix(searchFilters);
         }
+        const fkFields = (this.entidad.fields || []).filter((field) => field.isFK);
+        const campoFilas = fkFields.find((field) => field.referenceEntity === config.filas);
+        const campoColumnas = fkFields.find((field) => field.referenceEntity === config.columnas);
+        const campoRol = config.rol
+            ? fkFields.find((field) => field.referenceEntity === config.rol)
+            : null;
+        if (!campoFilas || !campoColumnas) {
+            console.error(`[matrizRelacion] ${this.entidad.nombreentidad}: la configuracion ` +
+                `matrizRelacion (${JSON.stringify(config)}) no coincide con sus claves foraneas ` +
+                `(${fkFields.map((f) => f.referenceEntity).join(', ')}); se usa la matriz dinamica.`);
+            return this.renderDynamicRelationMatrix(searchFilters);
+        }
+        const campos = { campoFilas, campoColumnas, campoRol };
 
-        const entityName = this.entidad.nombreentidad;
         const tableContainer = document.getElementById('IU_manage_table');
         if (!tableContainer) return;
+        tableContainer.style.display = 'block';
 
         tableContainer.innerHTML = '';
         const status = document.createElement('p');
@@ -686,24 +762,21 @@ class EntityHelper {
         tableContainer.appendChild(status);
 
         const [allFunctionalities, allActions, allRoles] = await Promise.all([
-            this.fetchEntityRows('funcionalidad'),
-            this.fetchEntityRows('accion'),
-            entityName === 'rolaccionfuncionalidad'
-                ? this.fetchEntityRows('rol')
-                : Promise.resolve([])
+            this.fetchEntityRows(config.filas),
+            this.fetchEntityRows(config.columnas),
+            campoRol ? this.fetchEntityRows(config.rol) : Promise.resolve([])
         ]);
 
         // Apply filters locally to the lists used in the matrix.
         const functionalities = this.filterRelationRows(
             allFunctionalities,
             searchFilters,
-            'id_funcionalidad'
+            campoFilas.name
         );
-        const actions = this.filterRelationRows(allActions, searchFilters, 'id_accion');
-        const roles = this.filterRelationRows(allRoles, searchFilters, 'id_rol');
+        const actions = this.filterRelationRows(allActions, searchFilters, campoColumnas.name);
+        const roles = campoRol ? this.filterRelationRows(allRoles, searchFilters, campoRol.name) : [];
         const records = this.entidad.datos || [];
         const pairs = [];
-        // Todas las combinaciones funcionalidad/acción para la asignación por rol.
         functionalities.forEach((functionality) => {
             actions.forEach((action) => {
                 pairs.push({ functionality, action });
@@ -713,15 +786,15 @@ class EntityHelper {
         tableContainer.innerHTML = '';
         const heading = document.createElement('p');
         heading.className = 'relation-matrix-description';
-        heading.textContent = entityName === 'funcionalidad_accion'
+        heading.textContent = config.tipo === 'asignacion'
             ? this.getRelationLabel('functionality_action_help', 'Marca una casilla para asignar una acción a una funcionalidad.')
             : this.getRelationLabel('role_assignment_help', 'Marca una casilla para asignar la combinación funcionalidad-acción a un rol.');
         tableContainer.appendChild(heading);
 
-        if (entityName === 'funcionalidad_accion') {
-            this.renderFunctionalityActionMatrix(tableContainer, functionalities, actions, records, status);
+        if (config.tipo === 'asignacion') {
+            this.renderFunctionalityActionMatrix(tableContainer, functionalities, actions, records, status, campos);
         } else {
-            this.renderRoleAssignmentSelector(tableContainer, roles, pairs, records, status);
+            this.renderRoleAssignmentSelector(tableContainer, roles, pairs, records, status, campos);
         }
     }
 
@@ -735,6 +808,7 @@ class EntityHelper {
     async renderDynamicRelationMatrix(searchFilters = {}) {
         const tableContainer = document.getElementById('IU_manage_table');
         if (!tableContainer) return;
+        tableContainer.style.display = 'block';
 
         tableContainer.innerHTML = '';
         const status = document.createElement('p');
@@ -1130,14 +1204,18 @@ class EntityHelper {
      * @param {HTMLElement} status Element displaying operation status.
      * @returns {void}
      */
-    renderFunctionalityActionMatrix(container, functionalities, actions, records, status) {
+    renderFunctionalityActionMatrix(container, functionalities, actions, records, status, campos) {
+        const idFilas = campos.campoFilas.name;
+        const idColumnas = campos.campoColumnas.name;
+        const etiquetaFilas = campos.campoFilas.optionLabel;
+        const etiquetaColumnas = campos.campoColumnas.optionLabel;
         const selected = new Set(records
             .map((record) => {
                 const functionalityId = this.normalizeRelationId(
-                    this.getRecordValue(record, 'id_funcionalidad')
+                    this.getRecordValue(record, idFilas)
                 );
                 const actionId = this.normalizeRelationId(
-                    this.getRecordValue(record, 'id_accion')
+                    this.getRecordValue(record, idColumnas)
                 );
                 return functionalityId && actionId
                     ? this.relationKey(functionalityId, actionId)
@@ -1155,7 +1233,7 @@ class EntityHelper {
         actions.forEach((action) => {
             const th = document.createElement('th');
             th.scope = 'col';
-            th.textContent = this.describeRecord(action, 'nombre_accion', 'id_accion');
+            th.textContent = this.describeRecord(action, etiquetaColumnas, idColumnas);
             head.appendChild(th);
         });
 
@@ -1165,15 +1243,15 @@ class EntityHelper {
             const heading = document.createElement('th');
             heading.scope = 'row';
             heading.className = 'relation-matrix-row-heading';
-            heading.textContent = this.describeRecord(functionality, 'nombre_funcionalidad', 'id_funcionalidad');
+            heading.textContent = this.describeRecord(functionality, etiquetaFilas, idFilas);
             row.appendChild(heading);
 
             actions.forEach((action) => {
                 const cell = row.insertCell();
                 const functionalityId = this.normalizeRelationId(
-                    this.getRecordValue(functionality, 'id_funcionalidad')
+                    this.getRecordValue(functionality, idFilas)
                 );
-                const actionId = this.normalizeRelationId(this.getRecordValue(action, 'id_accion'));
+                const actionId = this.normalizeRelationId(this.getRecordValue(action, idColumnas));
                 const selectedBefore = selected.has(this.relationKey(
                     functionalityId,
                     actionId
@@ -1184,18 +1262,18 @@ class EntityHelper {
                     status,
                     async (isChecked) => {
                         const request = {
-                            id_funcionalidad: functionalityId,
-                            id_accion: actionId
+                            [idFilas]: functionalityId,
+                            [idColumnas]: actionId
                         };
                         const response = await this.submitRelationChange(
-                            'funcionalidad_accion',
+                            this.entidad.nombreentidad,
                             isChecked ? 'ADD' : 'DELETE',
                             request
                         );
                         if (!response.ok) {
                             throw new Error(response.code || 'No se pudo guardar la relación.');
                         }
-                        const key = this.relationKey(request.id_funcionalidad, request.id_accion);
+                        const key = this.relationKey(request[idFilas], request[idColumnas]);
                         if (isChecked) selected.add(key);
                         else selected.delete(key);
                     }
@@ -1216,14 +1294,20 @@ class EntityHelper {
      * @param {HTMLElement} status Element displaying operation status.
      * @returns {void}
      */
-    renderRoleAssignmentMatrix(container, roles, pairs, records, status) {
+    renderRoleAssignmentMatrix(container, roles, pairs, records, status, campos) {
+        const idFilas = campos.campoFilas.name;
+        const idColumnas = campos.campoColumnas.name;
+        const idRol = campos.campoRol.name;
+        const etiquetaFilas = campos.campoFilas.optionLabel;
+        const etiquetaColumnas = campos.campoColumnas.optionLabel;
+        const etiquetaRol = campos.campoRol.optionLabel;
         const selected = new Set(records
             .map((record) => {
-                const roleId = this.normalizeRelationId(this.getRecordValue(record, 'id_rol'));
+                const roleId = this.normalizeRelationId(this.getRecordValue(record, idRol));
                 const functionalityId = this.normalizeRelationId(
-                    this.getRecordValue(record, 'id_funcionalidad')
+                    this.getRecordValue(record, idFilas)
                 );
-                const actionId = this.normalizeRelationId(this.getRecordValue(record, 'id_accion'));
+                const actionId = this.normalizeRelationId(this.getRecordValue(record, idColumnas));
                 return roleId && functionalityId && actionId
                     ? `${roleId}\u0000${this.relationKey(functionalityId, actionId)}`
                     : null;
@@ -1240,7 +1324,7 @@ class EntityHelper {
         pairs.forEach(({ functionality, action }) => {
             const th = document.createElement('th');
             th.scope = 'col';
-            th.textContent = `${this.describeRecord(functionality, 'nombre_funcionalidad', 'id_funcionalidad')} / ${this.describeRecord(action, 'nombre_accion', 'id_accion')}`;
+            th.textContent = `${this.describeRecord(functionality, etiquetaFilas, idFilas)} / ${this.describeRecord(action, etiquetaColumnas, idColumnas)}`;
             head.appendChild(th);
         });
 
@@ -1250,16 +1334,16 @@ class EntityHelper {
             const heading = document.createElement('th');
             heading.scope = 'row';
             heading.className = 'relation-matrix-row-heading';
-            heading.textContent = this.describeRecord(role, 'rol_name', 'id_rol');
+            heading.textContent = this.describeRecord(role, etiquetaRol, idRol);
             row.appendChild(heading);
 
             pairs.forEach(({ functionality, action }) => {
                 const cell = row.insertCell();
-                const roleId = this.normalizeRelationId(this.getRecordValue(role, 'id_rol'));
+                const roleId = this.normalizeRelationId(this.getRecordValue(role, idRol));
                 const functionalityId = this.normalizeRelationId(
-                    this.getRecordValue(functionality, 'id_funcionalidad')
+                    this.getRecordValue(functionality, idFilas)
                 );
-                const actionId = this.normalizeRelationId(this.getRecordValue(action, 'id_accion'));
+                const actionId = this.normalizeRelationId(this.getRecordValue(action, idColumnas));
                 const selectedBefore = selected.has(
                     `${this.normalizeRelationId(roleId)}\u0000${this.relationKey(functionalityId, actionId)}`
                 );
@@ -1269,27 +1353,27 @@ class EntityHelper {
                     status,
                     async (isChecked) => {
                         const request = {
-                            id_funcionalidad: functionalityId,
-                            id_accion: actionId,
-                            id_rol: roleId
+                            [idFilas]: functionalityId,
+                            [idColumnas]: actionId,
+                            [idRol]: roleId
                         };
                         const response = await this.submitRelationChange(
-                            'rolaccionfuncionalidad',
+                            this.entidad.nombreentidad,
                             isChecked ? 'ADD' : 'DELETE',
                             request
                         );
                         if (!response.ok) {
                             throw new Error(response.code || 'No se pudo guardar la relación.');
                         }
-                        const key = `${this.normalizeRelationId(request.id_rol)}\u0000${this.relationKey(
-                            request.id_funcionalidad,
-                            request.id_accion
+                        const key = `${this.normalizeRelationId(request[idRol])}\u0000${this.relationKey(
+                            request[idFilas],
+                            request[idColumnas]
                         )}`;
                         // Keep the in-memory data in sync so later redraws show the saved choice.
                         const relationIndex = records.findIndex((record) =>
-                            `${this.normalizeRelationId(this.getRecordValue(record, 'id_rol'))}\u0000${this.relationKey(
-                                this.getRecordValue(record, 'id_funcionalidad'),
-                                this.getRecordValue(record, 'id_accion')
+                            `${this.normalizeRelationId(this.getRecordValue(record, idRol))}\u0000${this.relationKey(
+                                this.getRecordValue(record, idFilas),
+                                this.getRecordValue(record, idColumnas)
                             )}` === key
                         );
                         if (isChecked) {
@@ -1317,12 +1401,14 @@ class EntityHelper {
      * @param {HTMLElement} status Element displaying operation status.
      * @returns {void}
      */
-    renderRoleAssignmentSelector(container, roles, pairs, records, status) {
+    renderRoleAssignmentSelector(container, roles, pairs, records, status, campos) {
+        const idFilas = campos.campoFilas.name;
+        const etiquetaFilas = campos.campoFilas.optionLabel;
         const functionalities = [];
         const actionsByFunctionality = new Map();
         pairs.forEach(({ functionality, action }) => {
             const functionalityId = this.normalizeRelationId(
-                this.getRecordValue(functionality, 'id_funcionalidad')
+                this.getRecordValue(functionality, idFilas)
             );
             if (!actionsByFunctionality.has(functionalityId)) {
                 functionalities.push(functionality);
@@ -1332,7 +1418,7 @@ class EntityHelper {
         });
 
         if (functionalities.length === 0) {
-            this.renderRoleAssignmentMatrix(container, roles, [], records, status);
+            this.renderRoleAssignmentMatrix(container, roles, [], records, status, campos);
             return;
         }
 
@@ -1355,8 +1441,8 @@ class EntityHelper {
             option.value = String(index);
             option.textContent = this.describeRecord(
                 functionality,
-                'nombre_funcionalidad',
-                'id_funcionalidad'
+                etiquetaFilas,
+                idFilas
             );
             selector.appendChild(option);
         });
@@ -1374,11 +1460,11 @@ class EntityHelper {
                 return;
             }
             const functionalityId = this.normalizeRelationId(
-                this.getRecordValue(selectedFunctionality, 'id_funcionalidad')
+                this.getRecordValue(selectedFunctionality, idFilas)
             );
             const selectedPairs = (actionsByFunctionality.get(functionalityId) || [])
                 .map((action) => ({ functionality: selectedFunctionality, action }));
-            this.renderRoleAssignmentMatrix(matrixContainer, roles, selectedPairs, records, status);
+            this.renderRoleAssignmentMatrix(matrixContainer, roles, selectedPairs, records, status, campos);
         };
 
         selector.addEventListener('change', renderSelectedCombination);
@@ -1592,18 +1678,29 @@ class EntityHelper {
                         return true;
                     }
                     // Validación personalizada SOLO si la estructura lo indica con la flag
-                    // 'personalized' (no se comprueba por nombre). La flag puede ser:
-                    //   - un string con el nombre del método en la clase de entidad
-                    //   - true -> usa el método por defecto personalize_<campo>
+                    // 'personalized'. La flag puede ser:
+                    //   - true -> se busca por convención en la clase de la entidad:
+                    //     personalized_<campo> (alias: specialized_<campo>)
+                    //   - un string -> EXACTAMENTE ese método de la clase, tal
+                    //     como lo especifica la estructura (sin alias)
                     // Si el método devuelve false se usa el código declarado en la estructura.
                     // Se aplica en TODAS las acciones, SEARCH incluida (el método decide
                     // si un valor vacío es válido en búsqueda).
                     const personalizedFlag = rules ? rules.personalized : null;
-                    const customFnName = (typeof personalizedFlag === 'string')
-                        ? personalizedFlag
-                        : `personalize_${field.name}`;
-                    
-                    if (personalizedFlag && typeof this.entidad[customFnName] === 'function') {
+                    const customFnName = personalizedFlag
+                        ? EntityHelper.resolverPersonalized(this.entidad, field.name, personalizedFlag)
+                        : null;
+
+                    if (personalizedFlag && !customFnName) {
+                        const valorFlag = Array.isArray(personalizedFlag) ? personalizedFlag[0] : personalizedFlag;
+                        const esperado = typeof valorFlag === 'string'
+                            ? `el método "${valorFlag}" que especifica la estructura`
+                            : `personalized_${field.name}() (o specialized_${field.name}())`;
+                        console.warn(`[personalized] ${this.entidad.nombreentidad || ''}.${field.name}: ` +
+                            `la estructura declara 'personalized' pero la clase no define ${esperado}. Se omite.`);
+                    }
+
+                    if (customFnName) {
                         const resultado = this.entidad[customFnName]();
                     
                         // Si devuelve algo distinto de true (un string de error o false)
@@ -1623,6 +1720,42 @@ class EntityHelper {
                 };
             });
         });
+    }
+
+    /**
+     * Resuelve el método de validación personalizada de un campo EXACTAMENTE
+     * como lo especifica la estructura (especificación ET3):
+     *   - Si la estructura indica un nombre (string), se busca ESE nombre
+     *     tal cual en la clase: sin alias de prefijo ni convenciones extra.
+     *     P. ej. `personalized: ['personalized_dni']` exige un método
+     *     `personalized_dni()` definido dentro de la clase.
+     *   - Si la estructura pone `true` (`personalized: [true, codigo]`), se
+     *     busca por convención `personalized_<campo>()` y, como alias,
+     *     `specialized_<campo>()`.
+     * Ojo: el método debe definirse dentro de la clase de la entidad; una
+     * asignación suelta fuera de ella (`personalized_dni = function() {...}`)
+     * crea un global y esta búsqueda no lo encuentra.
+     * @param {Object} entidad Instancia de la entidad.
+     * @param {string} fieldName Nombre del campo.
+     * @param {*} personalizedFlag Valor de la regla `personalized` ya mapeada
+     *   por General_Entity_Class (true o string); se acepta también el array
+     *   oficial `[valor, codigoError]` sin mapear.
+     * @returns {string|null} Nombre del método encontrado o null si no hay ninguno.
+     */
+    static resolverPersonalized(entidad, fieldName, personalizedFlag) {
+        if (!entidad || !personalizedFlag) return null;
+        const flagValor = Array.isArray(personalizedFlag) ? personalizedFlag[0] : personalizedFlag;
+        if (!flagValor) return null;
+
+        if (typeof flagValor === 'string') {
+            // Exactamente el nombre que especifica la estructura.
+            return typeof entidad[flagValor] === 'function' ? flagValor : null;
+        }
+        if (flagValor === true) {
+            const porConvencion = [`personalized_${fieldName}`, `specialized_${fieldName}`];
+            return porConvencion.find((nombre) => typeof entidad[nombre] === 'function') || null;
+        }
+        return null;
     }
 
     /**
@@ -1880,6 +2013,13 @@ class EntityHelper {
         const form = template.content.querySelector('form');
         if (!form) throw new Error(`No se pudo crear el formulario para ${action}.`);
         container.replaceChildren(form);
+        // Marca de propiedad: SEARCH solo consume este formulario si lo
+        // creó esta misma instancia de entidad (ver SEARCH()).
+        if (form.dataset) {
+            form.dataset.entidad = this.entidad.nombreentidad;
+            form.dataset.instancia = String(this.obtenerIdInstancia());
+            form.dataset.accion = action;
+        }
         this.initializeDatePickers(form);
 
         const title = document.getElementById('class_contenido_titulo_form');
@@ -1894,7 +2034,7 @@ class EntityHelper {
         this.entidad.dom.show_element('Div_IU_form', 'block');
 
         (this.entidad.fields || []).forEach((field) => {
-            if (field.type === 'select' || field.isFK || field.name === 'dni') {
+            if (field.type === 'select' || field.isFK) {
                 if (typeof attachSelectAutocomplete === 'function') {
                     attachSelectAutocomplete(field.name, `Buscar o escribir ${field.label || field.name}...`);
                 }
@@ -2198,16 +2338,22 @@ class EntityHelper {
      */
     async SEARCH(clearFilter = false) {
         const formElem = document.getElementById('form_iu');
-    
+        // Solo se usan los filtros de un formulario creado por ESTA instancia.
+        // Al cambiar de entidad el #form_iu en el DOM es el de la entidad
+        // anterior (con su DNI ya rellenado): usarlo como filtro de la nueva
+        // búsqueda la vaciaba o la dejaba en solo lectura aparente.
+        const formEsDeEstaInstancia = !!(formElem && formElem.dataset &&
+            formElem.dataset.instancia === String(this.obtenerIdInstancia()));
+
         // Un ADD/EDIT/DELETE correcto puede pedir una recarga limpia y sin filtros.
-        if (clearFilter && formElem) {
+        if (clearFilter && formElem && formEsDeEstaInstancia) {
             formElem.reset();
             // Also clear inner HTML to avoid leftover input values
             const container = document.getElementById('contenedor_IU_form');
             if (container) container.innerHTML = '';
         }
-    
-        const idForm = (clearFilter || !formElem || formElem.tagName !== 'FORM') ? '' : 'form_iu';
+
+        const idForm = (clearFilter || !formEsDeEstaInstancia || formElem.tagName !== 'FORM') ? '' : 'form_iu';
         const isRelationEntity = this.esTablaRelacion();
         const relationSearchFilters = isRelationEntity && idForm === 'form_iu'
             ? this.getRelationSearchFilters(formElem)
@@ -2215,6 +2361,9 @@ class EntityHelper {
     
         await this.entidad.peticionBackGeneral(idForm, this.entidad.nombreentidad, 'SEARCH')
             .then(async (respuesta) => {
+                // La respuesta llega tarde y la entidad ya cambió: no tocar
+                // el DOM (tabla/formulario) de la entidad nueva.
+                if (!this.esEntidadActual()) return;
                 this.entidad.dom.hide_element('Div_IU_form');
     
                 if (respuesta['code'] === 'RECORDSET_DATOS') {
@@ -2224,22 +2373,38 @@ class EntityHelper {
                         this.entidad.atributos = Object.keys(this.entidad.datos[0]);
                     }
                     this.entidad.dom.show_element('IU_manage_entity');
+                    // OJO: el contenedor puede venir de una búsqueda vacía
+                    // anterior con className='RECORDSET_VACIO' (que es una
+                    // clave de traducción). Si no se limpia, el siguiente
+                    // setLang() le escribe el mensaje de vacío encima y
+                    // borra estas filas (pasaba tras cargar project).
+                    const contenedorTabla = document.getElementById('IU_manage_table');
+                    if (contenedorTabla) contenedorTabla.className = '';
                     if (isRelationEntity) {
                         await this.renderRelationMatrix(relationSearchFilters);
                     } else {
                         await this.loadForeignKeyOptions().catch((error) => {
-                            // No dejar raw FK sin explicar: permisos/rol_name/id_rol/RECORDSET... deben ser visibles.
-                            console.error(`No se pudieron resolver FK en ${this.entidad.nombreentidad}; columnas id_rol/rol_name opciones ` +
-                                `(referenceEntity/referenceKey/optionLabel). Revisar rol.SEARCH y permisos.`, error);
+                            if (!this.esEntidadActual()) return;
+                            // No dejar raw FK sin explicar: el detalle debe ser visible.
+                            console.error(`No se pudieron resolver FK en ${this.entidad.nombreentidad}; opciones ` +
+                                `(referenceEntity/referenceKey/optionLabel). Revisar las entidades referenciadas y permisos.`, error);
                         });
-                        await this.entidad.crearTablaDatos(this.entidad.datos, this.entidad.mostrarespecial); 
+                        if (!this.esEntidadActual()) return;
+                        await this.entidad.crearTablaDatos(this.entidad.datos, this.entidad.mostrarespecial);
                     }
                 } else if (isRelationEntity && respuesta['code'] === 'RECORDSET_VACIO' &&
                     Object.keys(relationSearchFilters).length > 0) {
                     this.entidad.datos = [];
                     this.entidad.dom.show_element('IU_manage_entity');
+                    const contenedorTablaVacio = document.getElementById('IU_manage_table');
+                    if (contenedorTablaVacio) contenedorTablaVacio.className = '';
                     await this.renderRelationMatrix(relationSearchFilters);
                 } else {
+                    // Sin filas tambien hay que mostrar la gestión (botones
+                    // ADD/SEARCH y el mensaje): si no, una entidad vacía
+                    // (p. ej. project sin registros) queda en blanco y sin
+                    // forma de crear el primer registro.
+                    this.entidad.dom.show_element('IU_manage_entity');
                     const tableElem = document.getElementById("IU_manage_table");
                     if (tableElem) {
                         tableElem.style.display = 'block';
@@ -2249,6 +2414,7 @@ class EntityHelper {
                 }
             })
             .catch((error) => {
+                if (!this.esEntidadActual()) return;
                 console.error(`Error al buscar registros de ${this.entidad.nombreentidad}.`, error);
                 this.entidad.dom.abrirModalError(
                     error.message || `No se pudieron cargar los registros de ${this.entidad.nombreentidad}.`
@@ -2292,6 +2458,9 @@ class EntityHelper {
      */
     async createForm_ADD() {
         const entity = this.entidad;
+        // Fuera el formulario anterior (p. ej. un EDIT con la clave en solo
+        // lectura): si la preparación falla, que no parezca el ADD nuevo.
+        this.limpiarFormularioAnterior();
         if (!await this.prepareForeignKeyForm()) return;
         this.baseCreateForm('ADD');
         this.setFormAttributes('ADD', `ADD_submit_${entity.nombreentidad}`);
@@ -2305,6 +2474,7 @@ class EntityHelper {
      */
     async createForm_SEARCH() {
         const entity = this.entidad;
+        this.limpiarFormularioAnterior();
         if (!await this.prepareForeignKeyForm()) return;
         this.baseCreateForm('SEARCH');
         this.setFormAttributes('SEARCH', `SEARCH_submit_${entity.nombreentidad}`);

@@ -76,7 +76,7 @@ const estructura_project = {
             }
         },
         description_project: {
-            html: { tag: "textarea", label: "Descripción" },
+            html: { tag: "textarea", label: "Descripción", rows: 4, columns: 60 },
             db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
             rules: {
                 validations: {
@@ -160,5 +160,4 @@ const estructura_project = {
         }
     },
     columnasamostrar: ["id_project", "name_project", "responsable_project", "code_project", "file_project"],
-    mostrarespecial: ["file_project"]
 };

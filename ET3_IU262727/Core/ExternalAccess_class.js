@@ -55,7 +55,17 @@ class ExternalAccess{
                 resolve(res);
             })
             .fail(res => {
-                alert('error : '+res.status);
+                // Antes: alert y la promesa nunca se resolvía, así que la
+                // búsqueda/acción quedaba colgada ("no carga") para siempre.
+                // Ahora se resuelve con un objeto de error que los llamadores
+                // ya saben mostrar (SEARCH lanza con este code; los submits
+                // comprueban response.ok).
+                resolve({
+                    ok: false,
+                    code: 'ERROR_HTTP_' + res.status,
+                    status: res.status,
+                    resource: []
+                });
             })
     
         });

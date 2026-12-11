@@ -1,12 +1,15 @@
 /**
  * Entidad 'persona'.
- * Añade validaciones personalizadas `personalize_*` (activadas por flag `personalized`):
+ * Añade validaciones personalizadas `personalized_<campo>` (activadas por flag
+ * `personalized`; EntityHelper también las encuentra como `specialized_<campo>`):
  * DNI (mod 23), fecha real, teléfono, email.
  * @memberof persona
  */
 
 const estructura_persona = {
     entity: "persona",
+    // El backend de persona ya convierte las fechas: no convertirlas en el cliente.
+    convertirFechasBackend: false,
     attributes: {
         dni: {
             html: { tag: "select", label: "DNI" },
@@ -24,15 +27,15 @@ const estructura_persona = {
                         min_size: [9],
                         max_size: [9],
                         exp_reg: ["^[0-9]{8}[A-Za-z]$"],
-                        personalized: ["personalize_dni"]
+                        personalized: ["personalized_dni"]
                     },
                     EDIT: {
                         min_size: [9],
                         max_size: [9],
                         exp_reg: ["^[0-9]{8}[A-Za-z]$"],
-                        personalized: ["personalize_dni"]
+                        personalized: ["personalized_dni"]
                     },
-                    SEARCH: { max_size: [9], exp_reg: ["^[0-9]{0,8}[A-Za-z]?$"], personalized: ["personalize_dni"] }
+                    SEARCH: { max_size: [9], exp_reg: ["^[0-9]{0,8}[A-Za-z]?$"], personalized: ["personalized_dni"] }
                 }
             }
         },
@@ -66,23 +69,23 @@ const estructura_persona = {
                     ADD: {
                         max_size: [10],
                         exp_reg: ["^(?:0[1-9]|[12]\\d|3[01])/(?:0[1-9]|1[0-2])/(?:19|20)\\d{2}$"],
-                        personalized: ["personalize_fechaNacimiento_persona"]
+                        personalized: ["personalized_fechaNacimiento_persona"]
                     },
                     EDIT: {
                         max_size: [10],
                         exp_reg: ["^(?:0[1-9]|[12]\\d|3[01])/(?:0[1-9]|1[0-2])/(?:19|20)\\d{2}$"],
-                        personalized: ["personalize_fechaNacimiento_persona"]
+                        personalized: ["personalized_fechaNacimiento_persona"]
                     },
                     SEARCH: {
                         max_size: [10],
                         exp_reg: ["^(?:0[1-9]|[12]\\d|3[01])/(?:0[1-9]|1[0-2])/(?:19|20)\\d{2}$"],
-                        personalized: ["personalize_fechaNacimiento_persona"]
+                        personalized: ["personalized_fechaNacimiento_persona"]
                     }
                 }
             }
         },
         direccion_persona: {
-            html: { tag: "textarea", label: "Direccion" },
+            html: { tag: "textarea", label: "Direccion", rows: 2, columns: 50 },
             db: { type: ["string"], is_null: { ADD: false, EDIT: false, SEARCH: true } },
             rules: {
                 validations: {
@@ -101,13 +104,13 @@ const estructura_persona = {
                         min_size: [9],
                         max_size: [9],
                         exp_reg: ["^[0-9]{9}$"],
-                        personalized: ["personalize_telefono_persona"]
+                        personalized: ["personalized_telefono_persona"]
                     },
                     EDIT: {
                         min_size: [9],
                         max_size: [9],
                         exp_reg: ["^[0-9]{9}$"],
-                        personalized: ["personalize_telefono_persona"]
+                        personalized: ["personalized_telefono_persona"]
                     },
                     SEARCH: { max_size: [9], exp_reg: ["^[0-9]*$"] }
                 }
@@ -122,13 +125,13 @@ const estructura_persona = {
                         min_size: [3],
                         max_size: [45],
                         exp_reg: ["^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"],
-                        personalized: ["personalize_email_persona"]
+                        personalized: ["personalized_email_persona"]
                     },
                     EDIT: {
                         min_size: [3],
                         max_size: [45],
                         exp_reg: ["^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"],
-                        personalized: ["personalize_email_persona"]
+                        personalized: ["personalized_email_persona"]
                     },
                     SEARCH: { max_size: [45], exp_reg: ["^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"] }
                 }
@@ -162,5 +165,4 @@ const estructura_persona = {
         }
     },
     columnasamostrar: ["dni", "nombre_persona", "foto_persona"],
-    mostrarespecial: ["foto_persona"]
 };

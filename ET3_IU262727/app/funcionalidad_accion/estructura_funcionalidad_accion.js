@@ -5,6 +5,9 @@
 
 const estructura_funcionalidad_accion = {
     entity: "funcionalidad_accion",
+    // Matriz especifica declarada por la propia clase (el motor no hardcodea
+    // nombres de entidad): filas/columnas por reference_entity de cada FK.
+    matrizRelacion: { tipo: "asignacion", filas: "funcionalidad", columnas: "accion" },
     attributes: {
         id_funcionalidad: {
             html: { tag: "select", label: "ID Funcionalidad", options: [] },
@@ -42,5 +45,4 @@ const estructura_funcionalidad_accion = {
         }
     },
     columnasamostrar: ["id_funcionalidad", "id_accion"],
-    mostrarespecial: []
 };
