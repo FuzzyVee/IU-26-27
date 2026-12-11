@@ -72,15 +72,6 @@ class dom extends dom_table {
         setLang();
     }
 
-		
-	/**
-	 * cerrar el modal de error de accion
-	 */
-    cerrarModalError(){
-        document.getElementById('error_action_modal').style.display = 'none';
-        document.getElementById('modal_action_overlay').style.display = 'none';
-        document.getElementById('error_action_msg').removeAttribute('class');
-    }
 	/**
 	 * vacia el contenido de un div
 	 * @param {string} iddiv id del un contenedor div

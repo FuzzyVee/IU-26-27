@@ -9,7 +9,9 @@
  *   - El formato de estructura de entidad (entity/attributes/html/db/rules).
  *   - La referencia completa por fichero: clases, funciones y métodos.
  *
- * Ejecutar: node generar_api.js   (o bun generar_api.js)
+ * Ejecutar:
+ *   node generar_api.js            Solo las 7 entidades originales.
+ *   node generar_api.js --todas    Todas las entidades con documentación JSDoc.
  */
 const fs = require('fs');
 const path = require('path');
@@ -18,6 +20,10 @@ const ROOT = __dirname;
 const SALIDA = path.join(ROOT, 'API.html');
 const SKIP_DIRS = new Set(['Documentation', 'node_modules', '.git']);
 const SKIP_FILES = new Set(['generar_api.js', 'generar_indice.js', 'indice_entidades.js']);
+
+// --todas incluye cualquier entidad documentada, no solo las 7 originales.
+const ARGS = process.argv.slice(2);
+const INCLUIR_TODAS = ARGS.includes('--todas');
 
 /**
  * Recorre el proyecto y devuelve las rutas de los .js a documentar.
@@ -287,8 +293,9 @@ let totalEntradas = 0;
 for (const fichero of ficheros) {
     const relativo = path.relative(ROOT, fichero).split(path.sep).join('/');
     const nombreEntidad = entidadDeFichero(relativo);
-    // Solo se detallan las 7 entidades originales de la interfaz.
-    if (nombreEntidad && !ENTIDADES_ORIGINALES.has(nombreEntidad)) continue;
+    // Por defecto solo se detallan las 7 entidades originales; --todas deja
+    // que decida la presencia de JSDoc.
+    if (!INCLUIR_TODAS && nombreEntidad && !ENTIDADES_ORIGINALES.has(nombreEntidad)) continue;
 
     const entradas = parsearFichero(fichero);
     if (!entradas.length) continue;
@@ -300,8 +307,9 @@ const introduccion = `
 <h1>API de la interfaz ET3</h1>
 <p class="lead">Referencia de las clases, funciones y métodos del proyecto, generada
 directamente desde los comentarios JSDoc del código (<code>node generar_api.js</code>).</p>
-<p class="lead">Solo se detallan las 7 entidades originales de la interfaz; el resto del
-proyecto se documenta en el sitio de JSDoc.</p>
+<p class="lead">${INCLUIR_TODAS
+    ? 'Se detallan todas las entidades que tienen documentación JSDoc.'
+    : 'Solo se detallan las 7 entidades originales de la interfaz; el resto del proyecto se documenta en el sitio de JSDoc.'}</p>
 
 <h2>Cómo definir una entidad nueva</h2>
 <ol class="pasos">

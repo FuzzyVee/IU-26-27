@@ -386,25 +386,6 @@ class EntityHelper {
     };
 
     /**
-     * Restores encoded line breaks in string fields from a backend record.
-     * @param {Object|null} row Backend record to normalize.
-     * @returns {Object|null} A shallow copy with decoded line breaks, or the input.
-     */
-    cleanRowData(row) {
-        if (!row) return row;
-        const clean = { ...row };
-        for (let key in clean) {
-            if (typeof clean[key] === 'string') {
-                clean[key] = clean[key]
-                    .replace(/&#13;&#10;/g, '\n')
-                    .replace(/&#10;/g, '\n')
-                    .replace(/&#13;/g, '\n');
-            }
-        }
-        return clean;
-    }
-
-    /**
      * Removes newlines and trims text fields before the form is submitted.
      * @returns {void}
      */
@@ -1837,46 +1818,6 @@ class EntityHelper {
     }
 
     /**
-     * Assigns a synthetic file to an input for validation tests.
-     * @param {HTMLInputElement} input File input to populate.
-     * @param {string|null} fileName File name to use, or null to clear the input.
-     * @returns {void}
-     * @throws {Error} If the browser does not support file simulation.
-     */
-    setTestFile(input, fileName) {
-        if (!fileName) {
-            input.files = new DataTransfer().files;
-            return;
-        }
-
-        if (typeof File !== 'function' || typeof DataTransfer !== 'function') {
-            throw new Error('Este navegador no permite simular archivos para los tests.');
-        }
-
-        // Un input file no admite asignar un nombre directamente: se usa DataTransfer.
-        const extension = String(fileName).split('.').pop().toLowerCase();
-        // The tests only need a predictable MIME type; the file contents are dummy data.
-        const mimeType = ['jpg', 'jpeg'].includes(extension) ? 'image/jpeg' : 'application/octet-stream';
-        const file = new File(['test file'], String(fileName), { type: mimeType });
-        const transfer = new DataTransfer();
-        transfer.items.add(file);
-        input.files = transfer.files;
-    }
-
-    /**
-     * Resolves a test label from translations, with a fallback.
-     * @param {string} key Translation key or test key suffix.
-     * @param {string} fallback Default label.
-     * @returns {string} Translated or fallback label.
-     */
-    getTestLabel(key, fallback) {
-        const translationKey = key.startsWith('test_') ? key : `test_${key}`;
-        return window.traduccion && window.traduccion[translationKey]
-            ? window.traduccion[translationKey]
-            : fallback;
-    }
-
-    /**
      * Generates form markup from the entity's fields for the requested action.
      * @param {string} [accion='ADD'] Form action that determines field controls.
      * @returns {string} Generated form HTML.
@@ -2420,36 +2361,6 @@ class EntityHelper {
                     error.message || `No se pudieron cargar los registros de ${this.entidad.nombreentidad}.`
                 );
             });
-    }
-
-    /**
-     * Validates and submits the current form action.
-     * @param {string} action Entity action to execute.
-     * @returns {Promise<void>}
-     */
-    async submitEntityAction(action) {
-        try {
-            const response = await this.entidad.peticionBackGeneral(
-                'form_iu',
-                this.entidad.nombreentidad,
-                action
-            );
-
-            if (!response || !response.ok) {
-                this.entidad.dom.abrirModalError(response && response.code
-                    ? response.code
-                    : `No se pudo completar la acción ${action}.`);
-                return;
-            }
-
-            this.entidad.dom.hide_element('Div_IU_form');
-            const formContainer = document.getElementById('contenedor_IU_form');
-            if (formContainer) formContainer.replaceChildren();
-            await this.SEARCH();
-        } catch (error) {
-            console.error(`Error al ejecutar ${action} en ${this.entidad.nombreentidad}.`, error);
-            this.entidad.dom.abrirModalError(error.message || `No se pudo completar la acción ${action}.`);
-        }
     }
 
     /**

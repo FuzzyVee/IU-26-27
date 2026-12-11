@@ -59,7 +59,7 @@ class entity_dom_fields extends dom_fields {
         const titleText = translations.test_results_title || 'Resultados de tests';
         popupDocument.title = titleText;
 
-        // Los estilos del popup viven en Base/css/EstiloDinamico.css; el popup
+        // Los estilos del popup viven en Base/css/IU.css; el popup
         // copia los <link> del documento, por lo que ya los hereda.
         void 0;
 
