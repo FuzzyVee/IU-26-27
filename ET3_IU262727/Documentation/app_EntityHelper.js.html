@@ -62,10 +62,21 @@ class EntityHelper {
         if (!entidad.columnasamostrar || entidad.columnasamostrar.length === 0) {
             entidad.columnasamostrar = (entidad.fields || []).map((field) => field.name);
         }
-        if (!entidad.mostrarespecial) {
-            entidad.mostrarespecial = (entidad.fields || [])
-                .filter((field) => field.name.includes('foto') || field.name.includes('file'))
+        // mostrarespecial es opcional: si la clase no lo declara (ni en la
+        // estructura ni como propiedad), se deriva de los campos foto/file
+        // y de las contrapartidas nuevo_&lt;campo> de tipo file. Un [] declarado
+        // a proposito (mostrarespecialDeclarado) se respeta tal cual.
+        if (!Array.isArray(entidad.mostrarespecial) ||
+            (entidad.mostrarespecial.length === 0 &amp;&amp; !entidad.mostrarespecialDeclarado)) {
+            const camposEntidad = entidad.fields || [];
+            const derivadas = camposEntidad
+                .filter((field) => !/^nuevo_/.test(field.name) &amp;&amp; (/foto|file/i.test(field.name) ||
+                    camposEntidad.some((otro) => otro.type === 'file' &amp;&amp; otro.name === `nuevo_${field.name}`)))
                 .map((field) => field.name);
+            entidad.mostrarespecial = Array.from(new Set([
+                ...(Array.isArray(entidad.mostrarespecial) ? entidad.mostrarespecial : []),
+                ...derivadas
+            ]));
         }
 
         // El helper completa lo que la entidad no haya definido y conecta las
@@ -401,25 +412,6 @@ class EntityHelper {
             setLang();
         }
     };
-
-    /**
-     * Restores encoded line breaks in string fields from a backend record.
-     * @param {Object|null} row Backend record to normalize.
-     * @returns {Object|null} A shallow copy with decoded line breaks, or the input.
-     */
-    cleanRowData(row) {
-        if (!row) return row;
-        const clean = { ...row };
-        for (let key in clean) {
-            if (typeof clean[key] === 'string') {
-                clean[key] = clean[key]
-                    .replace(/&amp;#13;&amp;#10;/g, '\n')
-                    .replace(/&amp;#10;/g, '\n')
-                    .replace(/&amp;#13;/g, '\n');
-            }
-        }
-        return clean;
-    }
 
     /**
      * Removes newlines and trims text fields before the form is submitted.
@@ -1698,9 +1690,8 @@ class EntityHelper {
                     // 'personalized'. La flag puede ser:
                     //   - true -> se busca por convención en la clase de la entidad:
                     //     personalized_&lt;campo> (alias: specialized_&lt;campo>)
-                    //   - un string -> ese nombre de método; si lleva prefijo
-                    //     personalized_/specialized_/personalize_, se acepta
-                    //     cualquiera de los tres prefijos como alias
+                    //   - un string -> EXACTAMENTE ese método de la clase, tal
+                    //     como lo especifica la estructura (sin alias)
                     // Si el método devuelve false se usa el código declarado en la estructura.
                     // Se aplica en TODAS las acciones, SEARCH incluida (el método decide
                     // si un valor vacío es válido en búsqueda).
@@ -1710,9 +1701,12 @@ class EntityHelper {
                         : null;
 
                     if (personalizedFlag &amp;&amp; !customFnName) {
+                        const valorFlag = Array.isArray(personalizedFlag) ? personalizedFlag[0] : personalizedFlag;
+                        const esperado = typeof valorFlag === 'string'
+                            ? `el método "${valorFlag}" que especifica la estructura`
+                            : `personalized_${field.name}() (o specialized_${field.name}())`;
                         console.warn(`[personalized] ${this.entidad.nombreentidad || ''}.${field.name}: ` +
-                            `la estructura declara 'personalized' pero la clase no define ` +
-                            `personalized_${field.name}() ni specialized_${field.name}(). Se omite.`);
+                            `la estructura declara 'personalized' pero la clase no define ${esperado}. Se omite.`);
                     }
 
                     if (customFnName) {
@@ -1738,16 +1732,15 @@ class EntityHelper {
     }
 
     /**
-     * Resuelve el método de validación personalizada de un campo buscándolo en
-     * la instancia de la entidad. Orden de búsqueda:
-     *   1. El nombre exacto indicado en la estructura (si la flag es un string),
-     *      con alias entre prefijos: `specialized_X` ≡ `personalized_X` ≡ `personalize_X`.
-     *   2. Por convención desde el campo: `personalized_&lt;campo>`, luego su alias
-     *      `specialized_&lt;campo>`, y por último el nombre histórico `personalize_&lt;campo>`.
-     * Así basta definir DENTRO de la clase un método `personalized_dni() { ... }`
-     * (o `specialized_dni`) y declararlo en la estructura como
-     * `personalized: [true, '&lt;campo>_personalized_ko']` o
-     * `personalized: ['personalized_dni']` / `['specialized_dni']`.
+     * Resuelve el método de validación personalizada de un campo EXACTAMENTE
+     * como lo especifica la estructura (especificación ET3):
+     *   - Si la estructura indica un nombre (string), se busca ESE nombre
+     *     tal cual en la clase: sin alias de prefijo ni convenciones extra.
+     *     P. ej. `personalized: ['personalized_dni']` exige un método
+     *     `personalized_dni()` definido dentro de la clase.
+     *   - Si la estructura pone `true` (`personalized: [true, codigo]`), se
+     *     busca por convención `personalized_&lt;campo>()` y, como alias,
+     *     `specialized_&lt;campo>()`.
      * Ojo: el método debe definirse dentro de la clase de la entidad; una
      * asignación suelta fuera de ella (`personalized_dni = function() {...}`)
      * crea un global y esta búsqueda no lo encuentra.
@@ -1763,31 +1756,15 @@ class EntityHelper {
         const flagValor = Array.isArray(personalizedFlag) ? personalizedFlag[0] : personalizedFlag;
         if (!flagValor) return null;
 
-        const candidatos = [];
-        const anhadir = (nombre) => {
-            if (typeof nombre === 'string' &amp;&amp; nombre &amp;&amp; !candidatos.includes(nombre)) {
-                candidatos.push(nombre);
-            }
-        };
-
         if (typeof flagValor === 'string') {
-            anhadir(flagValor);
-            const sufijo = flagValor
-                .replace(/^specialized_/, '')
-                .replace(/^personalized_/, '')
-                .replace(/^personalize_/, '');
-            if (sufijo !== flagValor) {
-                anhadir(`personalized_${sufijo}`);
-                anhadir(`specialized_${sufijo}`);
-                anhadir(`personalize_${sufijo}`);
-            }
+            // Exactamente el nombre que especifica la estructura.
+            return typeof entidad[flagValor] === 'function' ? flagValor : null;
         }
-
-        anhadir(`personalized_${fieldName}`);
-        anhadir(`specialized_${fieldName}`);
-        anhadir(`personalize_${fieldName}`);
-
-        return candidatos.find((nombre) => typeof entidad[nombre] === 'function') || null;
+        if (flagValor === true) {
+            const porConvencion = [`personalized_${fieldName}`, `specialized_${fieldName}`];
+            return porConvencion.find((nombre) => typeof entidad[nombre] === 'function') || null;
+        }
+        return null;
     }
 
     /**
@@ -1866,46 +1843,6 @@ class EntityHelper {
                 return Object.values(results).every((result) => result === true);
             };
         });
-    }
-
-    /**
-     * Assigns a synthetic file to an input for validation tests.
-     * @param {HTMLInputElement} input File input to populate.
-     * @param {string|null} fileName File name to use, or null to clear the input.
-     * @returns {void}
-     * @throws {Error} If the browser does not support file simulation.
-     */
-    setTestFile(input, fileName) {
-        if (!fileName) {
-            input.files = new DataTransfer().files;
-            return;
-        }
-
-        if (typeof File !== 'function' || typeof DataTransfer !== 'function') {
-            throw new Error('Este navegador no permite simular archivos para los tests.');
-        }
-
-        // Un input file no admite asignar un nombre directamente: se usa DataTransfer.
-        const extension = String(fileName).split('.').pop().toLowerCase();
-        // The tests only need a predictable MIME type; the file contents are dummy data.
-        const mimeType = ['jpg', 'jpeg'].includes(extension) ? 'image/jpeg' : 'application/octet-stream';
-        const file = new File(['test file'], String(fileName), { type: mimeType });
-        const transfer = new DataTransfer();
-        transfer.items.add(file);
-        input.files = transfer.files;
-    }
-
-    /**
-     * Resolves a test label from translations, with a fallback.
-     * @param {string} key Translation key or test key suffix.
-     * @param {string} fallback Default label.
-     * @returns {string} Translated or fallback label.
-     */
-    getTestLabel(key, fallback) {
-        const translationKey = key.startsWith('test_') ? key : `test_${key}`;
-        return window.traduccion &amp;&amp; window.traduccion[translationKey]
-            ? window.traduccion[translationKey]
-            : fallback;
     }
 
     /**
@@ -2455,36 +2392,6 @@ class EntityHelper {
     }
 
     /**
-     * Validates and submits the current form action.
-     * @param {string} action Entity action to execute.
-     * @returns {Promise&lt;void>}
-     */
-    async submitEntityAction(action) {
-        try {
-            const response = await this.entidad.peticionBackGeneral(
-                'form_iu',
-                this.entidad.nombreentidad,
-                action
-            );
-
-            if (!response || !response.ok) {
-                this.entidad.dom.abrirModalError(response &amp;&amp; response.code
-                    ? response.code
-                    : `No se pudo completar la acción ${action}.`);
-                return;
-            }
-
-            this.entidad.dom.hide_element('Div_IU_form');
-            const formContainer = document.getElementById('contenedor_IU_form');
-            if (formContainer) formContainer.replaceChildren();
-            await this.SEARCH();
-        } catch (error) {
-            console.error(`Error al ejecutar ${action} en ${this.entidad.nombreentidad}.`, error);
-            this.entidad.dom.abrirModalError(error.message || `No se pudo completar la acción ${action}.`);
-        }
-    }
-
-    /**
      * Loads related options and displays a form for creating a record.
      * @returns {Promise&lt;void>}
      */
@@ -2760,7 +2667,7 @@ class EntityHelper {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#activarPestanaNuevaClase">activarPestanaNuevaClase</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#crearEditorNuevaClase">crearEditorNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerFicherosNuevaClase">obtenerFicherosNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#activarPestanaNuevaClase">activarPestanaNuevaClase</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#crearEditorNuevaClase">crearEditorNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerFicherosNuevaClase">obtenerFicherosNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
 </nav>
 
 <br class="clear">

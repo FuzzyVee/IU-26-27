@@ -8,7 +8,7 @@
  *
  * Inspirado en el fondo dinámico de https://rimjob.dog/ (grid de puntos que
  * se ilumina en azul alrededor del ratón con estela fading).
- * Compatible con Base/css/EstiloDinamico.css.
+ * Compatible con Base/css/IU.css.
  */
 (function () {
     'use strict';

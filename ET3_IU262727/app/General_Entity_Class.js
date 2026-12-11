@@ -467,15 +467,15 @@ class General_Entity_Class extends AbstractEntidad {
                   rules: { ADD: { min_size: 2, max_size: 45 }, EDIT: { min_size: 2, max_size: 45 }, SEARCH: { max_size: 45 } } }
             ];
 
-        const estructura = {
-            entity: nombreNueva,
-            attributes: General_Entity_Class.toAttributes(fields),
+        const estructura = General_Entity_Class.toEstructura({
+            nombreentidad: nombreNueva,
+            fields: fields,
             columnasamostrar: fields.map((field) => field.name),
             mostrarespecial: fields
                 .filter((field) => field.type === 'file')
                 .map((field) => field.name.replace(/^nuevo_/, ''))
                 .filter((almacenado) => fields.some((field) => field.name === almacenado))
-        };
+        });
         const nombreEstructura = `estructura_${nombreNueva}`;
         const primerCampo = fields.length ? fields[0].name : '<campo>';
         const textoAtributos = General_Entity_Class.formatearEstructura(estructura.attributes);
@@ -579,21 +579,6 @@ class ${nombreNueva} extends General_Entity_Class {
             { nombre: `estructura_${nombreNueva}.js`, codigo: codigoEstructura },
             { nombre: `${nombreNueva}_Class.js`, codigo: codigoClase }
         ];
-    }
-
-    /**
-     * Devuelve el código de los dos ficheros en un único texto con marcadores
-     * `// @file`, que es lo que se muestra en el editor.
-     * @param {string} entidadActual Entidad de partida.
-     * @param {string} [nombreNueva='mi_entidad'] Nombre de la entidad nueva.
-     * @param {Array<Object>|null} [fieldsEjemplo=null] Campos de ejemplo.
-     * @returns {string} Código combinado del editor.
-     */
-    static generarCodigoNuevaClase(entidadActual, nombreNueva = 'mi_entidad', fieldsEjemplo = null) {
-        return General_Entity_Class
-            .generarFicherosNuevaClase(entidadActual, nombreNueva, fieldsEjemplo)
-            .map((fichero) => `// @file ${fichero.nombre}\n${fichero.codigo.trimEnd()}\n`)
-            .join('\n');
     }
 }
 

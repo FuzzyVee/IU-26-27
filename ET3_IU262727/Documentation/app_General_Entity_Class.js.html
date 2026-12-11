@@ -35,19 +35,20 @@
  * formularios ADD/EDIT/SEARCH/DELETE/SHOWCURRENT, tabla de datos, relaciones…
  *
  * La forma recomendada de definir una entidad es:
+ *  
+ *   Inisde Its own folder : estructura_miEntidad.js
+ *   const estructura_miEntidad = { entity: 'miEntidad', attributes: { ... } }; 
  *
- *   const estructura_miEntidad = { entity: 'miEntidad', attributes: { ... } };
- *
+ *   Inisde Its own folder : miEntidad_Class.js
  *   class miEntidad extends General_Entity_Class {
  *       constructor(esTest = 'no') {
  *           super(estructura_miEntidad, esTest);
  *       }
  *   }
  *
- * También se acepta el formato antiguo (nombre, fields, columnas, especiales,
- * esTest) para no romper las clases que aún no se han migrado.
+ * También se acepta un formato antiguo (nombre, fields, columnas, especiales,
+ * esTest) Porque no me da el tiempo para quitar la logica
  *
- * El trabajo pesado lo hace EntityHelper, que se crea en el constructor.
  */
 class General_Entity_Class extends AbstractEntidad {
     constructor(nombreentidad, fields = [], columnasamostrar = [], mostrarespecial = [], esTest = 'no') {
@@ -56,12 +57,12 @@ class General_Entity_Class extends AbstractEntidad {
         // Hay dos formas de construir una entidad:
         //  - super(estructura_area, esTest): el formato oficial de entidad_estructura.js.
         //  - super('area', fields, columnas, especiales, esTest): el formato antiguo.
-        // Si llega la estructura oficial, la traducimos a `fields`, que es lo que
+        // Si llega la estructura actual, la traducimos a `fields`, que es lo que
         // entienden EntityHelper y las clases Dom.
         if (nombreentidad &amp;&amp; typeof nombreentidad === 'object') {
             const estructura = nombreentidad;
             // Aviso si la estructura esta mal nombrada: su entity deberia
-            // coincidir con la clase que la pasa a super().
+            // coincidir con la clase que la pasa a super(). :v
             const nombreClase = this.constructor &amp;&amp; this.constructor.name;
             if (nombreClase &amp;&amp; nombreClase !== 'General_Entity_Class' &amp;&amp;
                 estructura.entity &amp;&amp; estructura.entity !== nombreClase) {
@@ -76,6 +77,7 @@ class General_Entity_Class extends AbstractEntidad {
             columnasamostrar = adaptada.columnasamostrar;
             mostrarespecial = adaptada.mostrarespecial;
             // La definición oficial se conserva accesible en la entidad.
+            this.mostrarespecialDeclarado = adaptada.mostrarespecialDeclarado === true;
             this.estructura = estructura;
             this.attributes = estructura.attributes || {};
         }
@@ -122,6 +124,10 @@ class General_Entity_Class extends AbstractEntidad {
         const columnasamostrar = Array.isArray(estructura.columnasamostrar)
             ? estructura.columnasamostrar.slice()
             : nombresAtributos.slice();
+        // mostrarespecial es OPCIONAL en la estructura: si no se declara, se
+        // deriva mas abajo (campos foto/file y contrapartidas nuevo_&lt;campo>).
+        const mostrarespecialDeclarado =
+            Object.prototype.hasOwnProperty.call(estructura, 'mostrarespecial');
         const mostrarespecial = Array.isArray(estructura.mostrarespecial)
             ? estructura.mostrarespecial.slice()
             : [];
@@ -230,7 +236,19 @@ class General_Entity_Class extends AbstractEntidad {
             }
         });
 
-        return { nombreentidad, fields, columnasamostrar, mostrarespecial };
+        if (!mostrarespecialDeclarado) {
+            // Sin declaración: son especiales los campos de foto/fichero
+            // (por nombre o por tener su nuevo_&lt;campo> de tipo file, ya
+            // añadido en el bucle anterior).
+            nombresAtributos.forEach((nombreAtributo) => {
+                if (!/^nuevo_/.test(nombreAtributo) &amp;&amp; /foto|file/i.test(nombreAtributo) &amp;&amp;
+                    !mostrarespecial.includes(nombreAtributo)) {
+                    mostrarespecial.push(nombreAtributo);
+                }
+            });
+        }
+
+        return { nombreentidad, fields, columnasamostrar, mostrarespecial, mostrarespecialDeclarado };
     }
 
     /**
@@ -477,35 +495,91 @@ class General_Entity_Class extends AbstractEntidad {
                   rules: { ADD: { min_size: 2, max_size: 45 }, EDIT: { min_size: 2, max_size: 45 }, SEARCH: { max_size: 45 } } }
             ];
 
-        const estructura = {
-            entity: nombreNueva,
-            attributes: General_Entity_Class.toAttributes(fields),
+        const estructura = General_Entity_Class.toEstructura({
+            nombreentidad: nombreNueva,
+            fields: fields,
             columnasamostrar: fields.map((field) => field.name),
             mostrarespecial: fields
                 .filter((field) => field.type === 'file')
                 .map((field) => field.name.replace(/^nuevo_/, ''))
                 .filter((almacenado) => fields.some((field) => field.name === almacenado))
-        };
+        });
         const nombreEstructura = `estructura_${nombreNueva}`;
-        const textoEstructura = General_Entity_Class.formatearEstructura(estructura);
+        const primerCampo = fields.length ? fields[0].name : '&lt;campo>';
+        const textoAtributos = General_Entity_Class.formatearEstructura(estructura.attributes);
+        // Ejemplo de personalized comentado dentro de la estructura: va justo
+        // tras abrir attributes, listo para copiar a cualquier atributo.
+        const textoAtributosConEjemplo = textoAtributos.includes('\n')
+            ? textoAtributos.replace('\n',
+                '\n    // Ejemplo de validacion personalizada : copia la linea personalized en el\n' +
+                '    // rules.validations de cualquier atributo, por ejemplo. ' + primerCampo + ', y define\n' +
+                '    // el metodo dentro de la clase ' + nombreNueva + '\n' +
+                '    // ADD: { personalized: ["personalized_' + primerCampo + '"] },\n')
+            : textoAtributos;
 
         const codigoEstructura = `/**
- * ${nombreNueva} — definición de la estructura de la entidad.
+ * ${nombreNueva} — definicion de la estructura de la entidad.
  *
- * Formato oficial de la estructura de una entidad: entity + attributes con
- * html, db y rules.validations por atributo y acción.
+ * Que es cada cosa:
+ *  - entity: nombre de la entidad (OBLIGATORIO). Debe coincidir con la carpeta
+ *    app/${nombreNueva}/, con la clase ${nombreNueva} y con este fichero
+ *    estructura_${nombreNueva}.js (si no coincide, se avisa al generarla).
+ *  - attributes: un bloque por cada campo de la entidad. Cada campo tiene:
+ *      html: como se dibuja en el formulario.
+ *        - tag (obligatorio): tipo de control, p. ej. "input", "select", "textarea".
+ *        - type: obligatorio si tag es "input" (text, date, file, password...).
+ *        - options: obligatorias si tag es "select" y NO es clave foranea
+ *          (si es FK, las opciones se cargan de la entidad referenciada).
+ *        - rows / columns: obligatorias si tag es "textarea".
+ *        - label: texto visible de la etiqueta del campo.
+ *      db: como se guarda en la base de datos.
+ *        - type (obligatorio): tipo basico, p. ej. ["int"], ["string"], ["date"].
+ *        - is_pk / is_autoincremental: clave primaria / id autoincremental.
+ *        - is_fk con reference_entity / reference_key / option_label: clave
+ *          foranea hacia otra entidad (con eso se cargan sus opciones).
+ *        - is_null por accion (ADD/EDIT/SEARCH): false = obligatorio.
+ *      rules.validations: validaciones por accion (ADD, EDIT, SEARCH). Cada
+ *        regla es [valor, codigoError?]: min_size, max_size, exp_reg
+ *        (formato), exist_file / max_size_file / type_file /
+ *        format_name_file (ficheros) y personalized (metodo de la clase,
+ *        ver el ejemplo comentado dentro de attributes).
+ *  - columnasamostrar / mostrarespecial: OPCIONALES, comentadas al final.
  */
-const ${nombreEstructura} = ${textoEstructura};
+const ${nombreEstructura} = {
+    // Nombre de la entidad (obligatorio): carpeta, clase y este fichero.
+    entity: ${JSON.stringify(nombreNueva)},
+
+    // Atributos de la entidad: un bloque html/db/rules por campo.
+    attributes: ${textoAtributosConEjemplo},
+
+    // columnasamostrar: OPCIONAL. Columnas que se muestran en la tabla de
+    // resultados. Si se omite esta linea, se muestran todos los atributos.
+    columnasamostrar: ${JSON.stringify(estructura.columnasamostrar)},
+
+    // mostrarespecial: OPCIONAL. Campos con representacion especial en la
+    // tabla: la miniatura de la foto/fichero subido con su campo
+    // nuevo_&lt;campo> de tipo file. Si no hay ninguno, dejala vacia: [].
+    mostrarespecial: ${JSON.stringify(estructura.mostrarespecial)}
+};
 `;
 
         const codigoClase = `/**
- * Entidad \`${nombreNueva}\`.
+ * Entidad \`${nombreNueva}\` — clase de la entidad. (Definicion Opcional)
+ *
+ * Que es este fichero: la clase concreta de la entidad. En la estructura
+ * (estructura_${nombreNueva}.js) van los datos y las reglas; aqui solo se
+ * le pasa esa estructura a la clase general y, si hacen falta, los metodos
+ * de validacion personalizada personalized_&lt;campo>() / specialized_&lt;campo>().
  * @class
  * @extends General_Entity_Class
  */
 class ${nombreNueva} extends General_Entity_Class {
     /**
-     * @param {string} [esTest='no'] Pasar 'test' para saltar el SEARCH inicial.
+     * Crea la entidad con su estructura. super(...) conecta la estructura con
+     * el motor comun (formularios, tabla, validaciones y backend) y, salvo
+     * que se pase 'test', hace el SEARCH inicial al construirla.
+     * @param {string} [esTest='no'] Pasar 'test' para saltar el SEARCH inicial
+     *   (solo tiene sentido al ejecutarla desde los tests).
      */
     constructor(esTest = 'no') {
         super(${nombreEstructura}, esTest);
@@ -514,15 +588,16 @@ class ${nombreNueva} extends General_Entity_Class {
         // db.is_fk / db.reference_entity de la estructura.
     }
 
-    // Ejemplo de validación personalizada: descomenta el método, adapta la
-    // condición y decláralo en la estructura con
-    // personalized: ["personalized_&lt;campo>"] (o [true, '&lt;campo>_personalized_ko']).
+    // Ejemplo de validación personalizada para el campo "${primerCampo}":
+    // descomenta el método, adapta la condición y activalo en la estructura
+    // descomentando la línea "personalized" de ejemplo de ese campo (o con
+    // personalized: [true, '${primerCampo}_personalized_ko']).
     // Va DENTRO de la clase, sin asignaciones fuera; llamarlo
-    // specialized_&lt;campo>() también vale.
-    // personalized_&lt;campo>() {
-    //     const input = document.getElementById('&lt;campo>');
+    // specialized_${primerCampo}() también vale.
+    // personalized_${primerCampo}() {
+    //     const input = document.getElementById('${primerCampo}');
     //     if (!input || !input.value) return true;
-    //     return &lt;condición> ? true : '&lt;campo>_personalized_ko';
+    //     return &lt;condicion> ? true : '${primerCampo}_personalized_ko';
     // }
 }
 
@@ -532,21 +607,6 @@ class ${nombreNueva} extends General_Entity_Class {
             { nombre: `estructura_${nombreNueva}.js`, codigo: codigoEstructura },
             { nombre: `${nombreNueva}_Class.js`, codigo: codigoClase }
         ];
-    }
-
-    /**
-     * Devuelve el código de los dos ficheros en un único texto con marcadores
-     * `// @file`, que es lo que se muestra en el editor.
-     * @param {string} entidadActual Entidad de partida.
-     * @param {string} [nombreNueva='mi_entidad'] Nombre de la entidad nueva.
-     * @param {Array&lt;Object>|null} [fieldsEjemplo=null] Campos de ejemplo.
-     * @returns {string} Código combinado del editor.
-     */
-    static generarCodigoNuevaClase(entidadActual, nombreNueva = 'mi_entidad', fieldsEjemplo = null) {
-        return General_Entity_Class
-            .generarFicherosNuevaClase(entidadActual, nombreNueva, fieldsEjemplo)
-            .map((fichero) => `// @file ${fichero.nombre}\n${fichero.codigo.trimEnd()}\n`)
-            .join('\n');
     }
 }
 
@@ -563,7 +623,7 @@ if (typeof module !== 'undefined' &amp;&amp; module.exports) module.exports = Ge
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#activarPestanaNuevaClase">activarPestanaNuevaClase</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#crearEditorNuevaClase">crearEditorNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerFicherosNuevaClase">obtenerFicherosNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="Relaciones.html">Relaciones</a></li></ul><h3>Classes</h3><ul><li><a href="EntityHelper.html">EntityHelper</a></li><li><a href="General_Entity_Class.html">General_Entity_Class</a></li><li><a href="Relacion.html">Relacion</a></li><li><a href="funcionalidad.html">funcionalidad</a></li><li><a href="funcionalidad_accion.html">funcionalidad_accion</a></li><li><a href="persona.html">persona</a></li><li><a href="rol.html">rol</a></li><li><a href="rolaccionfuncionalidad.html">rolaccionfuncionalidad</a></li><li><a href="usuario.html">usuario</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Gestor_class">Gestor_class</a></li><li><a href="global.html#activarPestanaNuevaClase">activarPestanaNuevaClase</a></li><li><a href="global.html#cargarClaseRealtime">cargarClaseRealtime</a></li><li><a href="global.html#cerrarNuevaClase">cerrarNuevaClase</a></li><li><a href="global.html#crearEditorNuevaClase">crearEditorNuevaClase</a></li><li><a href="global.html#descargarNuevaClase">descargarNuevaClase</a></li><li><a href="global.html#mostrarApiNuevaClase">mostrarApiNuevaClase</a></li><li><a href="global.html#obtenerCodigoNuevaClase">obtenerCodigoNuevaClase</a></li><li><a href="global.html#obtenerFicherosNuevaClase">obtenerFicherosNuevaClase</a></li><li><a href="global.html#obtenerNombreClase">obtenerNombreClase</a></li></ul>
 </nav>
 
 <br class="clear">

@@ -54,8 +54,7 @@
 <h1>API de la interfaz ET3</h1>
 <p class="lead">Referencia de las clases, funciones y métodos del proyecto, generada
 directamente desde los comentarios JSDoc del código (<code>node generar_api.js</code>).</p>
-<p class="lead">Solo se detallan las 7 entidades originales de la interfaz; el resto del
-proyecto se documenta en el sitio de JSDoc.</p>
+<p class="lead">Solo se detallan las 7 entidades originales de la interfaz; el resto del proyecto se documenta en el sitio de JSDoc.</p>
 
 <h2>Cómo definir una entidad nueva</h2>
 <ol class="pasos">
@@ -98,7 +97,7 @@ proyecto se documenta en el sitio de JSDoc.</p>
       declararse como <code>codigo-ES</code> / <code>codigo-EN</code>.</li>
 </ul>
 
-<h2>Referencia por fichero (43 ficheros · 223 elementos)</h2>
+<h2>Referencia por fichero (43 ficheros · 217 elementos)</h2>
 
 <section class="api-file" id="file-app_accion_accion_Class_js">
 <h2 class="file-title"><code>app/accion/accion_Class.js</code></h2>
@@ -239,10 +238,6 @@ Las entidades cuyo backend ya convierte las fechas lo declaran con
 <article class="api-entry" id="api-mostrar_error_campo">
 <h3><span class="kind">Método</span> <code>mostrar_error_campo(id, codigoerror)</code></h3>
 <p>Displays a field validation error and refreshes translated text.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>Field identifier.</td></tr><tr><td><code>codigoerror</code></td><td>string</td><td>Validation error code.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
-
-<article class="api-entry" id="api-cleanRowData">
-<h3><span class="kind">Método</span> <code>cleanRowData(row)</code></h3>
-<p>Restores encoded line breaks in string fields from a backend record.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>row</code></td><td>Object|null</td><td>Backend record to normalize.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Object|null</code> A shallow copy with decoded line breaks, or the input.</p></article>
 
 <article class="api-entry" id="api-sanitizeFormInputs">
 <h3><span class="kind">Método</span> <code>sanitizeFormInputs()</code></h3>
@@ -401,14 +396,6 @@ crea un global y esta búsqueda no lo encuentra.</p><table class="api-table"><th
 <h3><span class="kind">Método</span> <code>generateSubmitHandlers()</code></h3>
 <p>Creates a submit-validation handler for each supported form action.</p><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
 
-<article class="api-entry" id="api-setTestFile">
-<h3><span class="kind">Método</span> <code>setTestFile(input, fileName)</code></h3>
-<p>Assigns a synthetic file to an input for validation tests.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>input</code></td><td>HTMLInputElement</td><td>File input to populate.</td></tr><tr><td><code>fileName</code></td><td>string|null</td><td>File name to use, or null to clear the input.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>void</code> </p></article>
-
-<article class="api-entry" id="api-getTestLabel">
-<h3><span class="kind">Método</span> <code>getTestLabel(key, fallback)</code></h3>
-<p>Resolves a test label from translations, with a fallback.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>key</code></td><td>string</td><td>Translation key or test key suffix.</td></tr><tr><td><code>fallback</code></td><td>string</td><td>Default label.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Translated or fallback label.</p></article>
-
 <article class="api-entry" id="api-manual_form_creation">
 <h3><span class="kind">Método</span> <code>manual_form_creation(accion='ADD')</code></h3>
 <p>Generates form markup from the entity's fields for the requested action.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>accion='ADD'</code> <em>(opcional)</em></td><td>string</td><td>Form action that determines field controls.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Generated form HTML.</p></article>
@@ -445,10 +432,6 @@ conecta las validaciones de campo y del submit.</p><table class="api-table"><the
 <article class="api-entry" id="api-SEARCH">
 <h3><span class="kind">Método</span> <code>SEARCH(clearFilter=false)</code></h3>
 <p>Searches entity records and optionally clears the active search filter.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>clearFilter=false</code> <em>(opcional)</em></td><td>boolean</td><td>Whether to clear current filters.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;void&gt;</code> </p></article>
-
-<article class="api-entry" id="api-submitEntityAction">
-<h3><span class="kind">Método</span> <code>submitEntityAction(action)</code></h3>
-<p>Validates and submits the current form action.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>action</code></td><td>string</td><td>Entity action to execute.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;void&gt;</code> </p></article>
 
 <article class="api-entry" id="api-createForm_ADD">
 <h3><span class="kind">Método</span> <code>createForm_ADD()</code></h3>
@@ -507,7 +490,7 @@ en azul y conservan una energía que decae con el tiempo, dejando un rastro
 luminoso que se desvanece detrás del cursor.</p>
 <p>Inspirado en el fondo dinámico de https://rimjob.dog/ (grid de puntos que
 se ilumina en azul alrededor del ratón con estela fading).
-Compatible con Base/css/EstiloDinamico.css.</p></article>
+Compatible con Base/css/IU.css.</p></article>
 
 <article class="api-entry" id="api-ensurePortal">
 <h3><span class="kind">Función</span> <code>ensurePortal()</code></h3>
@@ -677,11 +660,6 @@ estructura en `estructura_&lt;nombre&gt;.js` y clase en `&lt;nombre&gt;_Class.js
 <p>Crea la entidad con su estructura. super(...) conecta la estructura con
 el motor comun (formularios, tabla, validaciones y backend) y, salvo
 que se pase 'test', hace el SEARCH inicial al construirla.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>esTest='no'</code> <em>(opcional)</em></td><td>string</td><td>Pasar 'test' para saltar el SEARCH inicial (solo tiene sentido al ejecutarla desde los tests).</td></tr></tbody></table></article>
-
-<article class="api-entry" id="api-generarCodigoNuevaClase">
-<h3><span class="kind">Método</span> <code>generarCodigoNuevaClase(entidadActual, nombreNueva='mi_entidad', fieldsEjemplo=null)</code></h3>
-<p>Devuelve el código de los dos ficheros en un único texto con marcadores
-`// @file`, que es lo que se muestra en el editor.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>entidadActual</code></td><td>string</td><td>Entidad de partida.</td></tr><tr><td><code>nombreNueva='mi_entidad'</code> <em>(opcional)</em></td><td>string</td><td>Nombre de la entidad nueva.</td></tr><tr><td><code>fieldsEjemplo=null</code> <em>(opcional)</em></td><td>Array&lt;Object&gt;|null</td><td>Campos de ejemplo.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> Código combinado del editor.</p></article>
 </section>
 
 <section class="api-file" id="file-app_Gestor_class_js">
@@ -1183,10 +1161,6 @@ para mostrar/ocultar elementos, mensajes de error y selects de columnas.</p></ar
 <article class="api-entry" id="api-abrirModalError">
 <h3><span class="kind">Método</span> <code>abrirModalError(errorMsg)</code></h3>
 <p>abrir el modal de error de accion indicando el codigo de error</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>errorMsg</code></td><td>*</td><td></td></tr></tbody></table></article>
-
-<article class="api-entry" id="api-cerrarModalError">
-<h3><span class="kind">Método</span> <code>cerrarModalError()</code></h3>
-<p>cerrar el modal de error de accion</p></article>
 
 <article class="api-entry" id="api-vaciarDiv">
 <h3><span class="kind">Método</span> <code>vaciarDiv(iddiv)</code></h3>
