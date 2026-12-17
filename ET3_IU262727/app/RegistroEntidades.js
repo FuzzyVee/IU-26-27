@@ -269,8 +269,10 @@
         var indice = entorno.INDICE_ENTIDADES;
 
         function seguir(datos) {
-            if (!datos) return Promise.resolve(nombres());
-            var lista = datos.entidades || [];
+            // Sin manifiesto (no hay indice_entidades.js ni JSON) se descubre
+            // igual desde el listado de app/ y se carga por convención.
+            var manifest = datos || { entidades: [], estructuras: {}, archivos: {}, tests: {} };
+            var lista = manifest.entidades || [];
 
             return descubrirCarpetas().then(function (descubiertas) {
                 var enVivo = !!(descubiertas && descubiertas.length > 0);
@@ -283,13 +285,13 @@
 
                 // Botones YA: el menú no espera a que carguen todos los scripts.
                 nombresIndice = enVivo ? descubiertas.slice() : aCargar.slice();
-                listaAutoritativa = true;
+                listaAutoritativa = enVivo || lista.length > 0;
                 construirBotones('botones_entidades');
 
                 // Cargas en paralelo por entidad (estructura -> clase ->
                 // tests dentro de cada una).
                 var cargas = aCargar.map(function (nombre) {
-                    return cargarEntidad(nombre, datos);
+                    return cargarEntidad(nombre, manifest);
                 });
                 var alTerminar = function () {
                     // La lista visible sale de la realidad:
@@ -297,8 +299,8 @@
                     //    entidad si falta un fichero que el manifiesto esperaba;
                     //  - sin listado, solo quedan las entidades que han cargado
                     //    y tampoco se muestran si falta algo esperado.
-                    var archivosEsperados = (datos && datos.archivos) || {};
-                    var estructurasEsperadas = (datos && datos.estructuras) || {};
+                    var archivosEsperados = (manifest && manifest.archivos) || {};
+                    var estructurasEsperadas = (manifest && manifest.estructuras) || {};
                     var faltaAlgo = function (nombre) {
                         return (estructurasEsperadas[nombre] && !estructurasCargadas[nombre]) ||
                             (archivosEsperados[nombre] && !obtener(nombre));
@@ -312,6 +314,9 @@
                             return !faltaAlgo(nombre) &&
                                 (estructurasCargadas[nombre] || obtener(nombre));
                         });
+                    }
+                    if (!enVivo && lista.length === 0) {
+                        listaAutoritativa = (nombresIndice.length > 0);
                     }
                     construirBotones('botones_entidades');
                     // Semilla la firma y activa el sondeo: con python -m http.server
@@ -330,10 +335,9 @@
             return fetch('./app/estructura_entidades.json')
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(seguir)
-                .catch(function () { return nombres(); });
+                .catch(function () { return seguir(null); });
         }
-        construirBotones('botones_entidades');
-        return Promise.resolve(nombres());
+        return seguir(null);
     }
 
     /**
