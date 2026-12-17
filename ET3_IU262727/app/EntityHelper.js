@@ -2539,7 +2539,7 @@ class EntityHelper {
         const fileName = this.getStoredFileName(value);
         if (!fileName) return '';
         const safeValue = this.escapeHtml(fileName);
-        const fileUrl = `http://193.147.87.202/ET2/filesuploaded/files_${attribute}/${encodeURIComponent(fileName)}`;
+        const fileUrl = this.entidad.access_functions.fileUrl(attribute, fileName);
         return `<a href="${fileUrl}" target="_blank" title="${safeValue}">
             <img src="${fileUrl}" alt="${safeValue}" class="tabla-foto-preview"
                  onerror="this.onerror=null; this.src='./iconos/FILE.png';" />
@@ -2601,7 +2601,7 @@ class EntityHelper {
                 const fileName = this.getStoredFileName(row[fileKey] || row[fileField.name]);
                 if (!fileName) return;
                 const safeName = this.escapeHtml(fileName);
-                const fileUrl = `http://193.147.87.202/ET2/filesuploaded/files_${fileKey}/${encodeURIComponent(fileName)}`;
+                const fileUrl = this.entidad.access_functions.fileUrl(fileKey, fileName);
                 const preview = document.getElementById(`preview_${fileKey}`);
                 let link = preview || document.getElementById(`link_${fileKey}`);
 

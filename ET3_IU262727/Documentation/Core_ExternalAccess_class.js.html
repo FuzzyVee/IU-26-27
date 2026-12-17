@@ -73,7 +73,7 @@ class ExternalAccess{
         return new Promise(function(resolve) { 
             $.ajax({
                 type :"POST",
-                url : "http://193.147.87.202/ET2/index.php",
+                url : ExternalAccess.SERVER_URL + '/index.php',
                 data : datos,
                 // FormData se envía sin transformar (también puede llevar ficheros).
                 processData : false,
@@ -97,11 +97,23 @@ class ExternalAccess{
             })
     
         });
-    
+
     }
 
+    /**
+     * URL pública de un fichero subido al backend.
+     * @param {string} campo Campo de la entidad (foto_persona, file_project...).
+     * @param {string} nombre Nombre del fichero.
+     * @returns {string} URL completa.
+     */
+    fileUrl(campo, nombre) {
+        return ExternalAccess.SERVER_URL + '/filesuploaded/files_' + campo + '/' + encodeURIComponent(nombre);
+    }
 
-}</code></pre>
+}
+
+// Servidor del backend de este despliegue: cambiar solo esta línea por cliente.
+ExternalAccess.SERVER_URL = 'http://193.147.87.202/ET2';</code></pre>
         </article>
     </section>
 

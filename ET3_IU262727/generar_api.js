@@ -324,7 +324,7 @@ directamente desde los comentarios JSDoc del código (<code>node generar_api.js<
 }</code></pre></li>
   <li>Si quieres probarla con el botón TEST, añade <code>&lt;entidad&gt;_tests.js</code> con
       <code>&lt;entidad&gt;_def_tests</code> y <code>&lt;entidad&gt;_pruebas</code>.</li>
-  <li>Arranca con <code>npm start</code> (o <code>node servidor_et3.js</code>): sirve la pagina y
+  <li>Arranca con <code>node servidor_et3.js</code>: sirve la pagina y
       el manifiesto se regenera solo al crear o borrar carpetas en <code>app/</code>
       (su botón aparece o desaparece al recargar), sin tocar <code>index.html</code> ni ejecutar
       nada a mano. Sin servidor, <code>node generar_indice.js --watch</code> hace lo mismo en disco.</li>

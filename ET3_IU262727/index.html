@@ -11,7 +11,7 @@
 
     <!-- Base y helpers compartidos -->
     <script src="./locale/idioma.js"></script>
-    <!-- Datos del equipo: el fichero existe para que la correccion lo pueda leer; no se pinta en la pagina -->
+    <!-- Datos del equipo: se cargan del fichero y se pintan dinámicamente (no en el HTML) -->
     <script src="./ET3_Datos_IU262727.js"></script>
     <script src="./Core/ExternalAccess_class.js"></script>
     <script src="./Core/Dom_table_Class.js"></script>
@@ -84,6 +84,9 @@
         <button type="button" class="menu-toggle-button text_titulo_menu" onclick="menu_work();">
             Opciones de menú
         </button>
+        <button type="button" class="menu-toggle-button menu-toggle-datos text_titulo_datos" onclick="datos_work();" aria-controls="datos_equipo" aria-expanded="true">
+            Datos del equipo
+        </button>
         <!-- Icono de acceso a la documentacion de la API -->
         <a id="botonAPI" class="nav-link" href="./API.html" title="API de la interfaz" aria-label="API">
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -92,6 +95,9 @@
             API
         </a>
     </nav>
+
+    <!-- Datos del grupo: el contenido se genera desde ET3_Datos_IU262727.js -->
+    <section id="datos_equipo" class="datos-equipo bordeado" aria-label="Datos del equipo"></section>
 
     <!-- Botones de entidades: se construyen desde RegistroEntidades -->
     <aside id="div-menu">
@@ -146,6 +152,21 @@
         function menu_work() {
             var menu = document.getElementById('div-menu');
             menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+        }
+
+        /**
+         * Muestra u oculta los datos del equipo.
+         * La información sigue generándose desde JS a partir del fichero de datos,
+         * no está escrita en el HTML.
+         * @returns {void}
+         */
+        function datos_work() {
+            var seccion = document.getElementById('datos_equipo');
+            if (!seccion) return;
+            var ocultar = seccion.style.display !== 'none';
+            seccion.style.display = ocultar ? 'none' : 'block';
+            var boton = document.querySelector('.text_titulo_datos');
+            if (boton) boton.setAttribute('aria-expanded', String(!ocultar));
         }
 
         /** Cierra el modal de error sin depender de la entidad activa. */
@@ -233,6 +254,54 @@
             RegistroEntidades.construirBotones('botones_entidades');
         }
 
+        /**
+         * Pinta los datos del grupo desde ET3_Datos_IU262727.js.
+         * El HTML no contiene los datos: la tabla se construye aquí.
+         * @returns {void}
+         */
+        function mostrarDatosEquipo() {
+            var contenedor = document.getElementById('datos_equipo');
+            var datos = window.def_datos_IU262727;
+            if (!contenedor) return;
+            if (!Array.isArray(datos) || datos.length === 0) {
+                contenedor.style.display = 'none';
+                var botonDatos = document.querySelector('.text_titulo_datos');
+                if (botonDatos) botonDatos.style.display = 'none';
+                return;
+            }
+
+            var traducciones = window.traduccion || {};
+            var titulo = document.createElement('h2');
+            titulo.className = 'datos_equipo_titulo';
+            titulo.textContent = traducciones['datos_equipo_titulo'] || 'Datos del equipo';
+
+            var tabla = document.createElement('table');
+            var cabecera = tabla.createTHead().insertRow();
+            [
+                ['dato_entrega', 'Entrega'],
+                ['dato_nombre', 'Nombre'],
+                ['dato_dni', 'DNI'],
+                ['dato_horas', 'Horas dedicadas']
+            ].forEach(function (columna) {
+                var th = document.createElement('th');
+                th.className = columna[0];
+                th.textContent = traducciones[columna[0]] || columna[1];
+                cabecera.appendChild(th);
+            });
+
+            var cuerpo = tabla.createTBody();
+            datos.forEach(function (alumno) {
+                var fila = cuerpo.insertRow();
+                [alumno.entrega, alumno.nombre, alumno.dni, alumno.horas].forEach(function (valor) {
+                    var celda = fila.insertCell();
+                    celda.textContent = (valor === undefined || valor === null) ? '' : String(valor);
+                });
+            });
+
+            contenedor.replaceChildren(titulo, tabla);
+        }
+
+        mostrarDatosEquipo();
         setLang();
         // Carga TODAS las clases desde app/ (índice generado) y pinta sus botones.
         RegistroEntidades.cargarDesdeIndice().then(function () {

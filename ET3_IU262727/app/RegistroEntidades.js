@@ -12,7 +12,7 @@
  * también esas entidades aunque no se haya cargado ni clase ni estructura
  * (al pulsarlas, seleccionarEntidad muestra el error de entidad sin clase
  * ni estructura en el modal de error). Con el
- * arranque normal (`npm start` / `node servidor_et3.js`) o con
+ * arranque normal (`node servidor_et3.js`) o con
  * `node generar_indice.js --watch` el manifiesto se regenera solo al crear
  * o borrar carpetas en app/, así que el botón aparece o desaparece con la
  * carpeta sin regenerar nada a mano.
@@ -42,6 +42,12 @@
      * @type {string[]}
      */
     var nombresIndice = [];
+
+    /**
+     * true cuando `nombresIndice` es la lista autoritativa del menú.
+     * @type {boolean}
+     */
+    var listaAutoritativa = false;
 
     /**
      * Registra una clase de entidad. La clase debe tener un constructor
@@ -95,7 +101,9 @@
         if (typeof fetch === 'undefined') return cargar();
         return fetch(src, { method: 'HEAD', cache: 'no-store' })
             .then(function (respuesta) {
-                if (respuesta.ok || respuesta.status === 405 || respuesta.status === 501) return cargar();
+                // Solo se evita la inyección si el servidor dice claramente que
+                // no existe; 403/405/501 pueden ser límites del HEAD, no del GET.
+                if (respuesta.status !== 404 && respuesta.status !== 410) return cargar();
                 return false;
             })
             .catch(function () { return cargar(); });
@@ -120,6 +128,8 @@
         return loadScript(src).then(function () {
             var Clase = resolverGlobal(nombre);
             if (typeof Clase !== 'function') return false;
+            // Sin estructura la clase no puede instanciarse: mejor no registrarla.
+            if (!estructurasCargadas[nombre] && !resolverGlobal('estructura_' + nombre)) return false;
             registrar(nombre, Clase);
             return true;
         });
@@ -199,19 +209,42 @@
         if (typeof fetch === 'undefined' || typeof document === 'undefined') {
             return Promise.resolve(null);
         }
+        // Se pregunta al servidor por el listado de app/: funciona con
+        // http.server, Live Server y servidor_et3.js.
         return fetch('./app/', { cache: 'no-store' })
             .then(function (respuesta) { return respuesta.ok ? respuesta.text() : null; })
             .then(function (texto) {
                 if (!texto) return null;
                 var nombres = [];
                 var coincidencia;
-                var patron = /href="([A-Za-z_$][\w$]*)\/"/g;
+                var patron = /href="([^"]+)\/"/g;
                 while ((coincidencia = patron.exec(texto)) !== null) {
-                    if (nombres.indexOf(coincidencia[1]) === -1) nombres.push(coincidencia[1]);
+                    // Vale tanto "rol/" como "/ruta/app/rol/": nos quedamos con
+                    // el último segmento y descartamos ".." o rutas raras.
+                    var partes = coincidencia[1].split('/').filter(Boolean);
+                    var nombre = partes[partes.length - 1];
+                    if (/^[A-Za-z_$][\w$]*$/.test(nombre) && nombres.indexOf(nombre) === -1) {
+                        nombres.push(nombre);
+                    }
                 }
                 return nombres.length > 0 ? nombres : null;
             })
             .catch(function () { return null; });
+    }
+
+    /**
+     * Carga estructura, clase y tests de una entidad.
+     * @param {string} nombre Nombre de la entidad.
+     * @param {Object} [datos] Manifiesto con archivos/estructuras/tests.
+     * @returns {Promise<boolean>} true si se cargó algo.
+     */
+    function cargarEntidad(nombre, datos) {
+        var archivos = (datos && datos.archivos) || {};
+        var estructuras = (datos && datos.estructuras) || {};
+        return cargarEstructura(nombre, estructuras[nombre])
+            .then(function () { return cargarClase(nombre, archivos[nombre]); })
+            .then(function () { return cargarTests(nombre, datos); })
+            .catch(function () { return false; });
     }
 
     /**
@@ -224,43 +257,48 @@
         function seguir(datos) {
             if (!datos) return Promise.resolve(nombres());
             var lista = datos.entidades || [];
-            var archivos = datos.archivos || {};
-            var estructuras = datos.estructuras || {};
-            // Se recuerdan para que construirBotones() pinte botón incluso de
-            // las entidades sin clase ni estructura (carpeta vacía en app/).
-            var delManifiesto = lista.filter(function (nombre) {
-                return typeof nombre === 'string' && /^[A-Za-z_$][\w$]*$/.test(nombre);
-            });
 
             return descubrirCarpetas().then(function (descubiertas) {
-                var aCargar = lista;
-                if (descubiertas && descubiertas.length > 0) {
-                    // El disco manda: las carpetas que existen ahora son las
-                    // que tienen botón, aunque el manifiesto no se haya
-                    // regenerado (alta) o aún liste una carpeta borrada (baja).
-                    nombresIndice = descubiertas.slice();
-                    aCargar = lista.slice();
+                var enVivo = !!(descubiertas && descubiertas.length > 0);
+                var aCargar = lista.slice();
+                if (enVivo) {
                     descubiertas.forEach(function (nombre) {
                         if (aCargar.indexOf(nombre) === -1) aCargar.push(nombre);
                     });
-                } else {
-                    nombresIndice = delManifiesto;
                 }
 
-                // Botones YA: el menu no espera a que carguen todos los scripts.
+                // Botones YA: el menú no espera a que carguen todos los scripts.
+                nombresIndice = enVivo ? descubiertas.slice() : aCargar.slice();
+                listaAutoritativa = true;
                 construirBotones('botones_entidades');
 
                 // Cargas en paralelo por entidad (estructura -> clase ->
-                // tests dentro de cada una). Antes era una cadena serial de
-                // ~3 peticiones por entidad: con latencia, el arranque era
-                // lentisimo y un fallo a mitad lo dejaba sin botones.
+                // tests dentro de cada una).
                 var cargas = aCargar.map(function (nombre) {
-                    return cargarEstructura(nombre, estructuras[nombre])
-                        .then(function () { return cargarClase(nombre, archivos[nombre]); })
-                        .then(function () { return cargarTests(nombre, datos); })
-                        .catch(function () { return false; });
+                    return cargarEntidad(nombre, datos);
                 });
                 var alTerminar = function () {
+                    // La lista visible sale de la realidad:
+                    //  - con listado del servidor manda él, pero se oculta una
+                    //    entidad si falta un fichero que el manifiesto esperaba;
+                    //  - sin listado, solo quedan las entidades que han cargado
+                    //    y tampoco se muestran si falta algo esperado.
+                    var archivosEsperados = (datos && datos.archivos) || {};
+                    var estructurasEsperadas = (datos && datos.estructuras) || {};
+                    var faltaAlgo = function (nombre) {
+                        return (estructurasEsperadas[nombre] && !estructurasCargadas[nombre]) ||
+                            (archivosEsperados[nombre] && !obtener(nombre));
+                    };
+                    if (enVivo) {
+                        nombresIndice = descubiertas.filter(function (nombre) {
+                            return !faltaAlgo(nombre);
+                        });
+                    } else {
+                        nombresIndice = aCargar.filter(function (nombre) {
+                            return !faltaAlgo(nombre) &&
+                                (estructurasCargadas[nombre] || obtener(nombre));
+                        });
+                    }
                     construirBotones('botones_entidades');
                     return nombres();
                 };
@@ -317,6 +355,14 @@
         });
         todas.sort();
 
+        // La lista autoritativa (listado real o entidades cargadas) manda: así
+        // una entidad borrada no reaparece por seguir en memoria.
+        if (listaAutoritativa) {
+            todas = todas.filter(function (nombre) {
+                return nombresIndice.indexOf(nombre) !== -1;
+            });
+        }
+
         todas.forEach(function (nombre) {
             contenedor.appendChild(crearBoton(nombre));
         });
@@ -352,6 +398,14 @@
                 event.preventDefault();
                 abrirDocumentacion();
             }
+        });
+    }
+
+    // Al volver desde bfcache (atrás/adelante) los scripts no se reejecutan:
+    // se vuelve a analizar app/ por si cambió mientras tanto.
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) cargarDesdeIndice();
         });
     }
 

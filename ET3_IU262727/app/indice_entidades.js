@@ -2,7 +2,6 @@
 window.INDICE_ENTIDADES = {
   "entidades": [
     "accion",
-    "alumnograduacion",
     "funcionalidad",
     "funcionalidad_accion",
     "persona",
@@ -13,7 +12,6 @@ window.INDICE_ENTIDADES = {
   ],
   "estructuras": {
     "accion": "./app/accion/estructura_accion.js",
-    "alumnograduacion": "./app/alumnograduacion/estructura_alumnograduacion.js",
     "funcionalidad": "./app/funcionalidad/estructura_funcionalidad.js",
     "funcionalidad_accion": "./app/funcionalidad_accion/estructura_funcionalidad_accion.js",
     "persona": "./app/persona/estructura_persona.js",
@@ -23,7 +21,6 @@ window.INDICE_ENTIDADES = {
   },
   "archivos": {
     "accion": "./app/accion/accion_Class.js",
-    "alumnograduacion": "./app/alumnograduacion/alumnograduacion_Class.js",
     "funcionalidad": "./app/funcionalidad/funcionalidad_Class.js",
     "funcionalidad_accion": "./app/funcionalidad_accion/funcionalidad_accion_Class.js",
     "persona": "./app/persona/persona_Class.js",

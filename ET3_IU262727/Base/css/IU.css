@@ -12,6 +12,45 @@
     text-align: center;
 }
 
+/* Datos del grupo: tabla generada desde ET3_Datos_IU262727.js */
+.datos-equipo {
+    margin: 10px 0 16px;
+    padding: 10px 14px;
+    background: var(--panel-bg);
+    border-color: var(--line);
+    border-radius: 10px;
+}
+
+.datos-equipo h2 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    color: var(--text);
+}
+
+.datos-equipo table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .85rem;
+}
+
+.datos-equipo th,
+.datos-equipo td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+}
+
+.datos-equipo th {
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-size: .75rem;
+    letter-spacing: .05em;
+}
+
+.datos-equipo tr:last-child td {
+    border-bottom: 0;
+}
+
 #tablaresultadostest tbody tr th {
     width: 10%;
     overflow-wrap: break-word;
@@ -1472,6 +1511,7 @@ nav.bordeado {
   cursor: pointer;
 }
 .menu-toggle-button:hover { border-color: var(--accent); background: var(--accent-soft); }
+.menu-toggle-datos { margin-left: 10px; }
 
 /* Botones de la barra de herramientas: visibles sobre fondo oscuro */
 #add_search_columns { gap: 8px; }

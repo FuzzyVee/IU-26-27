@@ -69,7 +69,7 @@ directamente desde los comentarios JSDoc del código (<code>node generar_api.js<
 }</code></pre></li>
   <li>Si quieres probarla con el botón TEST, añade <code>&lt;entidad&gt;_tests.js</code> con
       <code>&lt;entidad&gt;_def_tests</code> y <code>&lt;entidad&gt;_pruebas</code>.</li>
-  <li>Arranca con <code>npm start</code> (o <code>node servidor_et3.js</code>): sirve la pagina y
+  <li>Arranca con <code>node servidor_et3.js</code>: sirve la pagina y
       el manifiesto se regenera solo al crear o borrar carpetas en <code>app/</code>
       (su botón aparece o desaparece al recargar), sin tocar <code>index.html</code> ni ejecutar
       nada a mano. Sin servidor, <code>node generar_indice.js --watch</code> hace lo mismo en disco.</li>
@@ -97,7 +97,7 @@ directamente desde los comentarios JSDoc del código (<code>node generar_api.js<
       declararse como <code>codigo-ES</code> / <code>codigo-EN</code>.</li>
 </ul>
 
-<h2>Referencia por fichero (43 ficheros · 217 elementos)</h2>
+<h2>Referencia por fichero (42 ficheros · 219 elementos)</h2>
 
 <section class="api-file" id="file-app_accion_accion_Class_js">
 <h2 class="file-title"><code>app/accion/accion_Class.js</code></h2>
@@ -820,7 +820,7 @@ toda carpeta de primer nivel en el manifiesto, y construirBotones() pinta
 también esas entidades aunque no se haya cargado ni clase ni estructura
 (al pulsarlas, seleccionarEntidad muestra el error de entidad sin clase
 ni estructura en el modal de error). Con el
-arranque normal (`npm start` / `node servidor_et3.js`) o con
+arranque normal (`node servidor_et3.js`) o con
 `node generar_indice.js --watch` el manifiesto se regenera solo al crear
 o borrar carpetas en app/, así que el botón aparece o desaparece con la
 carpeta sin regenerar nada a mano.</p></article>
@@ -838,6 +838,11 @@ aunque no exista una clase específica para ella.</p></article>
 <p>Nombres de entidad del último manifiesto cargado (cargarDesdeIndice).
 Incluye las entidades cuya carpeta existe en app/ pero sin clase ni
 estructura cargada: esas también reciben botón en el menú.</p></article>
+
+<article class="api-entry" id="api-listaAutoritativa">
+<h3><span class="kind">Constante</span> <code>listaAutoritativa</code></h3>
+<p class="type">Tipo: <code>{boolean}</code></p>
+<p>true cuando `nombresIndice` es la lista autoritativa del menú.</p></article>
 
 <article class="api-entry" id="api-registrar">
 <h3><span class="kind">Función</span> <code>registrar(nombre, Clase)</code></h3>
@@ -879,6 +884,10 @@ Es lo que hace el alta/baja automático en el uso normal por HTTP:
 una carpeta recién creada aparece y una borrada desaparece sin tocar
 el manifiesto generado. Si el listado no está disponible (p. ej. la
 página abierta con file://), devuelve null y se usa el manifiesto.</p><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;string[]|null&gt;</code> Carpetas de app/ o null si no se pudo.</p></article>
+
+<article class="api-entry" id="api-cargarEntidad">
+<h3><span class="kind">Función</span> <code>cargarEntidad(nombre, datos)</code></h3>
+<p>Carga estructura, clase y tests de una entidad.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>nombre</code></td><td>string</td><td>Nombre de la entidad.</td></tr><tr><td><code>datos</code> <em>(opcional)</em></td><td>Object</td><td>Manifiesto con archivos/estructuras/tests.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;boolean&gt;</code> true si se cargó algo.</p></article>
 
 <article class="api-entry" id="api-indice">
 <h3><span class="kind">Constante</span> <code>indice</code></h3>
@@ -1276,6 +1285,10 @@ del backend y devuelve la respuesta JSON.</p></article>
 <article class="api-entry" id="api-peticionBackGeneral">
 <h3><span class="kind">Método</span> <code>peticionBackGeneral(formulario, controlador, action, datosextra=null)</code></h3>
 <p>Realiza una petición al backend.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>formulario</code></td><td>string</td><td>Id del formulario a enviar, o '' para enviar solo datos.</td></tr><tr><td><code>controlador</code></td><td>string</td><td>Nombre de la entidad/controlador del backend.</td></tr><tr><td><code>action</code></td><td>string</td><td>Acción a ejecutar (ADD, EDIT, DELETE, SEARCH, ...).</td></tr><tr><td><code>datosextra=null</code> <em>(opcional)</em></td><td>Object|null</td><td>Campos adicionales de la petición.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>Promise&lt;Object&gt;</code> Respuesta JSON del backend.</p></article>
+
+<article class="api-entry" id="api-fileUrl">
+<h3><span class="kind">Método</span> <code>fileUrl(campo, nombre)</code></h3>
+<p>URL pública de un fichero subido al backend.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>campo</code></td><td>string</td><td>Campo de la entidad (foto_persona, file_project...).</td></tr><tr><td><code>nombre</code></td><td>string</td><td>Nombre del fichero.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>string</code> URL completa.</p></article>
 </section>
 
 <section class="api-file" id="file-Core_Validations_Class_js">
@@ -1314,19 +1327,6 @@ devuelve true/false (o undefined si el tipo de elemento no aplica).</p></article
 <article class="api-entry" id="api-format_name_file">
 <h3><span class="kind">Método</span> <code>format_name_file(id, exprreg)</code></h3>
 <p>Comprueba el nombre del fichero seleccionado contra una expresión regular.</p><table class="api-table"><thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>Id del input de tipo file.</td></tr><tr><td><code>exprreg</code></td><td>string</td><td>Expresión regular del nombre.</td></tr></tbody></table><p class="returns"><strong>Devuelve</strong> <code>boolean</code> true si el nombre es válido.</p></article>
-</section>
-
-<section class="api-file" id="file-ET3_Datos_IU262727_js">
-<h2 class="file-title"><code>ET3_Datos_IU262727.js</code></h2>
-
-<article class="api-entry" id="api-def_datos_IU262727">
-<h3><span class="kind">Constante</span> <code>def_datos_IU262727</code></h3>
-<p class="type">Tipo: <code>{Array&lt;{entrega: string, nombre: string, dni: string, horas: number}&gt;}</code></p>
-<p>Datos del equipo para la entrega ET3.</p>
-<p>Cada alumno del grupo declara: entrega, nombre, DNI y horas dedicadas.
-El index.html lee este array y lo muestra dinámicamente (no estático).</p>
-<p>OJO :o los valores de abajo son un esqueleto: hay que rellenarlos con los
-datos reales del grupo antes de entregar (el enunciado lo exige).</p></article>
 </section>
 
 <section class="api-file" id="file-locale_idioma_js">
