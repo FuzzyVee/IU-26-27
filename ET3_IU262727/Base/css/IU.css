@@ -330,28 +330,47 @@
             #tablaresultadostest .test-failed { color: var(--error); font-weight: 700; }
             #tablaresultadostest {
                 width: 100%;
+                min-width: 1500px;
                 border-collapse: collapse;
                 table-layout: fixed;
                 text-align: left;
-                font-size: 1rem;
+                font-size: .9rem;
+                color: var(--text);
+                background: var(--panel-bg);
+                border: 1px solid var(--line-strong);
             }
             #tablaresultadostest th, #tablaresultadostest td {
-                padding: 10px 12px;
+                padding: 8px 10px;
                 border-bottom: 1px solid var(--line) !important;
+                border-right: 1px solid var(--line);
                 vertical-align: top;
                 overflow-wrap: anywhere;
-                line-height: 1.45;
+                line-height: 1.4;
+                white-space: normal;
             }
-            #tablaresultadostest th:nth-child(1) { width: 8%; }
-            #tablaresultadostest th:nth-child(2) { width: 17%; }
-            #tablaresultadostest th:nth-child(3) { width: 10%; }
-            #tablaresultadostest th:nth-child(4) { width: 22%; }
-            #tablaresultadostest th:nth-child(5) { width: 18%; }
-            #tablaresultadostest th:nth-child(6) { width: 14%; }
-            #tablaresultadostest th:nth-child(7) { width: 11%; }
-            #tablaresultadostest td:nth-child(1),
-            #tablaresultadostest td:nth-child(3) {
-                white-space: nowrap;
+            #tablaresultadostest th:last-child,
+            #tablaresultadostest td:last-child { border-right: 0; }
+            #tablaresultadostest tbody td {
+                color: var(--text);
+                background: var(--panel-bg);
+            }
+            #tablaresultadostest tbody tr:nth-child(even) td { background: var(--card-bg); }
+            #tablaresultadostest tbody tr:hover td { background: var(--accent-soft); }
+            #tablaresultadostest th:nth-child(1), #tablaresultadostest td:nth-child(1) { width: 170px; }
+            #tablaresultadostest th:nth-child(2), #tablaresultadostest td:nth-child(2) { width: 140px; }
+            #tablaresultadostest th:nth-child(3), #tablaresultadostest td:nth-child(3) { width: 70px; }
+            #tablaresultadostest th:nth-child(4), #tablaresultadostest td:nth-child(4) { width: 75px; }
+            #tablaresultadostest th:nth-child(5), #tablaresultadostest td:nth-child(5) { width: 220px; }
+            #tablaresultadostest th:nth-child(6), #tablaresultadostest td:nth-child(6) { width: 80px; }
+            #tablaresultadostest th:nth-child(7), #tablaresultadostest td:nth-child(7) { width: 180px; }
+            #tablaresultadostest th:nth-child(8), #tablaresultadostest td:nth-child(8) { width: 150px; }
+            #tablaresultadostest th:nth-child(9), #tablaresultadostest td:nth-child(9) { width: 150px; }
+            #tablaresultadostest th:nth-child(10), #tablaresultadostest td:nth-child(10) { width: 110px; font-weight: 700; }
+            #tablaresultadostest th:nth-child(11), #tablaresultadostest td:nth-child(11) { width: 145px; }
+            #tablaresultadostest td[style*="background-color: red"] {
+                color: #fff;
+                background-color: #7f1d1d !important;
+                font-weight: 700;
             }
             #tablaresultadostest th {
                 position: sticky;
@@ -362,8 +381,8 @@
                 font-size: .82rem;
                 letter-spacing: .045em;
                 text-transform: uppercase;
+                white-space: normal;
             }
-            #tablaresultadostest tbody tr:hover { background: var(--accent-soft); }
             #tablaresultadostest td img {
                 max-width: 44px;
                 max-height: 38px;
@@ -564,14 +583,8 @@
                 #header_page h1 { max-width: 70%; }
                 #label_seleccioncolumnas { margin-left: 0; }
                 #seleccioncolumnas { flex: 1 1 100%; max-width: 100%; }
-                #tablaresultadostest th, #tablaresultadostest td { padding: 8px; }
-                #tablaresultadostest th:nth-child(1) { width: 12%; }
-                #tablaresultadostest th:nth-child(2) { width: 18%; }
-                #tablaresultadostest th:nth-child(3) { width: 12%; }
-                #tablaresultadostest th:nth-child(4) { width: 20%; }
-                #tablaresultadostest th:nth-child(5) { width: 15%; }
-                #tablaresultadostest th:nth-child(6) { width: 13%; }
-                #tablaresultadostest th:nth-child(7) { width: 10%; }
+                #tablaresultadostest { min-width: 1500px; font-size: .85rem; }
+                #tablaresultadostest th, #tablaresultadostest td { padding: 6px 8px; }
             }
 /* Paleta unificada en el :root superior (sin variables duplicadas). */
 
@@ -1420,7 +1433,23 @@ html, body { min-height: 100%; }
     overflow: auto;
     overscroll-behavior: contain;
 }
-#tablaresultadostest { min-width: 880px; }
+.test-results-popup-content #tablaresultadostest {
+    display: table;
+    width: 100%;
+    min-width: 1500px;
+    table-layout: fixed;
+    margin-bottom: 8px;
+}
+.test-results-popup-content #tablaresultadostest thead { display: table-header-group; }
+.test-results-popup-content #tablaresultadostest tbody { display: table-row-group; }
+.test-results-popup-content #tablaresultadostest tr { display: table-row; }
+.test-results-popup-content #tablaresultadostest th,
+.test-results-popup-content #tablaresultadostest td { display: table-cell; }
+.test-results-popup-content #tablaresultadostest th {
+    position: sticky;
+    top: 0;
+}
+.test-results-popup-content { overflow-x: auto; }
 @media (max-width: 640px) {
     .test-results-popup-header { align-items: flex-start; }
 }
@@ -1678,7 +1707,6 @@ nav.bordeado {
 .nueva-clase-explicacion { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 12px; }
 .nueva-clase-codigo {
   width: 100%;
-  min-height: 320px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.82rem;
   background: var(--input-bg);
@@ -2150,13 +2178,13 @@ nav.bordeado {
     border-radius: 0 !important;
 }
 #nueva_clase_modal .nueva-clase-codigo {
-    height: clamp(360px, 62vh, 780px);
-    min-height: 260px;
+    height: clamp(260px, 48vh, 620px);
+    min-height: 220px;
     max-height: none;
 }
 #nueva_clase_modal .CodeMirror {
-    height: clamp(360px, 62vh, 780px);
-    min-height: 260px;
+    height: clamp(260px, 48vh, 620px);
+    min-height: 220px;
 }
 .nueva-clase-tabs {
     gap: 0;

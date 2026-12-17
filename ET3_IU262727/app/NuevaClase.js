@@ -198,6 +198,16 @@ function obtenerNombreClase(codigo) {
 }
 
 /**
+ * Extrae el nombre de la estructura declarada en el c�digo.
+ * @param {string} codigo C�digo JavaScript.
+ * @returns {string|null} Nombre de la estructura, o null si no se encuentra.
+ */
+function obtenerNombreEstructura(codigo) {
+    const coincidencia = codigo.match(/^\s*(?:const|let|var)\s+(estructura_[A-Za-z_$][\w$]*)\b/m);
+    return coincidencia ? coincidencia[1] : null;
+}
+
+/**
  * Oculta el panel de creación de clases.
  * @returns {void}
  */
@@ -247,6 +257,28 @@ function cargarClaseRealtime() {
     }
     if (salida) salida.textContent = '';
     try {
+        // La estructura se registra en memoria y se expone como global para
+        // que la clase pueda instanciarse aunque el const no coincida con el
+        // nombre esperado (el constructor hace super(estructura_<entidad>)).
+        const codigoEstructura = ficheros
+            .filter((fichero) => fichero.nombre.startsWith('estructura_'))
+            .map((fichero) => fichero.codigo)
+            .join('\n');
+        const nombreEstructura = obtenerNombreEstructura(codigoEstructura) || ('estructura_' + nombre);
+        let estructura = null;
+        if (codigoEstructura.trim()) {
+            const fnEstructura = new Function(codigoEstructura + '\n;return (typeof ' + nombreEstructura + ' !== "undefined") ? ' + nombreEstructura + ' : (typeof estructura_' + nombre + ' !== "undefined" ? estructura_' + nombre + ' : null);');
+            estructura = fnEstructura();
+        }
+        const nombreEstructuraEsperado = 'estructura_' + nombre;
+        if (estructura) {
+            window[nombreEstructuraEsperado] = estructura;
+            if (nombreEstructura) window[nombreEstructura] = estructura;
+            if (window.RegistroEntidades && typeof window.RegistroEntidades.registrarEstructura === 'function') {
+                window.RegistroEntidades.registrarEstructura(nombre, estructura);
+            }
+        }
+
         const fn = new Function(codigo + '\n;return ' + nombre + ';');
         const Clase = fn();
         if (typeof Clase !== 'function') throw new Error('No se encontró la clase ' + nombre);
@@ -254,6 +286,7 @@ function cargarClaseRealtime() {
         else window[nombre] = Clase;
         if (window.RegistroEntidades) window.RegistroEntidades.construirBotones('botones_entidades');
         if (salida) salida.textContent = 'Clase "' + nombre + '" cargada y registrada en tiempo real.';
+        cerrarNuevaClase();
         return Clase;
     } catch (e) {
         if (salida) salida.textContent = 'Error: ' + e.message;

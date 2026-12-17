@@ -170,6 +170,17 @@
     }
 
     /**
+     * Registra una estructura en memoria (p. ej. cargada en tiempo real).
+     * @param {string} nombre Nombre de la entidad.
+     * @param {Object} estructura Estructura de la entidad.
+     */
+    function registrarEstructura(nombre, estructura) {
+        if (typeof nombre === 'string' && estructura && typeof estructura === 'object') {
+            estructurasCargadas[nombre] = estructura;
+        }
+    }
+
+    /**
      * Devuelve la estructura cargada de una entidad (si existe).
      * @param {string} nombre Nombre de la entidad.
      * @returns {Object|null} Estructura cargada o null.
@@ -219,11 +230,14 @@
                 var coincidencia;
                 var patron = /href="([^"]+)\/"/g;
                 while ((coincidencia = patron.exec(texto)) !== null) {
-                    // Vale tanto "rol/" como "/ruta/app/rol/": nos quedamos con
-                    // el último segmento y descartamos ".." o rutas raras.
-                    var partes = coincidencia[1].split('/').filter(Boolean);
+                    // Solo hijos directos del listado ("rol/", "./rol/"). Se ignoran
+                    // rutas absolutas o enlaces al propio directorio (p. ej. "/app/"),
+                    // que si no convierten "app" en una entidad fantasma.
+                    var raw = coincidencia[1];
+                    var partes = raw.split('/').filter(Boolean);
                     var nombre = partes[partes.length - 1];
-                    if (/^[A-Za-z_$][\w$]*$/.test(nombre) && nombres.indexOf(nombre) === -1) {
+                    var esHijoDirecto = raw.charAt(0) !== '/' && (partes.length === 1 || (partes.length === 2 && partes[0] === '.'));
+                    if (esHijoDirecto && /^[A-Za-z_$][\w$]*$/.test(nombre) && nombres.indexOf(nombre) === -1) {
                         nombres.push(nombre);
                     }
                 }
@@ -300,6 +314,9 @@
                         });
                     }
                     construirBotones('botones_entidades');
+                    // Semilla la firma y activa el sondeo: con python -m http.server
+                    // detecta alta/baja/cambio de ficheros y recarga la pagina.
+                    comprobarCambiosApp().then(iniciarSondeoCambios, iniciarSondeoCambios);
                     return nombres();
                 };
                 return Promise.all(cargas).then(alTerminar, alTerminar);
@@ -359,7 +376,7 @@
         // una entidad borrada no reaparece por seguir en memoria.
         if (listaAutoritativa) {
             todas = todas.filter(function (nombre) {
-                return nombresIndice.indexOf(nombre) !== -1;
+                return nombresIndice.indexOf(nombre) !== -1 || obtener(nombre);
             });
         }
 
@@ -409,6 +426,69 @@
         });
     }
 
+    /**
+     * Firma de un fichero para detectar cambios (sirve con python -m http.server).
+     * @param {string} url Ruta del fichero.
+     * @returns {Promise<string>} Firma estable o 'missing'.
+     */
+    function firmaFichero(url) {
+        if (typeof fetch === 'undefined') return Promise.resolve('nofetch');
+        return fetch(url, { method: 'HEAD', cache: 'no-store' })
+            .then(function (r) {
+                if (!r || !r.ok) return 'missing:' + url;
+                return 'ok:' + url + ':' + (r.headers.get('last-modified') || '') + ':' + (r.headers.get('content-length') || '');
+            })
+            .catch(function () {
+                return fetch(url, { cache: 'no-store' }).then(function (r) {
+                    if (!r || !r.ok) return 'missing:' + url;
+                    return 'ok:' + url + ':' + (r.headers.get('last-modified') || '') + ':' + (r.headers.get('content-length') || '');
+                }).catch(function () { return 'error:' + url; });
+            });
+    }
+
+    var ultimaFirmaApp = null;
+    var sondeoActivo = false;
+
+    /**
+     * Comprueba si ha cambiado la lista de carpetas o algun fichero esperado.
+     * Al detectar cambio recarga la pagina para reflejar scripts nuevos o modificados.
+     */
+    function comprobarCambiosApp() {
+        if (typeof fetch === 'undefined' || typeof document === 'undefined') return Promise.resolve();
+        return descubrirCarpetas().then(function (carpetas) {
+            var lista = carpetas ? carpetas.slice() : nombresIndice.slice();
+            var peticiones = [];
+            lista.forEach(function (nombre) {
+                var base = './app/' + nombre + '/';
+                peticiones.push(firmaFichero(base + 'estructura_' + nombre + '.js'));
+                peticiones.push(firmaFichero(base + nombre + '_Class.js'));
+            });
+            return Promise.all(peticiones).then(function (firmas) {
+                var firma = (carpetas ? 'L:' : 'M:') + lista.slice().sort().join(',') + '|' + firmas.join('|');
+                if (ultimaFirmaApp === null) {
+                    ultimaFirmaApp = firma;
+                    return;
+                }
+                if (firma !== ultimaFirmaApp) {
+                    ultimaFirmaApp = firma;
+                    if (typeof location !== 'undefined' && location && typeof location.reload === 'function') {
+                        location.reload();
+                    }
+                }
+            });
+        }).catch(function () { /* sin servidor/listado no se sondea */ });
+    }
+
+    /**
+     * Activa el sondeo periodico de cambios en app/.
+     */
+    function iniciarSondeoCambios() {
+        if (sondeoActivo || typeof window === 'undefined' || typeof window.setInterval !== 'function') return;
+        if (typeof fetch === 'undefined') return;
+        sondeoActivo = true;
+        window.setInterval(comprobarCambiosApp, 2000);
+    }
+
     var api = {
         registrar: registrar,
         nombres: nombres,
@@ -416,12 +496,15 @@
         descubrirCarpetas: descubrirCarpetas,
         obtener: obtener,
         cargarEstructura: cargarEstructura,
+        registrarEstructura: registrarEstructura,
         obtenerEstructura: obtenerEstructura,
         cargarClase: cargarClase,
         cargarTests: cargarTests,
         cargarDesdeIndice: cargarDesdeIndice,
         construirBotones: construirBotones,
-        abrirDocumentacion: abrirDocumentacion
+        abrirDocumentacion: abrirDocumentacion,
+        comprobarCambiosApp: comprobarCambiosApp,
+        iniciarSondeoCambios: iniciarSondeoCambios
     };
 
     entorno.RegistroEntidades = api;

@@ -37,7 +37,7 @@ class entity_dom_fields extends dom_fields {
         }
 
         const translations = window.traduccion || {};
-        const popup = window.open('', 'test_results_popup', 'popup=yes,width=1200,height=800,resizable=yes,scrollbars=yes');
+        const popup = window.open('', 'test_results_popup', 'popup=yes,width=1600,height=900,resizable=yes,scrollbars=yes');
         if (!popup) {
             resultsContainer.style.display = 'block';
             throw new Error(translations.test_popup_blocked ||
